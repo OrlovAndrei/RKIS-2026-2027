@@ -61,8 +61,10 @@ internal static class Program
 
                     if (count == todos.Length)
                     {
-                        Console.WriteLine("Список заполнен.");
-                        break;
+                        var expanded = new string?[todos.Length * 2];
+                        for (int index = 0; index < count; index++)
+                            expanded[index] = todos[index];
+                        todos = expanded;
                     }
 
                     todos[count++] = parts[1][1..^1];
