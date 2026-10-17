@@ -33,6 +33,9 @@ internal static class Program
                 case "profile": ShowProfile(profile); break;
                 case "add": Add(argument); break;
                 case "view": View(); break;
+                case "done": Done(argument); break;
+                case "delete": Delete(argument); break;
+                case "update": Update(argument); break;
                 case "exit": return;
                 default: Console.WriteLine("Неизвестная команда. Введите help."); break;
             }
@@ -74,6 +77,9 @@ internal static class Program
         Console.WriteLine("profile — имя, фамилия и год рождения");
         Console.WriteLine("add \"текст\" — добавить задачу");
         Console.WriteLine("view — показать задачи");
+        Console.WriteLine("done <индекс> — отметить выполнение");
+        Console.WriteLine("delete <индекс> — удалить задачу");
+        Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
         Console.WriteLine("exit — выйти");
     }
 
@@ -113,6 +119,61 @@ internal static class Program
             string status = _statuses[index] ? "сделано" : "не сделано";
             Console.WriteLine($"{index} {_todos[index]} {status} {_dates[index].ToString(DateFormat)}");
         }
+    }
+
+    private static bool TryReadIndex(string argument, out int index)
+    {
+        if (int.TryParse(argument, out index) && index >= 0 && index < _count)
+            return true;
+
+        Console.WriteLine("Нет задачи с таким индексом.");
+        return false;
+    }
+
+    private static void Done(string argument)
+    {
+        if (!TryReadIndex(argument, out int index))
+            return;
+
+        _statuses[index] = true;
+        _dates[index] = DateTime.Now;
+        Console.WriteLine("Задача отмечена выполненной.");
+    }
+
+    private static void Delete(string argument)
+    {
+        if (!TryReadIndex(argument, out int index))
+            return;
+
+        for (int next = index + 1; next < _count; next++)
+        {
+            _todos[next - 1] = _todos[next];
+            _statuses[next - 1] = _statuses[next];
+            _dates[next - 1] = _dates[next];
+        }
+
+        _count--;
+        _todos[_count] = null;
+        _statuses[_count] = false;
+        _dates[_count] = default;
+        Console.WriteLine("Задача удалена.");
+    }
+
+    private static void Update(string argument)
+    {
+        string[] parts = SplitCommand(argument);
+        if (parts.Length != 2 || !TryReadText(parts[1], out string text))
+        {
+            Console.WriteLine("Формат: update <индекс> \"новый текст\"");
+            return;
+        }
+
+        if (!TryReadIndex(parts[0], out int index))
+            return;
+
+        _todos[index] = text;
+        _dates[index] = DateTime.Now;
+        Console.WriteLine("Текст задачи изменён.");
     }
 
     private static void EnsureCapacity()
