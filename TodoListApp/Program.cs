@@ -4,7 +4,10 @@ internal static class Program
 {
     private const int InitialCapacity = 2;
     private const int GrowthFactor = 2;
+    private const string DateFormat = "dd.MM.yyyy HH:mm:ss";
     private static string?[] _todos = new string?[InitialCapacity];
+    private static bool[] _statuses = new bool[InitialCapacity];
+    private static DateTime[] _dates = new DateTime[InitialCapacity];
     private static int _count;
 
     private static void Main()
@@ -96,14 +99,20 @@ internal static class Program
         }
 
         EnsureCapacity();
-        _todos[_count++] = text;
+        _todos[_count] = text;
+        _statuses[_count] = false;
+        _dates[_count] = DateTime.Now;
+        _count++;
         Console.WriteLine("Задача добавлена.");
     }
 
     private static void View()
     {
         for (int index = 0; index < _count; index++)
-            Console.WriteLine(_todos[index]);
+        {
+            string status = _statuses[index] ? "сделано" : "не сделано";
+            Console.WriteLine($"{index} {_todos[index]} {status} {_dates[index].ToString(DateFormat)}");
+        }
     }
 
     private static void EnsureCapacity()
@@ -111,9 +120,19 @@ internal static class Program
         if (_count < _todos.Length)
             return;
 
-        var expanded = new string?[_todos.Length * GrowthFactor];
+        int capacity = _todos.Length * GrowthFactor;
+        var todos = new string?[capacity];
+        var statuses = new bool[capacity];
+        var dates = new DateTime[capacity];
         for (int index = 0; index < _count; index++)
-            expanded[index] = _todos[index];
-        _todos = expanded;
+        {
+            todos[index] = _todos[index];
+            statuses[index] = _statuses[index];
+            dates[index] = _dates[index];
+        }
+
+        _todos = todos;
+        _statuses = statuses;
+        _dates = dates;
     }
 }
