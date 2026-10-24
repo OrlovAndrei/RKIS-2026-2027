@@ -38,6 +38,7 @@ internal static class Program
                 case "done": Done(argument); break;
                 case "delete": Delete(argument); break;
                 case "update": Update(argument); break;
+                case "read": Read(argument); break;
                 case "exit": return;
                 default: Console.WriteLine("Неизвестная команда. Введите help."); break;
             }
@@ -83,6 +84,7 @@ internal static class Program
         Console.WriteLine("done <индекс> — отметить выполнение");
         Console.WriteLine("delete <индекс> — удалить задачу");
         Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
+        Console.WriteLine("read <индекс> — показать полный текст");
         Console.WriteLine("exit — выйти");
     }
 
@@ -227,6 +229,16 @@ internal static class Program
         _statuses[index] = true;
         _dates[index] = DateTime.Now;
         Console.WriteLine("Задача отмечена выполненной.");
+    }
+
+    private static void Read(string argument)
+    {
+        if (!TryReadIndex(argument, out int index))
+            return;
+
+        Console.WriteLine(_todos[index]);
+        Console.WriteLine($"Статус: {FormatStatus(_statuses[index])}");
+        Console.WriteLine($"Изменено: {_dates[index].ToString(DateFormat)}");
     }
 
     private static void Delete(string argument)
