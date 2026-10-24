@@ -75,7 +75,7 @@ internal static class Program
     {
         Console.WriteLine("help — список команд");
         Console.WriteLine("profile — имя, фамилия и год рождения");
-        Console.WriteLine("add \"текст\" — добавить задачу");
+        Console.WriteLine("add \"текст\" | add -m — добавить задачу");
         Console.WriteLine("view — показать задачи");
         Console.WriteLine("done <индекс> — отметить выполнение");
         Console.WriteLine("delete <индекс> — удалить задачу");
@@ -98,9 +98,31 @@ internal static class Program
 
     private static void Add(string argument)
     {
-        if (!TryReadText(argument, out string text))
+        string text;
+        if (argument is "-m" or "--multiline" or "--multi-line")
         {
-            Console.WriteLine("Формат: add \"текст задачи\"");
+            var lines = new List<string>();
+            while (true)
+            {
+                Console.Write("> ");
+                string? line = Console.ReadLine();
+                if (line is null)
+                    return;
+                if (line == "!end")
+                    break;
+                lines.Add(line);
+            }
+
+            text = string.Join("\n", lines);
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                Console.WriteLine("Текст задачи пуст.");
+                return;
+            }
+        }
+        else if (!TryReadText(argument, out text))
+        {
+            Console.WriteLine("Формат: add \"текст задачи\" или add --multiline");
             return;
         }
 
