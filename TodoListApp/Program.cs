@@ -2,15 +2,7 @@ namespace TodoListApp;
 
 internal static class Program
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
-    private const string DateFormat = "dd.MM.yyyy HH:mm:ss";
-    private const int PreviewLength = 30;
-    private const string Truncation = "...";
-    private static string?[] _todos = new string?[InitialCapacity];
-    private static bool[] _statuses = new bool[InitialCapacity];
-    private static DateTime[] _dates = new DateTime[InitialCapacity];
-    private static int _count;
+    private static readonly TodoList Todos = new();
 
     private static void Main()
     {
@@ -45,7 +37,7 @@ internal static class Program
         }
     }
 
-    private static (string FirstName, string LastName, int BirthYear)? ReadProfile()
+    private static Profile? ReadProfile()
     {
         Console.WriteLine("Работу выполнили Гущин и Антонян");
         Console.WriteLine("Добро пожаловать в TodoListApp!");
@@ -68,7 +60,7 @@ internal static class Program
         firstName = firstName.Trim();
         lastName = lastName.Trim();
         Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
-        return (firstName, lastName, birthYear);
+        return new Profile(firstName, lastName, birthYear);
     }
 
     private static string[] SplitCommand(string input) =>
@@ -77,7 +69,7 @@ internal static class Program
     private static void ShowHelp()
     {
         Console.WriteLine("help — список команд");
-        Console.WriteLine("profile — имя, фамилия и год рождения");
+        Console.WriteLine("profile — имя, фамилия и возраст");
         Console.WriteLine("add \"текст\" | add -m — добавить задачу");
         Console.WriteLine("view [-i] [-s] [-d] [-a] — показать задачи");
         Console.WriteLine("  -i, --index; -s, --status; -d, --update-date; -a, --all");
@@ -88,8 +80,8 @@ internal static class Program
         Console.WriteLine("exit — выйти");
     }
 
-    private static void ShowProfile((string FirstName, string LastName, int BirthYear) profile) =>
-        Console.WriteLine($"{profile.FirstName} {profile.LastName}, {profile.BirthYear}");
+    private static void ShowProfile(Profile profile) =>
+        Console.WriteLine(profile.GetInfo());
 
     private static bool TryReadText(string argument, out string text)
     {
@@ -131,11 +123,7 @@ internal static class Program
             return;
         }
 
-        EnsureCapacity();
-        _todos[_count] = text;
-        _statuses[_count] = false;
-        _dates[_count] = DateTime.Now;
-        _count++;
+        Todos.Add(new TodoItem(text));
         Console.WriteLine("Задача добавлена.");
     }
 
@@ -180,84 +168,39 @@ internal static class Program
             return;
         }
 
-        if (_count == 0)
-        {
-            Console.WriteLine("Список задач пуст.");
-            return;
-        }
-
-        PrintRow(columns, "Индекс", "Задача", "Статус", "Изменено");
-        for (int index = 0; index < _count; index++)
-        {
-            string text = (_todos[index] ?? "").ReplaceLineEndings(" ");
-            if (text.Length > PreviewLength)
-                text = text[..PreviewLength] + Truncation;
-
-            PrintRow(columns, index.ToString(), text, FormatStatus(_statuses[index]), _dates[index].ToString(DateFormat));
-        }
+        Todos.View(columns.Index, columns.Status, columns.Date);
     }
 
-    private static void PrintRow((bool Index, bool Status, bool Date) columns, string index, string text, string status, string date)
+    private static TodoItem? FindItem(string argument)
     {
-        var cells = new List<string>();
-        if (columns.Index)
-            cells.Add(index.PadRight(10));
-        cells.Add(text.PadRight(PreviewLength + Truncation.Length));
-        if (columns.Status)
-            cells.Add(status.PadRight(13));
-        if (columns.Date)
-            cells.Add(date);
-        Console.WriteLine(string.Join(" | ", cells).TrimEnd());
-    }
-
-    private static string FormatStatus(bool isDone) => isDone ? "выполнена" : "не выполнена";
-
-    private static bool TryReadIndex(string argument, out int index)
-    {
-        if (int.TryParse(argument, out index) && index >= 0 && index < _count)
-            return true;
+        if (int.TryParse(argument, out int index) && Todos.GetItem(index) is { } item)
+            return item;
 
         Console.WriteLine("Нет задачи с таким индексом.");
-        return false;
+        return null;
     }
 
     private static void Done(string argument)
     {
-        if (!TryReadIndex(argument, out int index))
+        if (FindItem(argument) is not { } item)
             return;
 
-        _statuses[index] = true;
-        _dates[index] = DateTime.Now;
+        item.MarkDone();
         Console.WriteLine("Задача отмечена выполненной.");
     }
 
     private static void Read(string argument)
     {
-        if (!TryReadIndex(argument, out int index))
-            return;
-
-        Console.WriteLine(_todos[index]);
-        Console.WriteLine($"Статус: {FormatStatus(_statuses[index])}");
-        Console.WriteLine($"Изменено: {_dates[index].ToString(DateFormat)}");
+        if (FindItem(argument) is { } item)
+            Console.WriteLine(item.GetFullInfo());
     }
 
     private static void Delete(string argument)
     {
-        if (!TryReadIndex(argument, out int index))
-            return;
-
-        for (int next = index + 1; next < _count; next++)
-        {
-            _todos[next - 1] = _todos[next];
-            _statuses[next - 1] = _statuses[next];
-            _dates[next - 1] = _dates[next];
-        }
-
-        _count--;
-        _todos[_count] = null;
-        _statuses[_count] = false;
-        _dates[_count] = default;
-        Console.WriteLine("Задача удалена.");
+        if (int.TryParse(argument, out int index) && Todos.Delete(index))
+            Console.WriteLine("Задача удалена.");
+        else
+            Console.WriteLine("Нет задачи с таким индексом.");
     }
 
     private static void Update(string argument)
@@ -269,32 +212,10 @@ internal static class Program
             return;
         }
 
-        if (!TryReadIndex(parts[0], out int index))
+        if (FindItem(parts[0]) is not { } item)
             return;
 
-        _todos[index] = text;
-        _dates[index] = DateTime.Now;
+        item.UpdateText(text);
         Console.WriteLine("Текст задачи изменён.");
-    }
-
-    private static void EnsureCapacity()
-    {
-        if (_count < _todos.Length)
-            return;
-
-        int capacity = _todos.Length * GrowthFactor;
-        var todos = new string?[capacity];
-        var statuses = new bool[capacity];
-        var dates = new DateTime[capacity];
-        for (int index = 0; index < _count; index++)
-        {
-            todos[index] = _todos[index];
-            statuses[index] = _statuses[index];
-            dates[index] = _dates[index];
-        }
-
-        _todos = todos;
-        _statuses = statuses;
-        _dates = dates;
     }
 }
