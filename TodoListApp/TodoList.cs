@@ -30,6 +30,15 @@ internal sealed class TodoList
 
     public TodoItem? GetItem(int index) => index >= 0 && index < _count ? _items[index] : null;
 
+    public bool Done(int index)
+    {
+        if (GetItem(index) is not { } item)
+            return false;
+
+        item.MarkDone();
+        return true;
+    }
+
     public void View(bool showIndex, bool showDone, bool showDate)
     {
         if (_count == 0)
