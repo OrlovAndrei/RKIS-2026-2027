@@ -6,10 +6,15 @@ internal sealed class TodoItem
     public const string Truncation = "...";
     private const string DateFormat = "dd.MM.yyyy HH:mm:ss";
 
-    public TodoItem(string text)
+    public TodoItem(string text) : this(text, false, DateTime.Now)
+    {
+    }
+
+    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
     {
         Text = text;
-        LastUpdate = DateTime.Now;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
     }
 
     public string Text { get; private set; }

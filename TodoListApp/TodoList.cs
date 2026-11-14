@@ -6,6 +6,17 @@ internal sealed class TodoList
     private const int GrowthFactor = 2;
     private TodoItem?[] _items = new TodoItem?[InitialCapacity];
     private int _count;
+    private readonly string? _filePath;
+
+    public TodoList(string? filePath = null) => _filePath = filePath;
+
+    public int Count => _count;
+
+    internal void Save()
+    {
+        if (_filePath is not null)
+            FileManager.SaveTodos(this, _filePath);
+    }
 
     public void Add(TodoItem item)
     {
