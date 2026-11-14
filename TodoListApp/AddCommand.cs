@@ -19,6 +19,7 @@ internal sealed class AddCommand : ICommand
         }
 
         TodoList.Add(new TodoItem(text));
+        TodoList.Save();
         Console.WriteLine("Задача добавлена.");
     }
 

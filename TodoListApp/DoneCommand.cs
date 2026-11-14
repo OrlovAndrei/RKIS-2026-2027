@@ -7,8 +7,14 @@ internal sealed class DoneCommand : ICommand
 
     public void Execute()
     {
-        Console.WriteLine(TodoList.Done(Index)
-            ? "Задача отмечена выполненной."
-            : "Нет задачи с таким индексом.");
+        if (TodoList.Done(Index))
+        {
+            TodoList.Save();
+            Console.WriteLine("Задача отмечена выполненной.");
+        }
+        else
+        {
+            Console.WriteLine("Нет задачи с таким индексом.");
+        }
     }
 }

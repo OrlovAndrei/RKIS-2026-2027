@@ -7,6 +7,14 @@ internal sealed class DeleteCommand : ICommand
 
     public void Execute()
     {
-        Console.WriteLine(TodoList.Delete(Index) ? "Задача удалена." : "Нет задачи с таким индексом.");
+        if (TodoList.Delete(Index))
+        {
+            TodoList.Save();
+            Console.WriteLine("Задача удалена.");
+        }
+        else
+        {
+            Console.WriteLine("Нет задачи с таким индексом.");
+        }
     }
 }

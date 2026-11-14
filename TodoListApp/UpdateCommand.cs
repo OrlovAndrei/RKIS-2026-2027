@@ -15,6 +15,7 @@ internal sealed class UpdateCommand : ICommand
         }
 
         item.UpdateText(Text);
+        TodoList.Save();
         Console.WriteLine("Текст задачи изменён.");
     }
 }
