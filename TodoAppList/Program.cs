@@ -7,6 +7,10 @@ namespace TodoListApp
 
         static int task_amount = 0;
         static string[] todos = new string[2];
+
+        static bool[] statuses = new bool[2];
+        
+        static DateTime[] dates = new DateTime[2];
         static void CmdAdd(string[] parsed_command)
         {
             if (parsed_command.Length == 1)
@@ -16,13 +20,15 @@ namespace TodoListApp
                 }
                 if (todos.Length == task_amount)
                 {
-                    ExpandTodos();
+                    ExpandArrays();
                 }
             todos[task_amount] = parsed_command[1].Trim('"');
+            statuses[task_amount] = false;
+            dates[task_amount] = DateTime.Now;
             task_amount++;
             Console.WriteLine($"Задача под номером {task_amount} добавлена!");
         }
-        static void ExpandTodos()
+        static void ExpandArrays()
         {
             string[] todos_backup = new string[todos.Length];
             for(int i = 0;i< todos.Length; i++)
@@ -33,6 +39,28 @@ namespace TodoListApp
             for(int i = 0;i< todos_backup.Length; i++)
             {
                 todos[i] = todos_backup[i];
+            }
+
+            bool[] statuses_backup = new bool[statuses.Length];
+            for(int i = 0;i< statuses.Length; i++)
+            {
+                statuses_backup[i] = statuses[i];
+            }
+            statuses = new bool[statuses.Length * 2];
+            for(int i = 0;i< statuses_backup.Length; i++)
+            {
+                statuses[i] = statuses_backup[i];
+            }
+
+            DateTime[] dates_backup = new DateTime[dates.Length];
+            for(int i = 0;i< dates.Length; i++)
+            {
+                dates_backup[i] = dates[i];
+            }
+            dates = new DateTime[todos.Length * 2];
+            for(int i = 0;i< dates_backup.Length; i++)
+            {
+                dates[i] = dates_backup[i];
             }
         }
         static void CmdHelp()
