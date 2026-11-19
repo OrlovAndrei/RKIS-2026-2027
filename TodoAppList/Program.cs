@@ -4,10 +4,67 @@ namespace TodoListApp
 {
     class Program
     {
-        static void Main(string[] args)
+
+        static int task_amount = 0;
+        static string[] todos = new string[2];
+        static void CmdAdd(string[] parsed_command)
         {
-            string[] todos = new string[2];
-            int task_amount = 0;
+            if (parsed_command.Length == 1)
+                {
+                    Console.WriteLine("Использование: add \"Текст задачи\"");
+                    return;
+                }
+                if (todos.Length == task_amount)
+                {
+                    ExpandTodos();
+                }
+            todos[task_amount] = parsed_command[1].Trim('"');
+            task_amount++;
+            Console.WriteLine($"Задача под номером {task_amount} добавлена!");
+        }
+        static void ExpandTodos()
+        {
+            string[] todos_backup = new string[todos.Length];
+            for(int i = 0;i< todos.Length; i++)
+            {
+                todos_backup[i] = todos[i];
+            }
+            todos = new string[todos.Length * 2];
+            for(int i = 0;i< todos_backup.Length; i++)
+            {
+                todos[i] = todos_backup[i];
+            }
+        }
+        static void CmdHelp()
+        {
+            Console.WriteLine("Доступные команды:");
+            Console.WriteLine("help - помощь");
+            Console.WriteLine("profile - получить данные пользователя");
+            Console.WriteLine("add \"Текст задачи\" - добавить новую задачу");
+            Console.WriteLine("view - посмотреть текущие задачи");
+            Console.WriteLine("exit - выход");
+        }
+        static void CmdView()
+        {
+            Console.WriteLine("Текущие задачи:");
+            int count = 1;
+            foreach(string task in todos)
+            {
+                if (task != "" && task != null){
+                Console.WriteLine($"{count} - {task}");
+                count++;
+                }
+            }
+        }
+        static void CmdProfile(string firstName,string lastName,int birthYear)
+        {
+            Console.WriteLine("Текущий пользователь:");
+            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        }
+        
+        static void Main(string[] args)
+        
+        {
             Console.WriteLine("Работу выполнили Шевченко и Заиченко");
             Console.Write("Введите имя: ");
             string firstName = Console.ReadLine();
@@ -34,53 +91,19 @@ namespace TodoListApp
                 switch (parsed_command[0].ToLower())
                 {
                     case "help":
-                        Console.WriteLine("Доступные команды:");
-                        Console.WriteLine("help - помощь");
-                        Console.WriteLine("profile - получить данные пользователя");
-                        Console.WriteLine("add \"Текст задачи\" - добавить новую задачу");
-                        Console.WriteLine("view - посмотреть текущие задачи");
-                        Console.WriteLine("exit - выход");
+                        CmdHelp();
                     break;
 
                     case "add":
-                        if (parsed_command.Length == 1)
-                        {
-                            Console.WriteLine("Использование: add \"Текст задачи\"");
-                            continue;
-                        }
-                        if (todos.Length == task_amount)
-                        {
-                            string[] todos_backup = new string[todos.Length];
-                            for(int i = 0;i< todos.Length; i++)
-                            {
-                                todos_backup[i] = todos[i];
-                            }
-                            todos = new string[todos.Length * 2];
-                            for(int i = 0;i< todos_backup.Length; i++)
-                            {
-                                todos[i] = todos_backup[i];
-                            }
-                        }
-                        todos[task_amount] = parsed_command[1].Trim('"');
-                        task_amount++;
-                        Console.WriteLine($"Задача под номером {task_amount} добавлена!");
+                        CmdAdd(parsed_command);
                         break;
 
                     case "view":
-                        Console.WriteLine("Текущие задачи:");
-                        int count = 1;
-                        foreach(string task in todos)
-                        {
-                            if (task != "" && task != null){
-                            Console.WriteLine($"{count} - {task}");
-                            count++;
-                            }
-                        }
+                        CmdView();
                         break;
 
                     case "profile":
-                        Console.WriteLine("Текущий пользователь:");
-                        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+                        CmdProfile(firstName,lastName,birthYear);
                         break;
 
                     case "exit":
@@ -94,4 +117,5 @@ namespace TodoListApp
         }
     }
 }
+
 
