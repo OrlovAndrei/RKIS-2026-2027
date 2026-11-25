@@ -11,7 +11,6 @@ class Program
     static List<bool> statuses = new List<bool>();     // статусы выполнения
     static List<string> dates = new List<string>();    // даты создания/обновления
 
-    // ===== Точка входа =====
     static void Main()
     {
         Console.WriteLine("Работу выполнили Береснев Роман и Кузнецов Александр");
@@ -106,7 +105,7 @@ class Program
         Console.WriteLine("view — выводит все задачи из массива.");
         Console.WriteLine("complete <index> — отмечает задачу под введеннным номером как выполненую.");
         Console.WriteLine("done <index> — отмечает выполнение задания.");
-        Console.WriteLine("update <index <текст обновления> — позволяет изменить созданную задачу. ");
+        Console.WriteLine("update <index> <текст обновления> — позволяет изменить созданную задачу. ");
         Console.WriteLine("delete <index> — удаление задачи. ");
         Console.WriteLine("exit — завершает цикл и останавливает выполнение программы.");
     }
