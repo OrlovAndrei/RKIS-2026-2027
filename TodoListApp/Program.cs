@@ -6,7 +6,8 @@ namespace TodoListApp
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello World!");
+            Console.WriteLine("TodoListApp");
+            Console.WriteLine("Работу выполнили Левицкий и Лагай");
         }
     }
 }
