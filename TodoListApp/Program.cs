@@ -105,8 +105,7 @@ namespace TodoListApp
 
             if (todosCount >= todos.Length)
             {
-                Console.WriteLine("Список задач заполнен.");
-                return;
+                GrowTodosArray();
             }
 
             todos[todosCount] = text;
@@ -126,6 +125,16 @@ namespace TodoListApp
             {
                 Console.WriteLine($"{i}. {todos[i]}");
             }
+        }
+
+        private static void GrowTodosArray()
+        {
+            string[] newTodos = new string[todos.Length * 2];
+            for (int i = 0; i < todosCount; i++)
+            {
+                newTodos[i] = todos[i];
+            }
+            todos = newTodos;
         }
     }
 }
