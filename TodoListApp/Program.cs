@@ -54,11 +54,25 @@ namespace TodoListApp
                 {
                     isRunning = false;
                 }
+                else if (input == "help")
+                {
+                    ShowHelp();
+                }
                 else
                 {
                     Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
                 }
             }
+        }
+
+        private static void ShowHelp()
+        {
+            Console.WriteLine("Доступные команды:");
+            Console.WriteLine("  help     - показать список команд");
+            Console.WriteLine("  profile  - показать данные пользователя");
+            Console.WriteLine("  add \"текст задачи\" - добавить новую задачу");
+            Console.WriteLine("  view     - показать все задачи");
+            Console.WriteLine("  exit     - завершить программу");
         }
     }
 }
