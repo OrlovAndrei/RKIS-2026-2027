@@ -156,7 +156,8 @@ namespace TodoListApp
 
             for (int i = 0; i < todosCount; i++)
             {
-                Console.WriteLine($"{i}. {todos[i]}");
+                string statusText = statuses[i] ? "сделано" : "не сделано";
+                Console.WriteLine($"{i} {todos[i]} [{statusText}] {dates[i]:dd.MM.yyyy HH:mm}");
             }
         }
 
