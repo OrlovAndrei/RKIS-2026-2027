@@ -1,0 +1,9 @@
+# Build results
+bin/
+obj/
+
+# Visual Studio / Rider files
+.vs/
+.idea/
+*.user
+*.suo
