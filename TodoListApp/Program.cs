@@ -103,9 +103,9 @@ namespace TodoListApp
             {
                 AddTodo(input.Substring(CommandAdd.Length));
             }
-            else if (input == CommandView)
+            else if (input == CommandView || input.StartsWith(CommandView + " "))
             {
-                ShowTodos();
+                ShowTodos(input.Substring(CommandView.Length).Trim());
             }
             else if (input.StartsWith(CommandDone))
             {
@@ -206,7 +206,7 @@ namespace TodoListApp
             Console.WriteLine($"Задача добавлена: {text}");
         }
 
-        private static void ShowTodos()
+        private static void ShowTodos(string arguments)
         {
             if (todosCount == 0)
             {
@@ -214,11 +214,75 @@ namespace TodoListApp
                 return;
             }
 
+            bool showAll = HasFlag(arguments, "--all", 'a');
+            bool showIndex = showAll || HasFlag(arguments, "--index", 'i');
+            bool showStatus = showAll || HasFlag(arguments, "--status", 's');
+            bool showDate = showAll || HasFlag(arguments, "--update-date", 'd');
+
+            int indexWidth = Math.Max(2, (todosCount - 1).ToString().Length);
+            const int textWidth = 33;
+            const int statusWidth = 11;
+
+            if (showIndex || showStatus || showDate)
+            {
+                List<string> header = new List<string>();
+                if (showIndex) header.Add("№".PadRight(indexWidth));
+                header.Add("Задача".PadRight(textWidth));
+                if (showStatus) header.Add("Статус".PadRight(statusWidth));
+                if (showDate) header.Add("Изменено");
+                Console.WriteLine(string.Join(" | ", header));
+            }
+
             for (int i = 0; i < todosCount; i++)
             {
-                string statusText = statuses[i] ? "сделано" : "не сделано";
-                Console.WriteLine($"{i} {todos[i]} [{statusText}] {dates[i]:dd.MM.yyyy HH:mm}");
+                List<string> columns = new List<string>();
+
+                if (showIndex)
+                {
+                    columns.Add(i.ToString().PadRight(indexWidth));
+                }
+
+                columns.Add(FormatShortText(todos[i]).PadRight(textWidth));
+
+                if (showStatus)
+                {
+                    string statusText = statuses[i] ? "сделано" : "не сделано";
+                    columns.Add(statusText.PadRight(statusWidth));
+                }
+
+                if (showDate)
+                {
+                    columns.Add(dates[i].ToString("dd.MM.yyyy HH:mm"));
+                }
+
+                Console.WriteLine(string.Join(" | ", columns).TrimEnd());
             }
+        }
+
+        private static bool HasFlag(string arguments, string longName, char shortName)
+        {
+            string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string token in tokens)
+            {
+                if (token == longName)
+                {
+                    return true;
+                }
+
+                if (token.StartsWith("-") && !token.StartsWith("--") && token.Contains(shortName))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string FormatShortText(string text)
+        {
+            string singleLine = text.Replace("\r", " ").Replace("\n", " ");
+            return singleLine.Length > 30 ? singleLine.Substring(0, 30) + "..." : singleLine;
         }
 
         private static void MarkTodoDone(string arguments)
