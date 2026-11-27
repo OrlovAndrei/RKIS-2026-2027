@@ -18,6 +18,8 @@ namespace TodoListApp
         private const string HelpHintMessage = "Введите help для списка команд.";
 
         private static string[] todos = new string[InitialTodosCapacity];
+        private static bool[] statuses = new bool[InitialTodosCapacity];
+        private static DateTime[] dates = new DateTime[InitialTodosCapacity];
         private static int todosCount = 0;
 
         private static string firstName = string.Empty;
@@ -138,6 +140,8 @@ namespace TodoListApp
             EnsureTodosCapacity();
 
             todos[todosCount] = text;
+            statuses[todosCount] = false;
+            dates[todosCount] = DateTime.Now;
             todosCount++;
             Console.WriteLine($"Задача добавлена: {text}");
         }
@@ -169,11 +173,19 @@ namespace TodoListApp
         private static void GrowTodosArray()
         {
             string[] newTodos = new string[todos.Length * 2];
+            bool[] newStatuses = new bool[statuses.Length * 2];
+            DateTime[] newDates = new DateTime[dates.Length * 2];
+
             for (int i = 0; i < todosCount; i++)
             {
                 newTodos[i] = todos[i];
+                newStatuses[i] = statuses[i];
+                newDates[i] = dates[i];
             }
+
             todos = newTodos;
+            statuses = newStatuses;
+            dates = newDates;
         }
     }
 }
