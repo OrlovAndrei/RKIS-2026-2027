@@ -133,6 +133,9 @@ namespace TodoListApp
             Console.WriteLine("  profile  - показать данные пользователя");
             Console.WriteLine("  add \"текст задачи\" - добавить новую задачу");
             Console.WriteLine("  view     - показать все задачи");
+            Console.WriteLine("  done <индекс> - отметить задачу выполненной");
+            Console.WriteLine("  delete <индекс> - удалить задачу");
+            Console.WriteLine("  update <индекс> \"новый текст\" - изменить текст задачи");
             Console.WriteLine("  exit     - завершить программу");
         }
 
