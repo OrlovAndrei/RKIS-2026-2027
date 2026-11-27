@@ -11,6 +11,7 @@ namespace TodoListApp
         private const string CommandProfile = "profile";
         private const string CommandAdd = "add ";
         private const string CommandView = "view";
+        private const string CommandDone = "done ";
 
         private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
         private const string AddCommandFormatMessage = "Формат команды: add \"текст задачи\"";
@@ -103,6 +104,10 @@ namespace TodoListApp
             {
                 ShowTodos();
             }
+            else if (input.StartsWith(CommandDone))
+            {
+                MarkTodoDone(input.Substring(CommandDone.Length));
+            }
             else
             {
                 Console.WriteLine(UnknownCommandMessage);
@@ -159,6 +164,30 @@ namespace TodoListApp
                 string statusText = statuses[i] ? "сделано" : "не сделано";
                 Console.WriteLine($"{i} {todos[i]} [{statusText}] {dates[i]:dd.MM.yyyy HH:mm}");
             }
+        }
+
+        private static void MarkTodoDone(string arguments)
+        {
+            if (!TryParseIndex(arguments, out int index))
+            {
+                return;
+            }
+
+            statuses[index] = true;
+            dates[index] = DateTime.Now;
+            Console.WriteLine($"Задача {index} отмечена выполненной.");
+        }
+
+        private static bool TryParseIndex(string rawIndex, out int index)
+        {
+            if (!int.TryParse(rawIndex.Trim(), out index) || index < 0 || index >= todosCount)
+            {
+                Console.WriteLine("Некорректный индекс задачи.");
+                index = -1;
+                return false;
+            }
+
+            return true;
         }
 
         private static void EnsureTodosCapacity()
