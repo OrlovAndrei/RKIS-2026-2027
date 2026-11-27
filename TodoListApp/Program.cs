@@ -4,6 +4,15 @@ namespace TodoListApp
 {
     class Program
     {
+        private const int InitialTodosCapacity = 2;
+
+        private static string[] todos = new string[InitialTodosCapacity];
+        private static int todosCount = 0;
+
+        private static string firstName = string.Empty;
+        private static string lastName = string.Empty;
+        private static int birthYear;
+
         static void Main(string[] args)
         {
             Console.WriteLine("TodoListApp");
@@ -11,15 +20,14 @@ namespace TodoListApp
             Console.WriteLine();
 
             Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine() ?? string.Empty;
+            firstName = Console.ReadLine() ?? string.Empty;
 
             Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine() ?? string.Empty;
+            lastName = Console.ReadLine() ?? string.Empty;
 
             Console.Write("Введите год рождения: ");
             string birthYearInput = Console.ReadLine() ?? string.Empty;
 
-            int birthYear;
             while (!int.TryParse(birthYearInput, out birthYear))
             {
                 Console.Write("Некорректный год рождения. Повторите ввод: ");
@@ -27,9 +35,30 @@ namespace TodoListApp
             }
 
             int age = DateTime.Now.Year - birthYear;
-
             Console.WriteLine();
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+            Console.WriteLine("Введите help для списка команд.");
+
+            bool isRunning = true;
+            while (isRunning)
+            {
+                Console.Write("> ");
+                string input = (Console.ReadLine() ?? string.Empty).Trim();
+
+                if (input.Length == 0)
+                {
+                    continue;
+                }
+
+                if (input == "exit")
+                {
+                    isRunning = false;
+                }
+                else
+                {
+                    Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+                }
+            }
         }
     }
 }
