@@ -66,6 +66,10 @@ namespace TodoListApp
                 {
                     AddTodo(input.Substring(4));
                 }
+                else if (input == "view")
+                {
+                    ShowTodos();
+                }
                 else
                 {
                     Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -108,6 +112,20 @@ namespace TodoListApp
             todos[todosCount] = text;
             todosCount++;
             Console.WriteLine($"Задача добавлена: {text}");
+        }
+
+        private static void ShowTodos()
+        {
+            if (todosCount == 0)
+            {
+                Console.WriteLine("Список задач пуст.");
+                return;
+            }
+
+            for (int i = 0; i < todosCount; i++)
+            {
+                Console.WriteLine($"{i}. {todos[i]}");
+            }
         }
     }
 }
