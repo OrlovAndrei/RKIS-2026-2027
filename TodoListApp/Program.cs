@@ -58,6 +58,10 @@ namespace TodoListApp
                 {
                     ShowHelp();
                 }
+                else if (input == "profile")
+                {
+                    ShowProfile();
+                }
                 else
                 {
                     Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -73,6 +77,11 @@ namespace TodoListApp
             Console.WriteLine("  add \"текст задачи\" - добавить новую задачу");
             Console.WriteLine("  view     - показать все задачи");
             Console.WriteLine("  exit     - завершить программу");
+        }
+
+        private static void ShowProfile()
+        {
+            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
         }
     }
 }
