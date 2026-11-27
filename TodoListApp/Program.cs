@@ -13,6 +13,7 @@ namespace TodoListApp
         private const string CommandView = "view";
         private const string CommandDone = "done ";
         private const string CommandDelete = "delete ";
+        private const string CommandUpdate = "update ";
 
         private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
         private const string AddCommandFormatMessage = "Формат команды: add \"текст задачи\"";
@@ -113,6 +114,10 @@ namespace TodoListApp
             {
                 DeleteTodo(input.Substring(CommandDelete.Length));
             }
+            else if (input.StartsWith(CommandUpdate))
+            {
+                UpdateTodo(input.Substring(CommandUpdate.Length));
+            }
             else
             {
                 Console.WriteLine(UnknownCommandMessage);
@@ -202,6 +207,33 @@ namespace TodoListApp
             statuses[todosCount] = false;
             dates[todosCount] = default;
             Console.WriteLine($"Задача {index} удалена.");
+        }
+
+        private static void UpdateTodo(string arguments)
+        {
+            string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 2)
+            {
+                Console.WriteLine("Формат команды: update <индекс> \"новый текст\"");
+                return;
+            }
+
+            if (!TryParseIndex(parts[0], out int index))
+            {
+                return;
+            }
+
+            string text = parts[1].Trim();
+            if (text.Length == 0)
+            {
+                Console.WriteLine("Текст задачи не может быть пустым.");
+                return;
+            }
+
+            todos[index] = text;
+            dates[index] = DateTime.Now;
+            Console.WriteLine($"Задача {index} обновлена: {text}");
         }
 
         private static bool TryParseIndex(string rawIndex, out int index)
