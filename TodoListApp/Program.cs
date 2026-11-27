@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
@@ -146,6 +147,14 @@ namespace TodoListApp
 
         private static void AddTodo(string arguments)
         {
+            string trimmedArguments = arguments.Trim();
+
+            if (trimmedArguments == "--multiline" || trimmedArguments == "-m")
+            {
+                AddMultilineTodo();
+                return;
+            }
+
             string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
             string text = parts.Length > 0 ? parts[0].Trim() : string.Empty;
 
@@ -155,6 +164,39 @@ namespace TodoListApp
                 return;
             }
 
+            AddTodoText(text);
+        }
+
+        private static void AddMultilineTodo()
+        {
+            Console.WriteLine("Введите строки задачи. Для завершения введите !end.");
+
+            List<string> lines = new List<string>();
+            while (true)
+            {
+                Console.Write("> ");
+                string line = Console.ReadLine() ?? string.Empty;
+
+                if (line.Trim() == "!end")
+                {
+                    break;
+                }
+
+                lines.Add(line);
+            }
+
+            string text = string.Join("\n", lines).Trim();
+            if (text.Length == 0)
+            {
+                Console.WriteLine("Текст задачи не может быть пустым.");
+                return;
+            }
+
+            AddTodoText(text);
+        }
+
+        private static void AddTodoText(string text)
+        {
             EnsureTodosCapacity();
 
             todos[todosCount] = text;
