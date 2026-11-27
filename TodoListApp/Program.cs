@@ -6,6 +6,17 @@ namespace TodoListApp
     {
         private const int InitialTodosCapacity = 2;
 
+        private const string CommandExit = "exit";
+        private const string CommandHelp = "help";
+        private const string CommandProfile = "profile";
+        private const string CommandAdd = "add ";
+        private const string CommandView = "view";
+
+        private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
+        private const string AddCommandFormatMessage = "Формат команды: add \"текст задачи\"";
+        private const string EmptyListMessage = "Список задач пуст.";
+        private const string HelpHintMessage = "Введите help для списка команд.";
+
         private static string[] todos = new string[InitialTodosCapacity];
         private static int todosCount = 0;
 
@@ -15,10 +26,21 @@ namespace TodoListApp
 
         static void Main(string[] args)
         {
+            PrintGreeting();
+            ReadProfile();
+            Console.WriteLine(HelpHintMessage);
+            RunCommandLoop();
+        }
+
+        private static void PrintGreeting()
+        {
             Console.WriteLine("TodoListApp");
             Console.WriteLine("Работу выполнили Левицкий и Лагай");
             Console.WriteLine();
+        }
 
+        private static void ReadProfile()
+        {
             Console.Write("Введите имя: ");
             firstName = Console.ReadLine() ?? string.Empty;
 
@@ -37,8 +59,10 @@ namespace TodoListApp
             int age = DateTime.Now.Year - birthYear;
             Console.WriteLine();
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
-            Console.WriteLine("Введите help для списка команд.");
+        }
 
+        private static void RunCommandLoop()
+        {
             bool isRunning = true;
             while (isRunning)
             {
@@ -50,31 +74,39 @@ namespace TodoListApp
                     continue;
                 }
 
-                if (input == "exit")
-                {
-                    isRunning = false;
-                }
-                else if (input == "help")
-                {
-                    ShowHelp();
-                }
-                else if (input == "profile")
-                {
-                    ShowProfile();
-                }
-                else if (input.StartsWith("add "))
-                {
-                    AddTodo(input.Substring(4));
-                }
-                else if (input == "view")
-                {
-                    ShowTodos();
-                }
-                else
-                {
-                    Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
-                }
+                isRunning = HandleCommand(input);
             }
+        }
+
+        private static bool HandleCommand(string input)
+        {
+            if (input == CommandExit)
+            {
+                return false;
+            }
+
+            if (input == CommandHelp)
+            {
+                ShowHelp();
+            }
+            else if (input == CommandProfile)
+            {
+                ShowProfile();
+            }
+            else if (input.StartsWith(CommandAdd))
+            {
+                AddTodo(input.Substring(CommandAdd.Length));
+            }
+            else if (input == CommandView)
+            {
+                ShowTodos();
+            }
+            else
+            {
+                Console.WriteLine(UnknownCommandMessage);
+            }
+
+            return true;
         }
 
         private static void ShowHelp()
@@ -99,14 +131,11 @@ namespace TodoListApp
 
             if (text.Length == 0)
             {
-                Console.WriteLine("Формат команды: add \"текст задачи\"");
+                Console.WriteLine(AddCommandFormatMessage);
                 return;
             }
 
-            if (todosCount >= todos.Length)
-            {
-                GrowTodosArray();
-            }
+            EnsureTodosCapacity();
 
             todos[todosCount] = text;
             todosCount++;
@@ -117,7 +146,7 @@ namespace TodoListApp
         {
             if (todosCount == 0)
             {
-                Console.WriteLine("Список задач пуст.");
+                Console.WriteLine(EmptyListMessage);
                 return;
             }
 
@@ -125,6 +154,16 @@ namespace TodoListApp
             {
                 Console.WriteLine($"{i}. {todos[i]}");
             }
+        }
+
+        private static void EnsureTodosCapacity()
+        {
+            if (todosCount < todos.Length)
+            {
+                return;
+            }
+
+            GrowTodosArray();
         }
 
         private static void GrowTodosArray()
