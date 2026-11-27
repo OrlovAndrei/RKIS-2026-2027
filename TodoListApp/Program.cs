@@ -1,22 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace TodoListApp
 {
     class Program
     {
-        private const string CommandExit = "exit";
-        private const string CommandHelp = "help";
-        private const string CommandProfile = "profile";
-        private const string CommandAdd = "add ";
-        private const string CommandView = "view";
-        private const string CommandDone = "done ";
-        private const string CommandDelete = "delete ";
-        private const string CommandUpdate = "update ";
-        private const string CommandRead = "read ";
-
-        private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
-        private const string AddCommandFormatMessage = "Формат команды: add \"текст задачи\"";
         private const string HelpHintMessage = "Введите help для списка команд.";
 
         private static readonly TodoList todoList = new TodoList();
@@ -63,8 +50,7 @@ namespace TodoListApp
 
         private static void RunCommandLoop()
         {
-            bool isRunning = true;
-            while (isRunning)
+            while (true)
             {
                 Console.Write("> ");
                 string input = (Console.ReadLine() ?? string.Empty).Trim();
@@ -74,228 +60,15 @@ namespace TodoListApp
                     continue;
                 }
 
-                isRunning = HandleCommand(input);
-            }
-        }
+                ICommand command = CommandParser.Parse(input, todoList, profile);
 
-        private static bool HandleCommand(string input)
-        {
-            if (input == CommandExit)
-            {
-                return false;
-            }
-
-            if (input == CommandHelp)
-            {
-                ShowHelp();
-            }
-            else if (input == CommandProfile)
-            {
-                Console.WriteLine(profile.GetInfo());
-            }
-            else if (input.StartsWith(CommandAdd))
-            {
-                AddTodo(input.Substring(CommandAdd.Length));
-            }
-            else if (input == CommandView || input.StartsWith(CommandView + " "))
-            {
-                ShowTodos(input.Substring(CommandView.Length).Trim());
-            }
-            else if (input.StartsWith(CommandDone))
-            {
-                MarkTodoDone(input.Substring(CommandDone.Length));
-            }
-            else if (input.StartsWith(CommandDelete))
-            {
-                DeleteTodo(input.Substring(CommandDelete.Length));
-            }
-            else if (input.StartsWith(CommandUpdate))
-            {
-                UpdateTodo(input.Substring(CommandUpdate.Length));
-            }
-            else if (input.StartsWith(CommandRead))
-            {
-                ShowTodoDetails(input.Substring(CommandRead.Length));
-            }
-            else
-            {
-                Console.WriteLine(UnknownCommandMessage);
-            }
-
-            return true;
-        }
-
-        private static void ShowHelp()
-        {
-            Console.WriteLine("Доступные команды:");
-            Console.WriteLine("  help     - показать список команд");
-            Console.WriteLine("  profile  - показать данные пользователя");
-            Console.WriteLine("  add \"текст задачи\" - добавить новую задачу");
-            Console.WriteLine("  add --multiline | -m - добавить многострочную задачу (ввод до !end)");
-            Console.WriteLine("  view [--index|-i] [--status|-s] [--update-date|-d] [--all|-a] - показать задачи");
-            Console.WriteLine("  read <индекс> - показать полный текст задачи, статус и дату");
-            Console.WriteLine("  done <индекс> - отметить задачу выполненной");
-            Console.WriteLine("  delete <индекс> - удалить задачу");
-            Console.WriteLine("  update <индекс> \"новый текст\" - изменить текст задачи");
-            Console.WriteLine("  exit     - завершить программу");
-        }
-
-        private static void AddTodo(string arguments)
-        {
-            string trimmedArguments = arguments.Trim();
-
-            if (trimmedArguments == "--multiline" || trimmedArguments == "-m")
-            {
-                AddMultilineTodo();
-                return;
-            }
-
-            string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
-            string text = parts.Length > 0 ? parts[0].Trim() : string.Empty;
-
-            if (text.Length == 0)
-            {
-                Console.WriteLine(AddCommandFormatMessage);
-                return;
-            }
-
-            AddTodoText(text);
-        }
-
-        private static void AddMultilineTodo()
-        {
-            Console.WriteLine("Введите строки задачи. Для завершения введите !end.");
-
-            List<string> lines = new List<string>();
-            while (true)
-            {
-                Console.Write("> ");
-                string line = Console.ReadLine() ?? string.Empty;
-
-                if (line.Trim() == "!end")
+                if (command is ExitCommand)
                 {
                     break;
                 }
 
-                lines.Add(line);
+                command.Execute();
             }
-
-            string text = string.Join("\n", lines).Trim();
-            if (text.Length == 0)
-            {
-                Console.WriteLine("Текст задачи не может быть пустым.");
-                return;
-            }
-
-            AddTodoText(text);
-        }
-
-        private static void AddTodoText(string text)
-        {
-            todoList.Add(new TodoItem(text));
-            Console.WriteLine($"Задача добавлена: {text}");
-        }
-
-        private static void ShowTodos(string arguments)
-        {
-            bool showAll = HasFlag(arguments, "--all", 'a');
-            bool showIndex = showAll || HasFlag(arguments, "--index", 'i');
-            bool showDone = showAll || HasFlag(arguments, "--status", 's');
-            bool showDate = showAll || HasFlag(arguments, "--update-date", 'd');
-
-            todoList.View(showIndex, showDone, showDate);
-        }
-
-        private static void MarkTodoDone(string arguments)
-        {
-            if (!TryParseIndex(arguments, out int index))
-            {
-                return;
-            }
-
-            TodoItem item = todoList.GetItem(index);
-            item.MarkDone();
-            Console.WriteLine($"Задача {index} отмечена выполненной.");
-        }
-
-        private static void DeleteTodo(string arguments)
-        {
-            if (!TryParseIndex(arguments, out int index))
-            {
-                return;
-            }
-
-            todoList.Delete(index);
-            Console.WriteLine($"Задача {index} удалена.");
-        }
-
-        private static void UpdateTodo(string arguments)
-        {
-            string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
-
-            if (parts.Length < 2)
-            {
-                Console.WriteLine("Формат команды: update <индекс> \"новый текст\"");
-                return;
-            }
-
-            if (!TryParseIndex(parts[0], out int index))
-            {
-                return;
-            }
-
-            string text = parts[1].Trim();
-            if (text.Length == 0)
-            {
-                Console.WriteLine("Текст задачи не может быть пустым.");
-                return;
-            }
-
-            todoList.GetItem(index).UpdateText(text);
-            Console.WriteLine($"Задача {index} обновлена: {text}");
-        }
-
-        private static void ShowTodoDetails(string arguments)
-        {
-            if (!TryParseIndex(arguments, out int index))
-            {
-                return;
-            }
-
-            Console.WriteLine($"Задача {index}");
-            Console.WriteLine(todoList.GetItem(index).GetFullInfo());
-        }
-
-        private static bool TryParseIndex(string rawIndex, out int index)
-        {
-            if (!int.TryParse(rawIndex.Trim(), out index) || index < 0 || index >= todoList.Count)
-            {
-                Console.WriteLine("Некорректный индекс задачи.");
-                index = -1;
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool HasFlag(string arguments, string longName, char shortName)
-        {
-            string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-            foreach (string token in tokens)
-            {
-                if (token == longName)
-                {
-                    return true;
-                }
-
-                if (token.StartsWith("-") && !token.StartsWith("--") && token.Contains(shortName))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }
