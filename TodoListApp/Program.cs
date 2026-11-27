@@ -62,6 +62,10 @@ namespace TodoListApp
                 {
                     ShowProfile();
                 }
+                else if (input.StartsWith("add "))
+                {
+                    AddTodo(input.Substring(4));
+                }
                 else
                 {
                     Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
@@ -82,6 +86,28 @@ namespace TodoListApp
         private static void ShowProfile()
         {
             Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        }
+
+        private static void AddTodo(string arguments)
+        {
+            string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
+            string text = parts.Length > 0 ? parts[0].Trim() : string.Empty;
+
+            if (text.Length == 0)
+            {
+                Console.WriteLine("Формат команды: add \"текст задачи\"");
+                return;
+            }
+
+            if (todosCount >= todos.Length)
+            {
+                Console.WriteLine("Список задач заполнен.");
+                return;
+            }
+
+            todos[todosCount] = text;
+            todosCount++;
+            Console.WriteLine($"Задача добавлена: {text}");
         }
     }
 }
