@@ -12,6 +12,7 @@ namespace TodoListApp
         private const string CommandAdd = "add ";
         private const string CommandView = "view";
         private const string CommandDone = "done ";
+        private const string CommandDelete = "delete ";
 
         private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
         private const string AddCommandFormatMessage = "Формат команды: add \"текст задачи\"";
@@ -108,6 +109,10 @@ namespace TodoListApp
             {
                 MarkTodoDone(input.Substring(CommandDone.Length));
             }
+            else if (input.StartsWith(CommandDelete))
+            {
+                DeleteTodo(input.Substring(CommandDelete.Length));
+            }
             else
             {
                 Console.WriteLine(UnknownCommandMessage);
@@ -178,9 +183,29 @@ namespace TodoListApp
             Console.WriteLine($"Задача {index} отмечена выполненной.");
         }
 
-        private static bool TryParseIndex(string rawIndex, out int index)
+        private static void DeleteTodo(string arguments)
         {
-            if (!int.TryParse(rawIndex.Trim(), out index) || index < 0 || index >= todosCount)
+            if (!TryParseIndex(arguments, out int index))
+            {
+                return;
+            }
+
+            for (int i = index; i < todosCount - 1; i++)
+            {
+                todos[i] = todos[i + 1];
+                statuses[i] = statuses[i + 1];
+                dates[i] = dates[i + 1];
+            }
+
+            todosCount--;
+            todos[todosCount] = string.Empty;
+            statuses[todosCount] = false;
+            dates[todosCount] = default;
+            Console.WriteLine($"Задача {index} удалена.");
+        }
+
+        private static bool TryParseIndex(string rawIndex, out int index)
+        {            if (!int.TryParse(rawIndex.Trim(), out index) || index < 0 || index >= todosCount)
             {
                 Console.WriteLine("Некорректный индекс задачи.");
                 index = -1;
