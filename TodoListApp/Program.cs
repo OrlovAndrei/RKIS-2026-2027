@@ -138,7 +138,9 @@ namespace TodoListApp
             Console.WriteLine("  help     - показать список команд");
             Console.WriteLine("  profile  - показать данные пользователя");
             Console.WriteLine("  add \"текст задачи\" - добавить новую задачу");
-            Console.WriteLine("  view     - показать все задачи");
+            Console.WriteLine("  add --multiline | -m - добавить многострочную задачу (ввод до !end)");
+            Console.WriteLine("  view [--index|-i] [--status|-s] [--update-date|-d] [--all|-a] - показать задачи");
+            Console.WriteLine("  read <индекс> - показать полный текст задачи, статус и дату");
             Console.WriteLine("  done <индекс> - отметить задачу выполненной");
             Console.WriteLine("  delete <индекс> - удалить задачу");
             Console.WriteLine("  update <индекс> \"новый текст\" - изменить текст задачи");
