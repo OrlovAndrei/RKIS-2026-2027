@@ -15,6 +15,7 @@ namespace TodoListApp
         private const string CommandDone = "done ";
         private const string CommandDelete = "delete ";
         private const string CommandUpdate = "update ";
+        private const string CommandRead = "read ";
 
         private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
         private const string AddCommandFormatMessage = "Формат команды: add \"текст задачи\"";
@@ -118,6 +119,10 @@ namespace TodoListApp
             else if (input.StartsWith(CommandUpdate))
             {
                 UpdateTodo(input.Substring(CommandUpdate.Length));
+            }
+            else if (input.StartsWith(CommandRead))
+            {
+                ShowTodoDetails(input.Substring(CommandRead.Length));
             }
             else
             {
@@ -260,8 +265,7 @@ namespace TodoListApp
         }
 
         private static bool HasFlag(string arguments, string longName, char shortName)
-        {
-            string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        {            string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             foreach (string token in tokens)
             {
@@ -283,6 +287,21 @@ namespace TodoListApp
         {
             string singleLine = text.Replace("\r", " ").Replace("\n", " ");
             return singleLine.Length > 30 ? singleLine.Substring(0, 30) + "..." : singleLine;
+        }
+
+        private static void ShowTodoDetails(string arguments)
+        {
+            if (!TryParseIndex(arguments, out int index))
+            {
+                return;
+            }
+
+            string statusText = statuses[index] ? "выполнена" : "не выполнена";
+            Console.WriteLine($"Задача {index}");
+            Console.WriteLine("Текст:");
+            Console.WriteLine(todos[index]);
+            Console.WriteLine($"Статус: {statusText}");
+            Console.WriteLine($"Дата: {dates[index]:dd.MM.yyyy HH:mm}");
         }
 
         private static void MarkTodoDone(string arguments)
