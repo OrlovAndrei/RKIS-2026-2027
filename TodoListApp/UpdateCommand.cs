@@ -8,7 +8,7 @@ internal sealed class UpdateCommand : ICommand
 
     public void Execute()
     {
-        if (TodoList.GetItem(Index) is not { } item)
+        if (TodoList[Index] is not { } item)
         {
             Console.WriteLine("Нет задачи с таким индексом.");
             return;

@@ -7,7 +7,7 @@ internal sealed class ReadCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
+        TodoItem? item = TodoList[Index];
         Console.WriteLine(item?.GetFullInfo() ?? "Нет задачи с таким индексом.");
     }
 }

@@ -39,17 +39,20 @@ internal static class FileManager
 
     public static void SaveTodos(TodoList todos, string filePath)
     {
-        var rows = new string[todos.Count + 1];
-        rows[0] = Header;
-        for (int index = 0; index < todos.Count; index++)
+        WriteLines(filePath, FormatRows(todos));
+    }
+
+    private static IEnumerable<string> FormatRows(TodoList todos)
+    {
+        yield return Header;
+        int index = 0;
+        foreach (TodoItem item in todos)
         {
-            TodoItem item = todos.GetItem(index)!;
             string status = item.IsDone ? "true" : "false";
             string date = item.LastUpdate.ToString(TimestampFormat, CultureInfo.InvariantCulture);
-            rows[index + 1] = $"{index};{EscapeText(item.Text)};{status};{date}";
+            yield return $"{index};{EscapeText(item.Text)};{status};{date}";
+            index++;
         }
-
-        WriteLines(filePath, rows);
     }
 
     public static TodoList LoadTodos(string filePath)

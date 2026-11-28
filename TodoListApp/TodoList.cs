@@ -1,45 +1,34 @@
+using System.Collections;
+
 namespace TodoListApp;
 
-internal sealed class TodoList
+internal sealed class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
-    private TodoItem?[] _items = new TodoItem?[InitialCapacity];
-    private int _count;
+    private readonly List<TodoItem> _items = new();
     private readonly string _filePath;
 
     public TodoList(string filePath) => _filePath = filePath;
 
-    public int Count => _count;
+    public int Count => _items.Count;
+
+    public TodoItem? this[int index] => index >= 0 && index < _items.Count ? _items[index] : null;
 
     internal void Save() => FileManager.SaveTodos(this, _filePath);
 
-    public void Add(TodoItem item)
-    {
-        if (_count == _items.Length)
-            _items = IncreaseArray(_items, item);
-        else
-            _items[_count] = item;
-
-        _count++;
-    }
+    public void Add(TodoItem item) => _items.Add(item);
 
     public bool Delete(int index)
     {
-        if (GetItem(index) is null)
+        if (this[index] is null)
             return false;
 
-        for (int next = index + 1; next < _count; next++)
-            _items[next - 1] = _items[next];
-        _items[--_count] = null;
+        _items.RemoveAt(index);
         return true;
     }
 
-    public TodoItem? GetItem(int index) => index >= 0 && index < _count ? _items[index] : null;
-
     public bool Done(int index)
     {
-        if (GetItem(index) is not { } item)
+        if (this[index] is not { } item)
             return false;
 
         item.MarkDone();
@@ -48,17 +37,18 @@ internal sealed class TodoList
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
-        if (_count == 0)
+        if (Count == 0)
         {
             Console.WriteLine("Список задач пуст.");
             return;
         }
 
         PrintRow("Индекс", "Задача", "Статус", "Изменено");
-        for (int index = 0; index < _count; index++)
+        int index = 0;
+        foreach (TodoItem item in this)
         {
-            TodoItem item = _items[index]!;
             PrintRow(index.ToString(), item.GetPreviewText(), item.GetStatusText(), item.GetDateText());
+            index++;
         }
 
         void PrintRow(string index, string text, string status, string date)
@@ -73,11 +63,11 @@ internal sealed class TodoList
         }
     }
 
-    private static TodoItem?[] IncreaseArray(TodoItem?[] items, TodoItem item)
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        var expanded = new TodoItem?[items.Length * GrowthFactor];
-        Array.Copy(items, expanded, items.Length);
-        expanded[items.Length] = item;
-        return expanded;
+        foreach (TodoItem item in _items)
+            yield return item;
     }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
