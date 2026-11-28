@@ -26,16 +26,16 @@ internal sealed class TodoList : IEnumerable<TodoItem>
         return true;
     }
 
-    public bool Done(int index)
+    public bool SetStatus(int index, TodoStatus status)
     {
         if (this[index] is not { } item)
             return false;
 
-        item.MarkDone();
+        item.SetStatus(status);
         return true;
     }
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public void View(bool showIndex, bool showStatus, bool showDate)
     {
         if (Count == 0)
         {
@@ -55,7 +55,7 @@ internal sealed class TodoList : IEnumerable<TodoItem>
         {
             string row = showIndex ? index.PadRight(10) + " | " : "";
             row += text.PadRight(TodoItem.PreviewLength + TodoItem.Truncation.Length);
-            if (showDone)
+            if (showStatus)
                 row += " | " + status.PadRight(14);
             if (showDate)
                 row += " | " + date;

@@ -5,7 +5,8 @@ namespace TodoListApp;
 
 internal static class FileManager
 {
-    private const string Header = "Index;Text;IsDone;LastUpdate";
+    private const string Header = "Index;Text;Status;LastUpdate";
+    private const string PreviousHeader = "Index;Text;IsDone;LastUpdate";
     private const string TimestampFormat = "yyyy-MM-dd'T'HH:mm:ss";
 
     public static void EnsureDataDirectory(string dirPath)
@@ -48,7 +49,7 @@ internal static class FileManager
         int index = 0;
         foreach (TodoItem item in todos)
         {
-            string status = item.IsDone ? "true" : "false";
+            string status = item.Status.ToString();
             string date = item.LastUpdate.ToString(TimestampFormat, CultureInfo.InvariantCulture);
             yield return $"{index};{EscapeText(item.Text)};{status};{date}";
             index++;
@@ -65,7 +66,7 @@ internal static class FileManager
         foreach (string line in File.ReadLines(filePath))
         {
             lineNumber++;
-            if (lineNumber == 1 && line == Header)
+            if (lineNumber == 1 && (line == Header || line == PreviousHeader))
                 continue;
 
             todos.Add(ParseRow(line, todos.Count, lineNumber));
@@ -81,13 +82,24 @@ internal static class FileManager
         int beforeStatus = last > 0 ? line.LastIndexOf(';', last - 1) : -1;
         if (first < 1 || beforeStatus <= first + 2 || line[first + 1] != '"' || line[beforeStatus - 1] != '"' ||
             !int.TryParse(line[..first], out int storedIndex) || storedIndex != index ||
-            !bool.TryParse(line[(beforeStatus + 1)..last], out bool status) ||
             !DateTime.TryParse(line[(last + 1)..], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime updated))
         {
             throw new InvalidDataException($"Неверная запись в todo.csv, строка {lineNumber}.");
         }
 
+        TodoStatus status = ParseStoredStatus(line[(beforeStatus + 1)..last], lineNumber);
         return new TodoItem(UnescapeText(line[(first + 2)..(beforeStatus - 1)]), status, updated);
+    }
+
+    private static TodoStatus ParseStoredStatus(string value, int lineNumber)
+    {
+        if (bool.TryParse(value, out bool wasDone))
+            return wasDone ? TodoStatus.Completed : TodoStatus.NotStarted;
+
+        if (Enum.GetNames<TodoStatus>().Contains(value, StringComparer.OrdinalIgnoreCase))
+            return Enum.Parse<TodoStatus>(value, ignoreCase: true);
+
+        throw new InvalidDataException($"Неизвестный статус в todo.csv, строка {lineNumber}.");
     }
 
     private static string EscapeText(string text) =>
