@@ -1,2 +1,4 @@
 ToDoListApp/bin/
 ToDoListApp/obj/
+**/obj/
+**/bin/
