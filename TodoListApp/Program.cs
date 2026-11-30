@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 class Program
 {
@@ -6,6 +7,9 @@ class Program
     static string lastName = "";
     static int yearOfBirth;
     static int year = DateTime.Now.Year;
+
+    // Максимальная длина текста задачи при выводе в view
+    const int MaxViewTextLength = 30;
 
     static List<string> todos = new List<string>();    // тексты задач
     static List<bool> statuses = new List<bool>();     // статусы выполнения
@@ -53,7 +57,8 @@ class Program
         while (running)
         {
             Console.Write("Введите команду: ");
-            string userInput = Console.ReadLine() ?? "";
+            // ReadLine может вернуть null (например, конец ввода) — подставляем пустую строку
+            string userInput = (Console.ReadLine() ?? "").Trim();
 
             switch (userInput)
             {
@@ -71,14 +76,18 @@ class Program
                     break;
 
                 case "view":
-                    ViewTasks();
+                    ViewTasks(""); // без флагов
+                    break;
+
+                case string s when s.StartsWith("view "):
+                    ViewTasks(s.Substring(5).Trim());
                     break;
 
                 case string s when s.StartsWith("add "):
                     AddTask(s.Substring(4).Trim());
                     break;
 
-                case string s when s.StartsWith("done "): // точно такая же конструкция как и у "add"
+                case string s when s.StartsWith("done "):
                     DoneTask(s.Substring(5).Trim());
                     break;
 
@@ -101,12 +110,17 @@ class Program
     {
         Console.WriteLine("help — выводит это сообщение.");
         Console.WriteLine("profile — выводит данные пользователя в формате: <Имя> <Фамилия>, <Год рождения>.");
-        Console.WriteLine("add  — добавляет новую задачу. Формат ввода: add  \"текст задачи\".");
-        Console.WriteLine("view — выводит все задачи из массива.");
-        Console.WriteLine("complete <index> — отмечает задачу под введеннным номером как выполненую.");
-        Console.WriteLine("done <index> — отмечает выполнение задания.");
-        Console.WriteLine("update <index> <текст обновления> — позволяет изменить созданную задачу. ");
-        Console.WriteLine("delete <index> — удаление задачи. ");
+        Console.WriteLine("add \"текст задачи\" — добавляет новую задачу (текст обязательно в кавычках).");
+        Console.WriteLine("add --multiline (-m) — многострочный режим: вводите строки, завершение — !end. Все строки сохраняются как одна задача.");
+        Console.WriteLine("view — выводит только тексты задач (обрезаются до 30 символов).");
+        Console.WriteLine("view [флаги] — флаги можно комбинировать:");
+        Console.WriteLine("    --index, -i        показывать индекс задачи");
+        Console.WriteLine("    --status, -s       показывать статус задачи");
+        Console.WriteLine("    --update-date, -d  показывать дату последнего изменения");
+        Console.WriteLine("    --all, -a          показывать все данные сразу");
+        Console.WriteLine("done <index> — отмечает задачу как выполненную.");
+        Console.WriteLine("update <index> <текст обновления> — изменяет созданную задачу.");
+        Console.WriteLine("delete <index> — удаление задачи.");
         Console.WriteLine("exit — завершает цикл и останавливает выполнение программы.");
     }
 
@@ -115,24 +129,85 @@ class Program
         Console.WriteLine($"{name} {lastName}, {yearOfBirth}");
     }
 
+    // ---------- add ----------
+
     static void AddTask(string raw)
     {
-        // Текст задачи обязан быть в кавычках
+        // Смотрим на первое слово: если это флаг многострочного режима переходим в него
+        string[] parts = raw.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length > 0 && IsMultilineFlag(parts[0]))
+        {
+            if (parts.Length > 1)
+            {
+                Console.WriteLine("Ошибка: с флагом --multiline (-m) текст в команде не указывается. Просто введите: add -m");
+                return;
+            }
+
+            AddMultilineTask();
+            return;
+        }
+
+        // Обычный режим: текст задачи обязан быть в кавычках
         if (raw.Length >= 2 && raw.StartsWith("\"") && raw.EndsWith("\""))
         {
             string task = raw.Substring(1, raw.Length - 2);
-            todos.Add(task);
-            statuses.Add(false);
-            dates.Add(GetTimestamp()); // дата и время
-            Console.WriteLine($"Добавлено: {task}");
+            SaveTask(task);
         }
         else
         {
-            Console.WriteLine("Ошибка: текст задачи должен быть в кавычках. Пример: add \"купить хлеб\"");
+            Console.WriteLine("Ошибка: текст задачи должен быть в кавычках. Пример: add \"купить хлеб\". Либо используйте флаг --multiline (-m).");
         }
     }
-    static void ViewTasks()
+
+    static bool IsMultilineFlag(string token)
     {
+        return token == "--multiline" || token == "-m";
+    }
+
+    // Многострочный режим: читаем строки до "!end" и сохраняем одной задачей
+    static void AddMultilineTask()
+    {
+        Console.WriteLine("Многострочный режим. Вводите строки, для завершения введите !end");
+
+        List<string> lines = new List<string>();
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+
+            // null — поток ввода закончился, завершаем ввод так же, как по !end
+            if (line == null || line.Trim() == "!end")
+                break;
+
+            lines.Add(line);
+        }
+
+        if (lines.Count == 0)
+        {
+            Console.WriteLine("Ошибка: задача пуста, ничего не добавлено.");
+            return;
+        }
+
+        // Склеиваем строки через перенос — для хранения это обычная одна строка, индексы/статусы/даты не ломаются
+        SaveTask(string.Join("\n", lines));
+    }
+
+    // Общая логика добавления: текст + статус + дата в три списка
+    static void SaveTask(string task)
+    {
+        todos.Add(task);
+        statuses.Add(false);
+        dates.Add(GetTimestamp());
+        Console.WriteLine($"Добавлено: {FormatForView(task)}");
+    }
+
+    // ---------- view ----------
+
+    static void ViewTasks(string flagsArg)
+    {
+        if (!TryParseViewFlags(flagsArg, out bool showIndex, out bool showStatus, out bool showDate))
+            return;
+
         if (todos.Count == 0)
         {
             Console.WriteLine("Список задач пуст.");
@@ -141,11 +216,85 @@ class Program
 
         for (int i = 0; i < todos.Count; i++)
         {
-            // обращаемся к номеру по i в списке statuses и если по этому номеру есть отметка,
-            // что это выполнено, то отмечаем это, и потом в else пишем "Не выполнено"
-            Console.WriteLine($"[{i + 1}] {todos[i]} | {(statuses[i] ? "Выполнено" : "Не выполнено")} | {dates[i]}");
+            // Собираем строку из тех частей, которые запросил пользователь
+            string line = "";
+
+            if (showIndex)
+                line += $"[{i + 1}] ";
+
+            line += FormatForView(todos[i]);
+
+            if (showStatus)
+                line += $" | {(statuses[i] ? "Выполнено" : "Не выполнено")}";
+
+            if (showDate)
+                line += $" | {dates[i]}";
+
+            Console.WriteLine(line);
         }
     }
+
+    // Разбор флагов команды view. Без флагов все false (выводится только текст)
+    static bool TryParseViewFlags(string flagsArg, out bool showIndex, out bool showStatus, out bool showDate)
+    {
+        showIndex = false;
+        showStatus = false;
+        showDate = false;
+
+        if (string.IsNullOrWhiteSpace(flagsArg))
+            return true;
+
+        string[] tokens = flagsArg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        foreach (string token in tokens)
+        {
+            switch (token)
+            {
+                case "--index":
+                case "-i":
+                    showIndex = true;
+                    break;
+
+                case "--status":
+                case "-s":
+                    showStatus = true;
+                    break;
+
+                case "--update-date":
+                case "-d":
+                    showDate = true;
+                    break;
+
+                case "--all":
+                case "-a":
+                    showIndex = true;
+                    showStatus = true;
+                    showDate = true;
+                    break;
+
+                default:
+                    Console.WriteLine($"Ошибка: неизвестный флаг \"{token}\". Доступные: --index (-i), --status (-s), --update-date (-d), --all (-a).");
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Превращает текст в одну строку (переносы -> пробел) и обрезает до 30 символов
+    static string FormatForView(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return "";
+
+        string singleLine = text.Replace("\r\n", " ").Replace("\n", " ");
+
+        if (singleLine.Length > MaxViewTextLength)
+            return singleLine.Substring(0, MaxViewTextLength - 3) + "...";
+
+        return singleLine;
+    }
+
+    // ---------- done / delete / update ----------
 
     static void DoneTask(string arg)
     {
@@ -160,7 +309,7 @@ class Program
         if (!TryGetIndex(arg, out int index))
             return;
 
-        // .RemoveAt — метод, который удаляет эл-т и сдвигает все оставшиеся эл-ы влево
+        // .RemoveAt - метод, который удаляет эл-т и сдвигает все оставшиеся эл-ы влево
         todos.RemoveAt(index);
         statuses.RemoveAt(index);
         dates.RemoveAt(index);
@@ -168,8 +317,7 @@ class Program
 
     static void UpdateTask(string arg)
     {
-        // Разделяем строку на номер и новый текст по первому пробелу.
-        // только для однозначных номеров; теперь парсим номер как число)
+        // Разделяем строку на номер и новый текст по первому пробелу
         string[] parts = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length < 2)
         {
@@ -184,7 +332,8 @@ class Program
         dates[index] = GetTimestamp();
     }
 
-    static bool TryGetIndex(string input, out int index)
+    // Переводит введённый номер (с 1) в индекс списка (с 0) через TryParse
+    static bool TryGetIndex(string? input, out int index)
     {
         if (int.TryParse(input, out int number) && number >= 1 && number <= todos.Count)
         {
