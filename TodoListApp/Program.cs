@@ -99,6 +99,9 @@ class Program
                     UpdateTask(s.Substring(7).Trim());
                     break;
 
+                case string s when s.StartsWith("read "):
+                    ReadTask(s.Substring(5).Trim());
+                    break;
                 default:
                     Console.WriteLine("Неизвестная команда, введите help для вывода списка команд");
                     break;
@@ -121,6 +124,7 @@ class Program
         Console.WriteLine("done <index> — отмечает задачу как выполненную.");
         Console.WriteLine("update <index> <текст обновления> — изменяет созданную задачу.");
         Console.WriteLine("delete <index> — удаление задачи.");
+        Console.WriteLine("read <index> — выводит полный текст задачи, статус и дату последнего изменения.");
         Console.WriteLine("exit — завершает цикл и останавливает выполнение программы.");
     }
 
@@ -338,7 +342,7 @@ class Program
         return singleLine;
     }
 
-    // ---------- done / delete / update ----------
+    // ---------- done / delete / update / read / update----------
 
     static void DoneTask(string arg)
     {
@@ -346,6 +350,18 @@ class Program
             return;
 
         statuses[index] = true;
+    }
+
+    // Выводит одну задачу целиком: полный текст (с переносами строк), статус и дату
+    static void ReadTask(string arg)
+    {
+        // Индекс проверяем тем же TryGetIndex, что и в done/delete/update
+        if (!TryGetIndex(arg, out int index))
+            return;
+
+        Console.WriteLine($"[{index + 1}] {todos[index]}");
+        Console.WriteLine($"Статус: {(statuses[index] ? "Выполнено" : "Не выполнено")}");
+        Console.WriteLine($"Дата: {dates[index]}");
     }
 
     static void DeleteTask(string arg)
