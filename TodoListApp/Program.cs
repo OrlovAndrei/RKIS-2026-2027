@@ -113,7 +113,7 @@ class Program
         Console.WriteLine("add \"текст задачи\" — добавляет новую задачу (текст обязательно в кавычках).");
         Console.WriteLine("add --multiline (-m) — многострочный режим: вводите строки, завершение — !end. Все строки сохраняются как одна задача.");
         Console.WriteLine("view — выводит только тексты задач (обрезаются до 30 символов).");
-        Console.WriteLine("view [флаги] — флаги можно комбинировать:");
+        Console.WriteLine("view [флаги] — флаги можно комбинировать (view -i -s, view -is, view --all):");
         Console.WriteLine("    --index, -i        показывать индекс задачи");
         Console.WriteLine("    --status, -s       показывать статус задачи");
         Console.WriteLine("    --update-date, -d  показывать дату последнего изменения");
@@ -133,7 +133,7 @@ class Program
 
     static void AddTask(string raw)
     {
-        // Смотрим на первое слово: если это флаг многострочного режима переходим в него
+        // Смотрим на первое слово: если это флаг многострочного режима — переходим в него
         string[] parts = raw.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length > 0 && IsMultilineFlag(parts[0]))
         {
@@ -234,7 +234,7 @@ class Program
         }
     }
 
-    // Разбор флагов команды view. Без флагов все false (выводится только текст)
+    // Разбор флагов команды view. Без флагов — все false (выводится только текст)
     static bool TryParseViewFlags(string flagsArg, out bool showIndex, out bool showStatus, out bool showDate)
     {
         showIndex = false;
@@ -247,37 +247,81 @@ class Program
         string[] tokens = flagsArg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         foreach (string token in tokens)
         {
-            switch (token)
+            // Длинный флаг (--index, --all и т.д.) — превращаем в эквивалентную короткую букву
+            if (token.StartsWith("--"))
             {
-                case "--index":
-                case "-i":
-                    showIndex = true;
-                    break;
+                string shortFlag = token switch
+                {
+                    "--index" => "i",
+                    "--status" => "s",
+                    "--update-date" => "d",
+                    "--all" => "a",
+                    _ => ""
+                };
 
-                case "--status":
-                case "-s":
-                    showStatus = true;
-                    break;
-
-                case "--update-date":
-                case "-d":
-                    showDate = true;
-                    break;
-
-                case "--all":
-                case "-a":
-                    showIndex = true;
-                    showStatus = true;
-                    showDate = true;
-                    break;
-
-                default:
-                    Console.WriteLine($"Ошибка: неизвестный флаг \"{token}\". Доступные: --index (-i), --status (-s), --update-date (-d), --all (-a).");
+                if (shortFlag == "")
+                {
+                    PrintUnknownFlag(token);
                     return false;
+                }
+
+                ApplyShortFlag(shortFlag[0], ref showIndex, ref showStatus, ref showDate);
+            }
+            // Короткий флаг или несколько склеенных (-i, -is, -ids): разбираем по буквам
+            else if (token.StartsWith("-") && token.Length > 1)
+            {
+                foreach (char c in token.Substring(1))
+                {
+                    if (!ApplyShortFlag(c, ref showIndex, ref showStatus, ref showDate))
+                    {
+                        PrintUnknownFlag(token);
+                        return false;
+                    }
+                }
+            }
+            else
+            {
+                PrintUnknownFlag(token);
+                return false;
             }
         }
 
         return true;
+    }
+
+    // Включает нужные переключатели по букве флага. Возвращает false, если буква неизвестна.
+    // Переключатели только выставляются в true, поэтому повторы (-i -i) и сочетания вроде
+    // "--all --index" или "-ai" ничего не дублируют: --all просто включает всё сразу.
+    static bool ApplyShortFlag(char flag, ref bool showIndex, ref bool showStatus, ref bool showDate)
+    {
+        switch (flag)
+        {
+            case 'i':
+                showIndex = true;
+                return true;
+
+            case 's':
+                showStatus = true;
+                return true;
+
+            case 'd':
+                showDate = true;
+                return true;
+
+            case 'a':
+                showIndex = true;
+                showStatus = true;
+                showDate = true;
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    static void PrintUnknownFlag(string token)
+    {
+        Console.WriteLine($"Ошибка: неизвестный флаг \"{token}\". Доступные: --index (-i), --status (-s), --update-date (-d), --all (-a). Короткие флаги можно склеивать: -is, -ids.");
     }
 
     // Превращает текст в одну строку (переносы -> пробел) и обрезает до 30 символов
@@ -309,7 +353,7 @@ class Program
         if (!TryGetIndex(arg, out int index))
             return;
 
-        // .RemoveAt - метод, который удаляет эл-т и сдвигает все оставшиеся эл-ы влево
+        // .RemoveAt — метод, который удаляет эл-т и сдвигает все оставшиеся эл-ы влево
         todos.RemoveAt(index);
         statuses.RemoveAt(index);
         dates.RemoveAt(index);
