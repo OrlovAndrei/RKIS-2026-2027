@@ -1,2 +1,5 @@
 ToDoListApp/bin/
 ToDoListApp/obj/
+.vscode/
+**/obj/
+**/bin/
