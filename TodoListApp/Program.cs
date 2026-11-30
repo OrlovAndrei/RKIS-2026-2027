@@ -125,7 +125,7 @@ class Program
         Console.WriteLine("update <index> <текст обновления> — изменяет созданную задачу.");
         Console.WriteLine("delete <index> — удаление задачи.");
         Console.WriteLine("read <index> — выводит полный текст задачи, статус и дату последнего изменения.");
-        Console.WriteLine("exit — завершает цикл и останавливает выполнение программы.");
+        Console.WriteLine("exit - завершает цикл и останавливает выполнение программы.");
     }
 
     static void PrintProfile()
