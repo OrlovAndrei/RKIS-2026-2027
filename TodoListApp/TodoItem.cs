@@ -9,13 +9,18 @@ public sealed class TodoItem
     public DateTime LastUpdate { get; private set; }
 
     public TodoItem(string text)
+        : this(text, false, DateTime.Now)
+    {
+    }
+
+    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
     {
         if (string.IsNullOrWhiteSpace(text))
             throw new ArgumentException("Текст задачи не может быть пустым.", nameof(text));
 
         Text = text;
-        IsDone = false;
-        LastUpdate = DateTime.Now;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
     }
 
     public void MarkDone()
