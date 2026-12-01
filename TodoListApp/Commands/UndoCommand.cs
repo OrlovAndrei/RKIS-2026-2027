@@ -19,7 +19,7 @@ public class UndoCommand : ICommand
         command.Unexecute();
         AppInfo.RedoStack.Push(command);
 
-        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+        AppInfo.SaveCurrentTodos();
         Console.WriteLine("Последнее действие отменено.");
     }
 
