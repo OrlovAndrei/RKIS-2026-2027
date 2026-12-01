@@ -28,7 +28,7 @@ public static class CommandParser
             "add" => ParseAdd(arguments, todoList),
             "view" => ParseView(arguments, todoList),
             "read" => new ReadCommand { TodoList = todoList, Index = ParseIndex(arguments) },
-            "done" => new DoneCommand { TodoList = todoList, Index = ParseIndex(arguments) },
+            "status" => ParseStatusCommand(arguments, todoList),
             "delete" => new DeleteCommand { TodoList = todoList, Index = ParseIndex(arguments) },
             "update" => ParseUpdate(arguments, todoList),
             "exit" => new ExitCommand(),
@@ -76,6 +76,26 @@ public static class CommandParser
             TodoList = todoList,
             Index = index,
             Text = text
+        };
+    }
+
+    private static StatusCommand ParseStatusCommand(string arguments, TodoList todoList)
+    {
+        string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+
+        int index = parts.Length > 0 && int.TryParse(parts[0], out int parsedIndex)
+            ? parsedIndex
+            : -1;
+
+        TodoStatus status = TodoStatus.NotStarted;
+        bool statusParsed = parts.Length > 1 && Enum.TryParse(parts[1].Trim(), ignoreCase: true, out status);
+
+        return new StatusCommand
+        {
+            TodoList = todoList,
+            Index = index,
+            Status = status,
+            StatusParsed = statusParsed
         };
     }
 
