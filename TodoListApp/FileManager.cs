@@ -136,6 +136,21 @@ namespace TodoListApp
             File.WriteAllText(filePath, builder.ToString(), new UTF8Encoding(false));
         }
 
+        /// <summary>
+        /// Обработчик событий <see cref="TodoList"/>: сохраняет задачи текущего профиля.
+        /// TodoList не знает о файлах — он лишь сообщает об изменениях.
+        /// </summary>
+        public static void SaveTodoList(TodoItem item)
+        {
+            string filePath = AppInfo.CurrentTodosFilePath;
+            if (AppInfo.Todos == null || filePath == null)
+            {
+                return;
+            }
+
+            SaveTodos(AppInfo.Todos, filePath);
+        }
+
         public static TodoList LoadTodos(string filePath)
         {
             TodoList todos = new TodoList();

@@ -77,15 +77,28 @@ namespace TodoListApp
                 string filePath = FileManager.GetTodosFilePath(profile.Id);
                 list = File.Exists(filePath) ? FileManager.LoadTodos(filePath) : new TodoList();
 
+                SubscribeToChanges(list);
+                TodosByProfile[profile.Id] = list;
+
                 if (!File.Exists(filePath))
                 {
                     FileManager.SaveTodos(list, filePath);
                 }
-
-                TodosByProfile[profile.Id] = list;
             }
 
             ResetHistory();
+        }
+
+        /// <summary>
+        /// Подписывает хранилище на изменения списка задач. После этого
+        /// добавление/удаление/обновление/смена статуса сохраняются автоматически.
+        /// </summary>
+        private static void SubscribeToChanges(TodoList list)
+        {
+            list.OnTodoAdded += FileManager.SaveTodoList;
+            list.OnTodoDeleted += FileManager.SaveTodoList;
+            list.OnTodoUpdated += FileManager.SaveTodoList;
+            list.OnStatusChanged += FileManager.SaveTodoList;
         }
 
         /// <summary>Выход из профиля. Сами задачи остаются в памяти и в файлах.</summary>
