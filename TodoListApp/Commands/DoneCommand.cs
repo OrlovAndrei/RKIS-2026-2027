@@ -22,6 +22,7 @@ public sealed class DoneCommand : ICommand
         }
 
         item.MarkDone();
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
         Console.WriteLine($"Задача {Index} отмечена выполненной.");
     }
 }

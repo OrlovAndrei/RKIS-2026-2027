@@ -31,6 +31,7 @@ public sealed class UpdateCommand : ICommand
         }
 
         item.UpdateText(Text);
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
         Console.WriteLine($"Задача {Index} обновлена.");
     }
 }
