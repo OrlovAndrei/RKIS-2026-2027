@@ -20,6 +20,20 @@ public static class FileManager
         }
     }
 
+    /// <summary>
+    /// Подписывает сохранение файла на все события изменения списка задач.
+    /// </summary>
+    public static void AttachTo(TodoList todos, string filePath)
+    {
+        ArgumentNullException.ThrowIfNull(todos);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+        todos.OnTodoAdded += _ => SaveTodos(todos, filePath);
+        todos.OnTodoDeleted += _ => SaveTodos(todos, filePath);
+        todos.OnTodoUpdated += _ => SaveTodos(todos, filePath);
+        todos.OnStatusChanged += _ => SaveTodos(todos, filePath);
+    }
+
     public static void SaveProfile(Profile profile, string filePath)
     {
         ArgumentNullException.ThrowIfNull(profile);
