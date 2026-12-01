@@ -23,4 +23,9 @@ public class HelpCommand : ICommand
         Console.WriteLine("  update   — изменить текст задачи (update <индекс> \"новый текст\");");
         Console.WriteLine("  exit     — завершить работу программы.");
     }
+
+    public void Unexecute()
+    {
+        // Вывод справки не изменяет данные.
+    }
 }
