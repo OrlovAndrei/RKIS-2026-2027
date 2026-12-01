@@ -24,7 +24,7 @@ public static class CommandParser
         return commandName switch
         {
             "help" => new HelpCommand(),
-            "profile" => new ProfileCommand(),
+            "profile" => ParseProfile(arguments),
             "add" => ParseAdd(arguments),
             "view" => ParseView(arguments),
             "read" => new ReadCommand { Index = ParseIndex(arguments) },
@@ -36,6 +36,13 @@ public static class CommandParser
             "exit" => new ExitCommand(),
             _ => new UnknownCommand()
         };
+    }
+
+    private static ICommand ParseProfile(string arguments)
+    {
+        return HasFlag(arguments, "--out", "-o")
+            ? new ProfileOutCommand()
+            : new ProfileCommand();
     }
 
     private static AddCommand ParseAdd(string arguments)
