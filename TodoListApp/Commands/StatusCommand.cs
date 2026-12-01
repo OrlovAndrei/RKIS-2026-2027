@@ -38,7 +38,6 @@ public class StatusCommand : IUndoableCommand
         _hasPreviousState = true;
 
         AppInfo.Todos.SetStatus(Index, Status);
-        AppInfo.SaveCurrentTodos();
 
         Console.WriteLine($"Статус задачи {Index}: {item.StatusText}");
     }
@@ -57,7 +56,6 @@ public class StatusCommand : IUndoableCommand
             return;
         }
 
-        item.RestoreState(item.Text, _previousStatus, _previousLastUpdate);
-        AppInfo.SaveCurrentTodos();
+        AppInfo.Todos.RestoreStatus(Index, _previousStatus, _previousLastUpdate);
     }
 }
