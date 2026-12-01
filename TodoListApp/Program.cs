@@ -4,6 +4,8 @@ namespace TodoListApp;
 
 internal static class Program
 {
+    private const int InitialTodoCapacity = 2;
+
     private static void Main()
     {
         Console.WriteLine("TodoListApp");
@@ -14,10 +16,85 @@ internal static class Program
         string lastName = ReadNonEmptyString("Введите фамилию: ");
         int birthYear = ReadBirthYear("Введите год рождения: ");
 
-        int age = DateTime.Now.Year - birthYear;
+        // Задачи хранятся в массиве фиксированной начальной длины.
+        string[] todos = new string[InitialTodoCapacity];
+        int todoCount = 0;
 
         Console.WriteLine();
-        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+        Console.WriteLine("Введите help, чтобы увидеть список команд.");
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? input = Console.ReadLine();
+
+            if (input is null)
+            {
+                break;
+            }
+
+            string[] parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length == 0)
+            {
+                continue;
+            }
+
+            string command = parts[0].ToLowerInvariant();
+            string arguments = parts.Length > 1 ? parts[1] : string.Empty;
+
+            switch (command)
+            {
+                case "help":
+                    PrintHelp();
+                    break;
+
+                case "profile":
+                    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+                    break;
+
+                case "view":
+                    PrintTodos(todos);
+                    break;
+
+                case "exit":
+                    return;
+
+                default:
+                    Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+                    break;
+            }
+        }
+    }
+
+    private static void PrintHelp()
+    {
+        Console.WriteLine("Доступные команды:");
+        Console.WriteLine("  help     — показать список команд;");
+        Console.WriteLine("  profile  — показать данные пользователя;");
+        Console.WriteLine("  view     — показать список задач;");
+        Console.WriteLine("  exit     — завершить работу программы.");
+    }
+
+    private static void PrintTodos(string[] todos)
+    {
+        bool hasTodos = false;
+
+        for (int i = 0; i < todos.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(todos[i]))
+            {
+                continue;
+            }
+
+            Console.WriteLine($"{i}. {todos[i]}");
+            hasTodos = true;
+        }
+
+        if (!hasTodos)
+        {
+            Console.WriteLine("Список задач пуст.");
+        }
     }
 
     private static string ReadNonEmptyString(string prompt)
