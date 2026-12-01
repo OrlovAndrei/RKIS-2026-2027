@@ -46,7 +46,7 @@ public static class CommandParser
         if (arguments.StartsWith("-", StringComparison.Ordinal))
             return new MessageCommand($"Неизвестный флаг команды add: {arguments.Split(' ')[0]}");
 
-        string text = arguments.Trim().Trim('"');
+        string text = RemoveSurroundingQuotes(arguments.Trim());
         if (string.IsNullOrWhiteSpace(text))
             return new MessageCommand("Используйте формат: add \"текст задачи\" или add --multiline.");
 
@@ -129,10 +129,17 @@ public static class CommandParser
         if (updateParts.Length < 2 || !int.TryParse(updateParts[0], out int index) || index < 0)
             return new MessageCommand("Используйте формат: update <idx> \"новый текст\".");
 
-        string text = updateParts[1].Trim().Trim('"');
+        string text = RemoveSurroundingQuotes(updateParts[1].Trim());
         if (string.IsNullOrWhiteSpace(text))
             return new MessageCommand("Новый текст задачи не может быть пустым.");
 
         return new UpdateCommand(todoList, index, text);
+    }
+
+    private static string RemoveSurroundingQuotes(string text)
+    {
+        return text.Length >= 2 && text[0] == '"' && text[^1] == '"'
+            ? text[1..^1]
+            : text;
     }
 }

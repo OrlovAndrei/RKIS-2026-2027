@@ -56,6 +56,7 @@ public sealed class AddCommand : ICommand
         }
 
         TodoList.Add(new TodoItem(taskText));
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
         Console.WriteLine($"Добавлена задача: {taskText}");
     }
 }
