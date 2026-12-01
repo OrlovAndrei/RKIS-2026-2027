@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace TodoListApp
 {
@@ -6,13 +7,15 @@ namespace TodoListApp
     {
         private const string HelpHintMessage = "Введите help для списка команд.";
 
-        private static readonly TodoList todoList = new TodoList();
+        private static TodoList todoList;
         private static Profile profile;
 
         static void Main(string[] args)
         {
             PrintGreeting();
-            profile = ReadProfile();
+            InitializeStorage();
+            profile = LoadOrCreateProfile();
+            todoList = LoadOrCreateTodos();
             Console.WriteLine(HelpHintMessage);
             RunCommandLoop();
         }
@@ -22,6 +25,44 @@ namespace TodoListApp
             Console.WriteLine("TodoListApp");
             Console.WriteLine("Работу выполнили Левицкий и Лагай");
             Console.WriteLine();
+        }
+
+        /// <summary>Готовит папку data и пустые файлы данных при первом запуске.</summary>
+        private static void InitializeStorage()
+        {
+            FileManager.EnsureDataDirectory(FileManager.DataDirectory);
+
+            if (!File.Exists(FileManager.ProfileFilePath))
+            {
+                File.WriteAllText(FileManager.ProfileFilePath, string.Empty);
+            }
+
+            if (!File.Exists(FileManager.TodoFilePath))
+            {
+                File.WriteAllText(FileManager.TodoFilePath, string.Empty);
+            }
+        }
+
+        private static Profile LoadOrCreateProfile()
+        {
+            Profile loadedProfile = FileManager.LoadProfile(FileManager.ProfileFilePath);
+            if (loadedProfile != null)
+            {
+                Console.WriteLine($"Профиль загружен: {loadedProfile.GetInfo()}");
+                Console.WriteLine();
+                return loadedProfile;
+            }
+
+            Profile createdProfile = ReadProfile();
+            FileManager.SaveProfile(createdProfile, FileManager.ProfileFilePath);
+            return createdProfile;
+        }
+
+        private static TodoList LoadOrCreateTodos()
+        {
+            TodoList loadedTodos = FileManager.LoadTodos(FileManager.TodoFilePath);
+            FileManager.SaveTodos(loadedTodos, FileManager.TodoFilePath);
+            return loadedTodos;
         }
 
         private static Profile ReadProfile()
