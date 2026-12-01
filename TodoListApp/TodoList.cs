@@ -39,6 +39,20 @@ public class TodoList : IEnumerable<TodoItem>
         _items.RemoveAt(index);
     }
 
+    public void Insert(int index, TodoItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (index < 0 || index > _items.Count)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(index),
+                $"Индекс должен быть от 0 до {_items.Count}.");
+        }
+
+        _items.Insert(index, item);
+    }
+
     public TodoItem GetItem(int index)
     {
         return this[index];
