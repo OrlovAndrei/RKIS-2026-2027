@@ -10,6 +10,9 @@ internal static class Program
     private const string EmptyListMessage = "Список задач пуст.";
     private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
     private const string AddUsageMessage = "Формат команды: add \"текст задачи\"";
+    private const string DoneLabel = "сделано";
+    private const string NotDoneLabel = "не сделано";
+    private const string DateFormat = "dd.MM.yyyy HH:mm";
 
     private static void Main()
     {
@@ -22,6 +25,8 @@ internal static class Program
         int birthYear = ReadBirthYear("Введите год рождения: ");
 
         string[] todos = new string[InitialTodoCapacity];
+        bool[] statuses = new bool[InitialTodoCapacity];
+        DateTime[] dates = new DateTime[InitialTodoCapacity];
         int todoCount = 0;
 
         Console.WriteLine();
@@ -58,11 +63,11 @@ internal static class Program
                     break;
 
                 case "add":
-                    AddTodo(ref todos, ref todoCount, arguments);
+                    AddTodo(ref todos, ref statuses, ref dates, ref todoCount, arguments);
                     break;
 
                 case "view":
-                    PrintTodos(todos, todoCount);
+                    PrintTodos(todos, statuses, dates, todoCount);
                     break;
 
                 case "exit":
@@ -90,7 +95,7 @@ internal static class Program
         Console.WriteLine($"{firstName} {lastName}, {birthYear}");
     }
 
-    private static void AddTodo(ref string[] todos, ref int todoCount, string arguments)
+    private static void AddTodo(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int todoCount, string arguments)
     {
         string taskText = ExtractTaskText(arguments);
 
@@ -102,28 +107,38 @@ internal static class Program
 
         if (todoCount == todos.Length)
         {
-            GrowArray(ref todos);
+            GrowArrays(ref todos, ref statuses, ref dates);
         }
 
         todos[todoCount] = taskText;
+        statuses[todoCount] = false;
+        dates[todoCount] = DateTime.Now;
         todoCount++;
 
         Console.WriteLine($"Задача добавлена: {taskText}");
     }
 
-    private static void GrowArray(ref string[] todos)
+    private static void GrowArrays(ref string[] todos, ref bool[] statuses, ref DateTime[] dates)
     {
-        string[] expandedTodos = new string[todos.Length * 2];
+        int newCapacity = todos.Length * 2;
+
+        string[] expandedTodos = new string[newCapacity];
+        bool[] expandedStatuses = new bool[newCapacity];
+        DateTime[] expandedDates = new DateTime[newCapacity];
 
         for (int i = 0; i < todos.Length; i++)
         {
             expandedTodos[i] = todos[i];
+            expandedStatuses[i] = statuses[i];
+            expandedDates[i] = dates[i];
         }
 
         todos = expandedTodos;
+        statuses = expandedStatuses;
+        dates = expandedDates;
     }
 
-    private static void PrintTodos(string[] todos, int todoCount)
+    private static void PrintTodos(string[] todos, bool[] statuses, DateTime[] dates, int todoCount)
     {
         if (todoCount == 0)
         {
@@ -133,7 +148,8 @@ internal static class Program
 
         for (int i = 0; i < todoCount; i++)
         {
-            Console.WriteLine($"{i}. {todos[i]}");
+            string statusText = statuses[i] ? DoneLabel : NotDoneLabel;
+            Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
         }
     }
 
