@@ -37,8 +37,7 @@ public class UpdateCommand : IUndoableCommand
             _previousStatus = item.Status;
             _previousLastUpdate = item.LastUpdate;
 
-            item.UpdateText(Text);
-            AppInfo.SaveCurrentTodos();
+            AppInfo.Todos.UpdateText(Index, Text);
 
             Console.WriteLine($"Задача {Index} обновлена.");
         }
@@ -62,7 +61,6 @@ public class UpdateCommand : IUndoableCommand
             return;
         }
 
-        item.RestoreState(_previousText, _previousStatus, _previousLastUpdate);
-        AppInfo.SaveCurrentTodos();
+        AppInfo.Todos.RestoreItem(Index, _previousText, _previousStatus, _previousLastUpdate);
     }
 }
