@@ -1,51 +1,55 @@
 using System;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
     public static class CommandParser
     {
+        /// <summary>Обработчики команд: ключ — имя команды, значение — делегат разбора аргументов.</summary>
+        private static readonly Dictionary<string, Func<string, ICommand>> CommandHandlers =
+            new Dictionary<string, Func<string, ICommand>>(StringComparer.OrdinalIgnoreCase);
+
+        static CommandParser()
+        {
+            RegisterHandlers();
+        }
+
+        private static void RegisterHandlers()
+        {
+            CommandHandlers["help"] = _ => new HelpCommand();
+            CommandHandlers["exit"] = _ => new ExitCommand();
+            CommandHandlers["profile"] = ParseProfile;
+            CommandHandlers["add"] = ParseAdd;
+            CommandHandlers["view"] = ParseView;
+            CommandHandlers["read"] = ParseRead;
+            CommandHandlers["status"] = ParseStatus;
+            CommandHandlers["delete"] = ParseDelete;
+            CommandHandlers["update"] = ParseUpdate;
+            CommandHandlers["undo"] = _ => new UndoCommand();
+            CommandHandlers["redo"] = _ => new RedoCommand();
+        }
+
         public static ICommand Parse(string input)
         {
             string[] parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-            string commandName = parts.Length > 0 ? parts[0].ToLower() : string.Empty;
+            string commandName = parts.Length > 0 ? parts[0].ToLowerInvariant() : string.Empty;
             string arguments = parts.Length > 1 ? parts[1] : string.Empty;
 
-            switch (commandName)
+            if (CommandHandlers.TryGetValue(commandName, out Func<string, ICommand> handler))
             {
-                case "help":
-                    return new HelpCommand();
-                case "exit":
-                    return new ExitCommand();
-                case "profile":
-                    return CreateProfileCommand(arguments);
-                case "add":
-                    return CreateAddCommand(arguments);
-                case "view":
-                    return CreateViewCommand(arguments);
-                case "read":
-                    return CreateReadCommand(arguments);
-                case "status":
-                    return CreateStatusCommand(arguments);
-                case "delete":
-                    return CreateDeleteCommand(arguments);
-                case "update":
-                    return CreateUpdateCommand(arguments);
-                case "undo":
-                    return new UndoCommand();
-                case "redo":
-                    return new RedoCommand();
-                default:
-                    Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
-                    return new HelpCommand();
+                return handler(arguments);
             }
+
+            Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+            return new HelpCommand();
         }
 
-        private static ICommand CreateProfileCommand(string arguments)
+        private static ICommand ParseProfile(string arguments)
         {
             return new ProfileCommand { Logout = HasFlag(arguments, "--out", 'o') };
         }
 
-        private static ICommand CreateAddCommand(string arguments)
+        private static ICommand ParseAdd(string arguments)
         {
             string trimmedArguments = arguments.Trim();
 
@@ -60,7 +64,7 @@ namespace TodoListApp
             return new AddCommand { Text = text };
         }
 
-        private static ICommand CreateViewCommand(string arguments)
+        private static ICommand ParseView(string arguments)
         {
             bool showAll = HasFlag(arguments, "--all", 'a');
 
@@ -72,12 +76,12 @@ namespace TodoListApp
             };
         }
 
-        private static ICommand CreateReadCommand(string arguments)
+        private static ICommand ParseRead(string arguments)
         {
             return new ReadCommand { Index = ParseIndex(arguments) };
         }
 
-        private static ICommand CreateStatusCommand(string arguments)
+        private static ICommand ParseStatus(string arguments)
         {
             string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
@@ -112,12 +116,12 @@ namespace TodoListApp
             };
         }
 
-        private static ICommand CreateDeleteCommand(string arguments)
+        private static ICommand ParseDelete(string arguments)
         {
             return new DeleteCommand { Index = ParseIndex(arguments) };
         }
 
-        private static ICommand CreateUpdateCommand(string arguments)
+        private static ICommand ParseUpdate(string arguments)
         {
             string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
 
