@@ -28,6 +28,22 @@ TodoList-приложению: команды, объектная модель, 
 7. репозиторий опубликован на GitHub;
 8. отчёт со скриншотами добавлен в репозиторий (`отчет.pdf`).
 
+## Занятие 9 — Обобщённые типы и итераторы
+
+- `TodoList` хранит задачи в приватном `List<TodoItem>`; метод `IncreaseArray`
+  удалён;
+- реализован индексатор `this[int index]`;
+- реализован итератор `GetEnumerator()` с `yield return`, поэтому задачи можно
+  перебирать через `foreach`;
+- в `TodoItem` вместо `bool IsDone` используется перечисление `TodoStatus`:
+  `NotStarted`, `InProgress`, `Completed`, `Postponed`, `Failed`;
+- добавлена команда `status <idx> <статус>`, например
+  `status 2 inprogress`;
+- `TodoList.SetStatus(index, status)` заменил старый метод `Done`;
+- CSV хранит `status.ToString()`, при загрузке используется разбор перечисления
+  (`Enum.TryParse`); старый формат `true/false` поддерживается для совместимости;
+- команда `done` и всё, что с ней связано, удалены.
+
 ## Занятие 8 — Работа с файлами
 
 Добавлен статический класс `FileManager`:
