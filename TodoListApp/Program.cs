@@ -15,13 +15,132 @@ internal static class Program
         Console.WriteLine();
 
         FileManager.EnsureDataDirectory(DataPaths.DataDirectory);
+        LoadProfiles();
 
-        AppInfo.CurrentProfile = LoadOrCreateProfile();
-        AppInfo.Todos = LoadOrCreateTodoList();
+        while (true)
+        {
+            Profile? profile = SelectProfile();
 
-        Console.WriteLine();
-        Console.WriteLine("Введите help, чтобы увидеть список команд.");
+            if (profile is null)
+            {
+                return;
+            }
 
+            AppInfo.SetCurrentProfile(profile);
+
+            Console.WriteLine();
+            Console.WriteLine($"Вы вошли в профиль {profile.Login}.");
+            Console.WriteLine("Введите help, чтобы увидеть список команд.");
+
+            if (RunCommandLoop())
+            {
+                return;
+            }
+        }
+    }
+
+    private static void LoadProfiles()
+    {
+        if (!File.Exists(DataPaths.ProfileFilePath))
+        {
+            File.WriteAllText(DataPaths.ProfileFilePath, string.Empty);
+            return;
+        }
+
+        foreach (Profile profile in FileManager.LoadProfiles(DataPaths.ProfileFilePath))
+        {
+            AppInfo.Profiles.Add(profile);
+        }
+    }
+
+    private static Profile? SelectProfile()
+    {
+        while (true)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Войти в существующий профиль? [y/n]");
+            Console.Write("> ");
+            string? answer = Console.ReadLine()?.Trim().ToLowerInvariant();
+
+            switch (answer)
+            {
+                case "y":
+                    Profile? profile = Login();
+
+                    if (profile is not null)
+                    {
+                        return profile;
+                    }
+
+                    break;
+
+                case "n":
+                    return CreateProfile();
+
+                case "exit":
+                    return null;
+
+                default:
+                    Console.WriteLine("Введите y или n (exit — выход из программы).");
+                    break;
+            }
+        }
+    }
+
+    private static Profile? Login()
+    {
+        if (AppInfo.Profiles.Count == 0)
+        {
+            Console.WriteLine("Сохранённых профилей нет. Создайте новый профиль.");
+            return null;
+        }
+
+        string login = ReadNonEmptyString("Логин: ");
+        string password = ReadNonEmptyString("Пароль: ");
+
+        Profile? profile = AppInfo.Profiles.FirstOrDefault(
+            item => string.Equals(item.Login, login, StringComparison.Ordinal) && item.Password == password);
+
+        if (profile is null)
+        {
+            Console.WriteLine("Неверный логин или пароль.");
+        }
+
+        return profile;
+    }
+
+    private static Profile CreateProfile()
+    {
+        string login = ReadUniqueLogin();
+        string password = ReadNonEmptyString("Пароль: ");
+        string firstName = ReadNonEmptyString("Введите имя: ");
+        string lastName = ReadNonEmptyString("Введите фамилию: ");
+        int birthYear = ReadBirthYear("Введите год рождения: ");
+
+        Profile profile = new(Guid.NewGuid(), login, password, firstName, lastName, birthYear);
+        AppInfo.Profiles.Add(profile);
+        FileManager.SaveProfiles(AppInfo.Profiles, DataPaths.ProfileFilePath);
+
+        return profile;
+    }
+
+    private static string ReadUniqueLogin()
+    {
+        while (true)
+        {
+            string login = ReadNonEmptyString("Логин: ");
+
+            if (!AppInfo.Profiles.Any(item => string.Equals(item.Login, login, StringComparison.Ordinal)))
+            {
+                return login;
+            }
+
+            Console.WriteLine("Такой логин уже существует.");
+        }
+    }
+
+    private static bool RunCommandLoop()
+    {
         while (true)
         {
             Console.Write("> ");
@@ -29,7 +148,7 @@ internal static class Program
 
             if (input is null)
             {
-                break;
+                return true;
             }
 
             if (string.IsNullOrWhiteSpace(input))
@@ -41,7 +160,14 @@ internal static class Program
 
             if (command is ExitCommand)
             {
-                return;
+                return true;
+            }
+
+            if (command is ProfileOutCommand)
+            {
+                AppInfo.ClearCurrentProfile();
+                Console.WriteLine("Вы вышли из профиля.");
+                return false;
             }
 
             command.Execute();
@@ -52,46 +178,6 @@ internal static class Program
                 AppInfo.RedoStack.Clear();
             }
         }
-    }
-
-    private static Profile LoadOrCreateProfile()
-    {
-        if (File.Exists(DataPaths.ProfileFilePath))
-        {
-            try
-            {
-                return FileManager.LoadProfile(DataPaths.ProfileFilePath);
-            }
-            catch (Exception exception) when (exception is InvalidDataException or ArgumentException)
-            {
-                Console.WriteLine($"Не удалось загрузить профиль: {exception.Message}");
-            }
-        }
-
-        Console.WriteLine("Введите данные пользователя.");
-        Profile profile = ReadProfileFromConsole();
-        FileManager.SaveProfile(profile, DataPaths.ProfileFilePath);
-        return profile;
-    }
-
-    private static Profile ReadProfileFromConsole()
-    {
-        string firstName = ReadNonEmptyString("Введите имя: ");
-        string lastName = ReadNonEmptyString("Введите фамилию: ");
-        int birthYear = ReadBirthYear("Введите год рождения: ");
-
-        return new Profile(firstName, lastName, birthYear);
-    }
-
-    private static TodoList LoadOrCreateTodoList()
-    {
-        if (File.Exists(DataPaths.TodoFilePath))
-        {
-            return FileManager.LoadTodos(DataPaths.TodoFilePath);
-        }
-
-        File.WriteAllText(DataPaths.TodoFilePath, string.Empty);
-        return new TodoList();
     }
 
     private static string ReadNonEmptyString(string prompt)
