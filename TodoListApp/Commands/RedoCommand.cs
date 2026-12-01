@@ -19,7 +19,6 @@ public class RedoCommand : ICommand
         command.Execute();
         AppInfo.UndoStack.Push(command);
 
-        AppInfo.SaveCurrentTodos();
         Console.WriteLine("Действие повторено.");
     }
 
