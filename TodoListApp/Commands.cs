@@ -14,12 +14,13 @@ namespace TodoList
         {
             if (Multiline)
             {
-                Console.WriteLine("Введите текст (для завершения введите пустую строку):");
+                Console.WriteLine("Введите текст (для завершения введите !end с новой строки):");
                 string fullText = "";
                 while (true)
                 {
                     string? line = Console.ReadLine();
-                    if (string.IsNullOrEmpty(line)) break;
+                    if (line == null || line == "!end") 
+                      break; 
                     fullText += line + "\n";
                 }
                 Text = fullText.Trim();
