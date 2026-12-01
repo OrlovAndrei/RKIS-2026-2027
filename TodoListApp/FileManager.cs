@@ -94,7 +94,7 @@ public static class FileManager
                 continue;
             }
 
-            bool isDone = bool.TryParse(fields[2], out bool parsedStatus) && parsedStatus;
+            TodoStatus status = ParseStatus(fields[2]);
 
             DateTime lastUpdate = DateTime.TryParse(
                 fields[3],
@@ -104,7 +104,7 @@ public static class FileManager
                 ? parsedDate
                 : DateTime.Now;
 
-            todos.Add(new TodoItem(text, isDone, lastUpdate));
+            todos.Add(new TodoItem(text, status, lastUpdate));
         }
 
         return todos;
@@ -125,13 +125,26 @@ public static class FileManager
                 .Append(FieldSeparator)
                 .Append(EscapeCsv(item.Text))
                 .Append(FieldSeparator)
-                .Append(item.IsDone ? "true" : "false")
+                .Append(item.Status.ToString())
                 .Append(FieldSeparator)
                 .Append(item.LastUpdate.ToString("o", CultureInfo.InvariantCulture))
                 .Append('\n');
         }
 
         File.WriteAllText(filePath, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
+
+    private static TodoStatus ParseStatus(string value)
+    {
+        // Поддержка файлов старого формата, где хранилось true/false.
+        if (bool.TryParse(value, out bool legacyIsDone))
+        {
+            return legacyIsDone ? TodoStatus.Completed : TodoStatus.NotStarted;
+        }
+
+        return Enum.TryParse(value, ignoreCase: true, out TodoStatus status)
+            ? status
+            : TodoStatus.NotStarted;
     }
 
     private static string EscapeCsv(string text)
