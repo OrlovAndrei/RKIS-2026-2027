@@ -74,6 +74,10 @@ internal static class Program
                     MarkDone(statuses, dates, todoCount, arguments);
                     break;
 
+                case "delete":
+                    DeleteTodo(ref todos, ref statuses, ref dates, ref todoCount, arguments);
+                    break;
+
                 case "exit":
                     return;
 
@@ -169,6 +173,29 @@ internal static class Program
         dates[index] = DateTime.Now;
 
         Console.WriteLine($"Задача {index} отмечена как выполненная.");
+    }
+
+    private static void DeleteTodo(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int todoCount, string arguments)
+    {
+        if (!TryParseIndex(arguments, todoCount, out int index))
+        {
+            Console.WriteLine("Формат команды: delete <индекс>");
+            return;
+        }
+
+        for (int i = index; i < todoCount - 1; i++)
+        {
+            todos[i] = todos[i + 1];
+            statuses[i] = statuses[i + 1];
+            dates[i] = dates[i + 1];
+        }
+
+        todoCount--;
+        todos[todoCount] = string.Empty;
+        statuses[todoCount] = false;
+        dates[todoCount] = default;
+
+        Console.WriteLine($"Задача {index} удалена.");
     }
 
     private static bool TryParseIndex(string arguments, int todoCount, out int index)
