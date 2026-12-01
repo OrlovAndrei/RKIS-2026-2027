@@ -13,4 +13,9 @@ public class UnknownCommand : ICommand
     {
         Console.WriteLine(Message);
     }
+
+    public void Unexecute()
+    {
+        // Неизвестная команда ничего не изменяет.
+    }
 }
