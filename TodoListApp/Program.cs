@@ -42,7 +42,7 @@ namespace TodoListApp
                 }
                 else if (command == "view")
                 {
-                    // Здесь будем вызывать метод ViewTasks (добавим позже)
+                    ViewTasks(todos, statuses, dates, count);
                 }
                 else if (command == "done" && parts.Length > 1)
                 {
@@ -100,7 +100,23 @@ namespace TodoListApp
             
             Console.WriteLine("Задача добавлена.");
         }
-    
+
+                //команда view
+        static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список задач пуст.");
+                return;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                string statusText = statuses[i] ? "сделано" : "не сделано";
+                string dateText = dates[i].ToString(DateFormat);
+                Console.WriteLine($"{i} {todos[i]} {statusText} {dateText}");
+            }
+        }
  
 
 
