@@ -6,4 +6,13 @@ namespace TodoListApp.Commands;
 public interface ICommand
 {
     void Execute();
+
+    void Unexecute();
+}
+
+/// <summary>
+/// Команда, изменение которой можно отменить.
+/// </summary>
+public interface IUndoableCommand : ICommand
+{
 }
