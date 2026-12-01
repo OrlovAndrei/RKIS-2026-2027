@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using TodoListApp.Commands;
 
 namespace TodoListApp;
@@ -13,12 +14,10 @@ internal static class Program
         Console.WriteLine("Работу выполнила Лагай Аделина.");
         Console.WriteLine();
 
-        string firstName = ReadNonEmptyString("Введите имя: ");
-        string lastName = ReadNonEmptyString("Введите фамилию: ");
-        int birthYear = ReadBirthYear("Введите год рождения: ");
+        FileManager.EnsureDataDirectory(DataPaths.DataDirectory);
 
-        Profile profile = new(firstName, lastName, birthYear);
-        TodoList todoList = new();
+        Profile profile = LoadOrCreateProfile();
+        TodoList todoList = LoadOrCreateTodoList();
 
         Console.WriteLine();
         Console.WriteLine("Введите help, чтобы увидеть список команд.");
@@ -47,6 +46,46 @@ internal static class Program
 
             command.Execute();
         }
+    }
+
+    private static Profile LoadOrCreateProfile()
+    {
+        if (File.Exists(DataPaths.ProfileFilePath))
+        {
+            try
+            {
+                return FileManager.LoadProfile(DataPaths.ProfileFilePath);
+            }
+            catch (Exception exception) when (exception is InvalidDataException or ArgumentException)
+            {
+                Console.WriteLine($"Не удалось загрузить профиль: {exception.Message}");
+            }
+        }
+
+        Console.WriteLine("Введите данные пользователя.");
+        Profile profile = ReadProfileFromConsole();
+        FileManager.SaveProfile(profile, DataPaths.ProfileFilePath);
+        return profile;
+    }
+
+    private static Profile ReadProfileFromConsole()
+    {
+        string firstName = ReadNonEmptyString("Введите имя: ");
+        string lastName = ReadNonEmptyString("Введите фамилию: ");
+        int birthYear = ReadBirthYear("Введите год рождения: ");
+
+        return new Profile(firstName, lastName, birthYear);
+    }
+
+    private static TodoList LoadOrCreateTodoList()
+    {
+        if (File.Exists(DataPaths.TodoFilePath))
+        {
+            return FileManager.LoadTodos(DataPaths.TodoFilePath);
+        }
+
+        File.WriteAllText(DataPaths.TodoFilePath, string.Empty);
+        return new TodoList();
     }
 
     private static string ReadNonEmptyString(string prompt)
