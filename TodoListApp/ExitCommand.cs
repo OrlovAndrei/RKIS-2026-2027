@@ -1,8 +1,8 @@
 namespace TodoListApp
 {
-    public class ExitCommand : ICommand
+    public class ExitCommand : CommandBase
     {
-        public void Execute()
+        public override void Execute()
         {
         }
     }

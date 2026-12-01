@@ -2,14 +2,13 @@ using System;
 
 namespace TodoListApp
 {
-    public class ReadCommand : ICommand
+    public class ReadCommand : CommandBase
     {
-        public TodoList TodoList { get; set; }
         public int Index { get; set; }
 
-        public void Execute()
+        public override void Execute()
         {
-            TodoItem item = TodoList.GetItem(Index);
+            TodoItem item = AppInfo.Todos.GetItem(Index);
             if (item == null)
             {
                 Console.WriteLine("Некорректный индекс задачи.");

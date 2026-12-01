@@ -1,17 +1,22 @@
 using System;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    public class UpdateCommand : ICommand
+    public class UpdateCommand : CommandBase
     {
-        public TodoList TodoList { get; set; }
+        private List<TodoItem> before;
+
         public int Index { get; set; }
         public string Text { get; set; } = string.Empty;
 
-        public void Execute()
+        public override bool CanUndo => true;
+
+        public override void Execute()
         {
-            TodoItem item = TodoList.GetItem(Index);
-            if (item == null)
+            HasEffect = false;
+
+            if (AppInfo.Todos.GetItem(Index) == null)
             {
                 Console.WriteLine("Некорректный индекс задачи.");
                 return;
@@ -23,9 +28,23 @@ namespace TodoListApp
                 return;
             }
 
-            item.UpdateText(Text.Trim());
-            FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
+            before = AppInfo.Todos.CreateSnapshot();
+            AppInfo.Todos.Update(Index, Text.Trim());
+            AppInfo.SaveTodos();
+            HasEffect = true;
             Console.WriteLine($"Задача {Index} обновлена: {Text.Trim()}");
+        }
+
+        public override void Unexecute()
+        {
+            if (before == null)
+            {
+                return;
+            }
+
+            AppInfo.Todos.RestoreSnapshot(before);
+            AppInfo.SaveTodos();
+            HasEffect = false;
         }
     }
 }

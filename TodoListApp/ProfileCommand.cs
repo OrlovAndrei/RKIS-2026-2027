@@ -2,13 +2,17 @@ using System;
 
 namespace TodoListApp
 {
-    public class ProfileCommand : ICommand
+    public class ProfileCommand : CommandBase
     {
-        public Profile Profile { get; set; }
-
-        public void Execute()
+        public override void Execute()
         {
-            Console.WriteLine(Profile.GetInfo());
+            if (AppInfo.CurrentProfile == null)
+            {
+                Console.WriteLine("Профиль не выбран.");
+                return;
+            }
+
+            Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
         }
     }
 }

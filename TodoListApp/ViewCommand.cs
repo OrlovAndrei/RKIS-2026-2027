@@ -1,15 +1,14 @@
 namespace TodoListApp
 {
-    public class ViewCommand : ICommand
+    public class ViewCommand : CommandBase
     {
-        public TodoList TodoList { get; set; }
         public bool ShowIndex { get; set; }
         public bool ShowStatus { get; set; }
         public bool ShowDate { get; set; }
 
-        public void Execute()
+        public override void Execute()
         {
-            TodoList.View(ShowIndex, ShowStatus, ShowDate);
+            AppInfo.Todos.View(ShowIndex, ShowStatus, ShowDate);
         }
     }
 }

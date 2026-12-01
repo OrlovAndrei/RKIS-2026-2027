@@ -1,23 +1,43 @@
 using System;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    public class DeleteCommand : ICommand
+    public class DeleteCommand : CommandBase
     {
-        public TodoList TodoList { get; set; }
+        private List<TodoItem> before;
+
         public int Index { get; set; }
 
-        public void Execute()
+        public override bool CanUndo => true;
+
+        public override void Execute()
         {
-            if (TodoList.GetItem(Index) == null)
+            HasEffect = false;
+
+            if (AppInfo.Todos.GetItem(Index) == null)
             {
                 Console.WriteLine("Некорректный индекс задачи.");
                 return;
             }
 
-            TodoList.Delete(Index);
-            FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
+            before = AppInfo.Todos.CreateSnapshot();
+            AppInfo.Todos.Delete(Index);
+            AppInfo.SaveTodos();
+            HasEffect = true;
             Console.WriteLine($"Задача {Index} удалена.");
+        }
+
+        public override void Unexecute()
+        {
+            if (before == null)
+            {
+                return;
+            }
+
+            AppInfo.Todos.RestoreSnapshot(before);
+            AppInfo.SaveTodos();
+            HasEffect = false;
         }
     }
 }

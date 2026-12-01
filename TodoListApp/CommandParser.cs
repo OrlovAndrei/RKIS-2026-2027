@@ -4,7 +4,7 @@ namespace TodoListApp
 {
     public static class CommandParser
     {
-        public static ICommand Parse(string input, TodoList todoList, Profile profile)
+        public static ICommand Parse(string input)
         {
             string[] parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             string commandName = parts.Length > 0 ? parts[0].ToLower() : string.Empty;
@@ -17,59 +17,62 @@ namespace TodoListApp
                 case "exit":
                     return new ExitCommand();
                 case "profile":
-                    return new ProfileCommand { Profile = profile };
+                    return new ProfileCommand();
                 case "add":
-                    return CreateAddCommand(arguments, todoList);
+                    return CreateAddCommand(arguments);
                 case "view":
-                    return CreateViewCommand(arguments, todoList);
+                    return CreateViewCommand(arguments);
                 case "read":
-                    return CreateReadCommand(arguments, todoList);
+                    return CreateReadCommand(arguments);
                 case "status":
-                    return CreateStatusCommand(arguments, todoList);
+                    return CreateStatusCommand(arguments);
                 case "delete":
-                    return CreateDeleteCommand(arguments, todoList);
+                    return CreateDeleteCommand(arguments);
                 case "update":
-                    return CreateUpdateCommand(arguments, todoList);
+                    return CreateUpdateCommand(arguments);
+                case "undo":
+                    return new UndoCommand();
+                case "redo":
+                    return new RedoCommand();
                 default:
                     Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
                     return new HelpCommand();
             }
         }
 
-        private static ICommand CreateAddCommand(string arguments, TodoList todoList)
+        private static ICommand CreateAddCommand(string arguments)
         {
             string trimmedArguments = arguments.Trim();
 
             if (trimmedArguments == "--multiline" || trimmedArguments == "-m")
             {
-                return new AddCommand { TodoList = todoList, Multiline = true };
+                return new AddCommand { Multiline = true };
             }
 
             string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
             string text = parts.Length > 0 ? parts[0].Trim() : string.Empty;
 
-            return new AddCommand { TodoList = todoList, Text = text };
+            return new AddCommand { Text = text };
         }
 
-        private static ICommand CreateViewCommand(string arguments, TodoList todoList)
+        private static ICommand CreateViewCommand(string arguments)
         {
             bool showAll = HasFlag(arguments, "--all", 'a');
 
             return new ViewCommand
             {
-                TodoList = todoList,
                 ShowIndex = showAll || HasFlag(arguments, "--index", 'i'),
                 ShowStatus = showAll || HasFlag(arguments, "--status", 's'),
                 ShowDate = showAll || HasFlag(arguments, "--update-date", 'd')
             };
         }
 
-        private static ICommand CreateReadCommand(string arguments, TodoList todoList)
+        private static ICommand CreateReadCommand(string arguments)
         {
-            return new ReadCommand { TodoList = todoList, Index = ParseIndex(arguments) };
+            return new ReadCommand { Index = ParseIndex(arguments) };
         }
 
-        private static ICommand CreateStatusCommand(string arguments, TodoList todoList)
+        private static ICommand CreateStatusCommand(string arguments)
         {
             string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
@@ -77,7 +80,6 @@ namespace TodoListApp
             {
                 return new StatusCommand
                 {
-                    TodoList = todoList,
                     ErrorMessage = "Формат команды: status <индекс> <статус>. " +
                                    "Допустимые статусы: notstarted, inprogress, completed, postponed, failed."
                 };
@@ -93,7 +95,6 @@ namespace TodoListApp
             {
                 return new StatusCommand
                 {
-                    TodoList = todoList,
                     ErrorMessage = "Неизвестный статус. " +
                                    "Допустимые статусы: notstarted, inprogress, completed, postponed, failed."
                 };
@@ -101,18 +102,17 @@ namespace TodoListApp
 
             return new StatusCommand
             {
-                TodoList = todoList,
                 Index = ParseIndex(parts[0]),
                 Status = status
             };
         }
 
-        private static ICommand CreateDeleteCommand(string arguments, TodoList todoList)
+        private static ICommand CreateDeleteCommand(string arguments)
         {
-            return new DeleteCommand { TodoList = todoList, Index = ParseIndex(arguments) };
+            return new DeleteCommand { Index = ParseIndex(arguments) };
         }
 
-        private static ICommand CreateUpdateCommand(string arguments, TodoList todoList)
+        private static ICommand CreateUpdateCommand(string arguments)
         {
             string[] parts = arguments.Split('"', StringSplitOptions.RemoveEmptyEntries);
 
@@ -124,7 +124,6 @@ namespace TodoListApp
 
             return new UpdateCommand
             {
-                TodoList = todoList,
                 Index = ParseIndex(parts[0]),
                 Text = parts[1].Trim()
             };

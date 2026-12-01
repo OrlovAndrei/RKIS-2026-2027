@@ -7,15 +7,12 @@ namespace TodoListApp
     {
         private const string HelpHintMessage = "Введите help для списка команд.";
 
-        private static TodoList todoList;
-        private static Profile profile;
-
         static void Main(string[] args)
         {
             PrintGreeting();
             InitializeStorage();
-            profile = LoadOrCreateProfile();
-            todoList = LoadOrCreateTodos();
+            AppInfo.CurrentProfile = LoadOrCreateProfile();
+            AppInfo.Todos = LoadOrCreateTodos();
             Console.WriteLine(HelpHintMessage);
             RunCommandLoop();
         }
@@ -101,14 +98,14 @@ namespace TodoListApp
                     continue;
                 }
 
-                ICommand command = CommandParser.Parse(input, todoList, profile);
+                ICommand command = CommandParser.Parse(input);
 
                 if (command is ExitCommand)
                 {
                     break;
                 }
 
-                command.Execute();
+                AppInfo.ExecuteCommand(command);
             }
         }
     }
