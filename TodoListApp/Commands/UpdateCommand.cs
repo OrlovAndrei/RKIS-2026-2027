@@ -32,6 +32,7 @@ public class UpdateCommand : ICommand
         try
         {
             item.UpdateText(Text);
+            FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
             Console.WriteLine($"Задача {Index} обновлена.");
         }
         catch (ArgumentException exception)
