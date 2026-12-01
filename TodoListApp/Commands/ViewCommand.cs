@@ -13,7 +13,7 @@ public class ViewCommand : ICommand
 
     public void Execute()
     {
-        AppInfo.Todos.View(ShowIndex, ShowStatus, ShowDate);
+        TodoListView.Print(AppInfo.Todos, ShowIndex, ShowStatus, ShowDate);
     }
 
     public void Unexecute()
