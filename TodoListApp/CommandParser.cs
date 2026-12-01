@@ -17,7 +17,7 @@ namespace TodoListApp
                 case "exit":
                     return new ExitCommand();
                 case "profile":
-                    return new ProfileCommand();
+                    return CreateProfileCommand(arguments);
                 case "add":
                     return CreateAddCommand(arguments);
                 case "view":
@@ -38,6 +38,11 @@ namespace TodoListApp
                     Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
                     return new HelpCommand();
             }
+        }
+
+        private static ICommand CreateProfileCommand(string arguments)
+        {
+            return new ProfileCommand { Logout = HasFlag(arguments, "--out", 'o') };
         }
 
         private static ICommand CreateAddCommand(string arguments)
