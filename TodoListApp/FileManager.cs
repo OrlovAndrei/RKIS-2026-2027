@@ -57,6 +57,83 @@ public static class FileManager
         return new Profile(UnescapeNewlines(fields[0]), UnescapeNewlines(fields[1]), birthYear);
     }
 
+    public static TodoList LoadTodos(string filePath)
+    {
+        TodoList todos = new();
+
+        if (!File.Exists(filePath))
+        {
+            return todos;
+        }
+
+        string[] lines = File.ReadAllLines(filePath);
+
+        foreach (string line in lines)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
+
+            string[] fields = ParseCsvLine(line);
+
+            if (fields.Length < 4)
+            {
+                continue;
+            }
+
+            if (!int.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+            {
+                continue;
+            }
+
+            string text = UnescapeNewlines(fields[1]);
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                continue;
+            }
+
+            bool isDone = bool.TryParse(fields[2], out bool parsedStatus) && parsedStatus;
+
+            DateTime lastUpdate = DateTime.TryParse(
+                fields[3],
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind,
+                out DateTime parsedDate)
+                ? parsedDate
+                : DateTime.Now;
+
+            todos.Add(new TodoItem(text, isDone, lastUpdate));
+        }
+
+        return todos;
+    }
+
+    public static void SaveTodos(TodoList todos, string filePath)
+    {
+        ArgumentNullException.ThrowIfNull(todos);
+
+        StringBuilder builder = new();
+
+        for (int i = 0; i < todos.Count; i++)
+        {
+            TodoItem item = todos.GetItem(i);
+
+            builder
+                .Append(i.ToString(CultureInfo.InvariantCulture))
+                .Append(FieldSeparator)
+                .Append(EscapeCsv(item.Text))
+                .Append(FieldSeparator)
+                .Append(item.IsDone ? "true" : "false")
+                .Append(FieldSeparator)
+                .Append(item.LastUpdate.ToString("o", CultureInfo.InvariantCulture))
+                .Append('\n');
+        }
+
+        File.WriteAllText(filePath, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
+
     private static string EscapeCsv(string text)
     {
         string normalized = text.Replace("\r\n", "\n").Replace('\r', '\n');
