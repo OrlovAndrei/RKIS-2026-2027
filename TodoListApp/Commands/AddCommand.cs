@@ -31,6 +31,7 @@ public class AddCommand : ICommand
         {
             TodoItem item = new(text);
             TodoList.Add(item);
+            FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
             Console.WriteLine($"Задача добавлена: {item.Text}");
         }
         catch (ArgumentException exception)
