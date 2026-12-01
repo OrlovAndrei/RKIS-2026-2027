@@ -1,66 +1,58 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace TodoListApp;
 
 /// <summary>
-/// Коллекция задач с динамическим массивом и выводом в виде таблицы.
+/// Коллекция задач на основе List&lt;TodoItem&gt; с индексатором и итератором.
 /// </summary>
-public class TodoList
+public class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
     private const int ShortTextLength = 30;
     private const string Ellipsis = "...";
     private const string ColumnSeparator = " | ";
     private const string DateFormat = "dd.MM.yyyy HH:mm";
 
-    private TodoItem[] _items;
-    private int _count;
+    private readonly List<TodoItem> _items = new();
 
-    public TodoList()
+    public int Count => _items.Count;
+
+    public TodoItem this[int index]
     {
-        _items = new TodoItem[InitialCapacity];
+        get
+        {
+            EnsureIndex(index);
+            return _items[index];
+        }
     }
-
-    public int Count => _count;
 
     public void Add(TodoItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-
-        if (_count == _items.Length)
-        {
-            _items = IncreaseArray(_items, item);
-        }
-        else
-        {
-            _items[_count] = item;
-        }
-
-        _count++;
+        _items.Add(item);
     }
 
     public void Delete(int index)
     {
         EnsureIndex(index);
-
-        for (int i = index; i < _count - 1; i++)
-        {
-            _items[i] = _items[i + 1];
-        }
-
-        _count--;
-        _items[_count] = null!;
+        _items.RemoveAt(index);
     }
 
     public TodoItem GetItem(int index)
     {
+        return this[index];
+    }
+
+    public void SetStatus(int index, TodoStatus status)
+    {
         EnsureIndex(index);
-        return _items[index];
+        _items[index].SetStatus(status);
     }
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
-        if (_count == 0)
+        if (_items.Count == 0)
         {
             Console.WriteLine("Список задач пуст.");
             return;
@@ -88,9 +80,9 @@ public class TodoList
             headers[column] = "Обновлено";
         }
 
-        string[][] rows = new string[_count][];
+        string[][] rows = new string[_items.Count][];
 
-        for (int i = 0; i < _count; i++)
+        for (int i = 0; i < _items.Count; i++)
         {
             TodoItem item = _items[i];
             string[] cells = new string[columnCount];
@@ -119,27 +111,26 @@ public class TodoList
         PrintTable(headers, rows);
     }
 
-    private TodoItem[] IncreaseArray(TodoItem[] items, TodoItem item)
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        TodoItem[] expandedItems = new TodoItem[items.Length * 2];
-
-        for (int i = 0; i < _count; i++)
+        foreach (TodoItem item in _items)
         {
-            expandedItems[i] = items[i];
+            yield return item;
         }
+    }
 
-        expandedItems[_count] = item;
-
-        return expandedItems;
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 
     private void EnsureIndex(int index)
     {
-        if (index < 0 || index >= _count)
+        if (index < 0 || index >= _items.Count)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(index),
-                $"Индекс должен быть от 0 до {_count - 1}.");
+                $"Индекс должен быть от 0 до {_items.Count - 1}.");
         }
     }
 
