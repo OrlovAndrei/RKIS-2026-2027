@@ -7,13 +7,11 @@ namespace TodoListApp.Commands;
 /// </summary>
 public class ReadCommand : ICommand
 {
-    public TodoList TodoList { get; set; } = null!;
-
     public int Index { get; set; } = -1;
 
     public void Execute()
     {
-        TodoItem? item = CommandSupport.GetItem(TodoList, Index);
+        TodoItem? item = CommandSupport.GetItem(Index);
 
         if (item is null)
         {
@@ -22,5 +20,10 @@ public class ReadCommand : ICommand
         }
 
         Console.WriteLine(item.GetFullInfo());
+    }
+
+    public void Unexecute()
+    {
+        // Просмотр не изменяет данные.
     }
 }
