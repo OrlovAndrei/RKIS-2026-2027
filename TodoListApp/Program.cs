@@ -77,6 +77,10 @@ internal static class Program
                     ViewTodos(todos, statuses, dates, todoCount, arguments);
                     break;
 
+                case "read":
+                    ReadTodo(todos, statuses, dates, todoCount, arguments);
+                    break;
+
                 case "done":
                     MarkDone(statuses, dates, todoCount, arguments);
                     break;
@@ -206,6 +210,20 @@ internal static class Program
         todos = expandedTodos;
         statuses = expandedStatuses;
         dates = expandedDates;
+    }
+
+    private static void ReadTodo(string[] todos, bool[] statuses, DateTime[] dates, int todoCount, string arguments)
+    {
+        if (!TryParseIndex(arguments, todoCount, out int index))
+        {
+            Console.WriteLine("Формат команды: read <индекс>");
+            return;
+        }
+
+        Console.WriteLine($"Задача {index}:");
+        Console.WriteLine(todos[index]);
+        Console.WriteLine($"Статус: {(statuses[index] ? DoneLabel : NotDoneLabel)}");
+        Console.WriteLine($"Последнее изменение: {dates[index].ToString(DateFormat)}");
     }
 
     private static void ViewTodos(string[] todos, bool[] statuses, DateTime[] dates, int todoCount, string arguments)
