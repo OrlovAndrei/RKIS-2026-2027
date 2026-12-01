@@ -78,6 +78,10 @@ internal static class Program
                     DeleteTodo(ref todos, ref statuses, ref dates, ref todoCount, arguments);
                     break;
 
+                case "update":
+                    UpdateTodo(ref todos, ref dates, todoCount, arguments);
+                    break;
+
                 case "exit":
                     return;
 
@@ -173,6 +177,42 @@ internal static class Program
         dates[index] = DateTime.Now;
 
         Console.WriteLine($"Задача {index} отмечена как выполненная.");
+    }
+
+    private static void UpdateTodo(ref string[] todos, ref DateTime[] dates, int todoCount, string arguments)
+    {
+        string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length < 2 || !int.TryParse(parts[0], out int index))
+        {
+            Console.WriteLine("Формат команды: update <индекс> \"новый текст\"");
+            return;
+        }
+
+        if (todoCount == 0)
+        {
+            Console.WriteLine(EmptyListMessage);
+            return;
+        }
+
+        if (index < 0 || index >= todoCount)
+        {
+            Console.WriteLine($"Ошибка: индекс должен быть от 0 до {todoCount - 1}.");
+            return;
+        }
+
+        string newText = ExtractTaskText(parts[1]);
+
+        if (string.IsNullOrWhiteSpace(newText))
+        {
+            Console.WriteLine("Ошибка: новый текст задачи не может быть пустым.");
+            return;
+        }
+
+        todos[index] = newText;
+        dates[index] = DateTime.Now;
+
+        Console.WriteLine($"Задача {index} обновлена.");
     }
 
     private static void DeleteTodo(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int todoCount, string arguments)
