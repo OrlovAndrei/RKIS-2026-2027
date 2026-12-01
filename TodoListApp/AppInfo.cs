@@ -58,7 +58,9 @@ public static class AppInfo
             File.WriteAllText(todoFilePath, string.Empty);
         }
 
-        TodosByProfile[profile.Id] = FileManager.LoadTodos(todoFilePath);
+        TodoList todos = FileManager.LoadTodos(todoFilePath);
+        FileManager.AttachTo(todos, todoFilePath);
+        TodosByProfile[profile.Id] = todos;
     }
 
     public static void ClearCurrentProfile()
@@ -68,15 +70,5 @@ public static class AppInfo
 
         UndoStack.Clear();
         RedoStack.Clear();
-    }
-
-    public static void SaveCurrentTodos()
-    {
-        if (CurrentProfileId is null)
-        {
-            return;
-        }
-
-        FileManager.SaveTodos(Todos, DataPaths.GetTodoFilePath(CurrentProfileId.Value));
     }
 }
