@@ -5,28 +5,106 @@ namespace TodoListApp
     class Program
     {
 
+        static string firstName;
+        static string lastName;
+        static int birthYear;
         static int task_amount = 0;
         static string[] todos = new string[2];
-
         static bool[] statuses = new bool[2];
-        
         static DateTime[] dates = new DateTime[2];
         static void CmdAdd(string[] parsed_command)
         {
             if (parsed_command.Length == 1)
-                {
-                    Console.WriteLine("Использование: add \"Текст задачи\"");
-                    return;
-                }
-                if (todos.Length == task_amount)
-                {
-                    ExpandArrays();
-                }
-            todos[task_amount] = parsed_command[1].Trim('"');
+            {
+                Console.WriteLine("Использование: add \"Текст задачи\"");
+                return;
+            }
+            if (todos.Length == task_amount)
+            {
+                ExpandArrays();
+            }
+
+
+            string[] parsed_text = string.Join(" ",parsed_command[1..]).Split('"');
+            if (parsed_text.Length != 3)
+            {
+                Console.WriteLine("Неверный синтаксис, введите help");
+                return;
+            }
+            if (parsed_text[1] == "")
+            {
+                Console.WriteLine("Текст задачи не может быть пустым!");
+                return;
+            }
+            todos[task_amount] = parsed_text[1];
             statuses[task_amount] = false;
             dates[task_amount] = DateTime.Now;
             task_amount++;
             Console.WriteLine($"Задача под номером {task_amount} добавлена!");
+        }
+        
+        static void CmdDelete(string[] parsed_command)
+        {
+            if (parsed_command.Length == 1)
+            {
+                Console.WriteLine("Использование: done Номер задачи");
+                return;
+            }
+            if ((int.TryParse(parsed_command[1],out int task_number)) == false)
+            {
+                Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
+                return;
+            }
+            if (task_number - 1 > task_amount - 1 || task_number - 1 < 0)
+            {
+                Console.WriteLine("Задача не найдена. Для просмотра введите view");
+                return;
+            }
+            for(int i = task_number - 1; i < task_amount - 1; i++)
+            {
+                todos[i] = todos[i+1];
+                statuses[i] = statuses[i+1];
+                dates[i] = dates[i+1];
+            }
+            todos[task_amount-1] = null;
+            todos[task_amount-1] = null;
+            todos[task_amount-1] = null;
+
+            task_amount--;
+            Console.WriteLine($"Задача под номером {task_number} удалена!"); 
+        }
+        static void CmdUpdate(string[] parsed_command)
+        {
+            if (parsed_command.Length == 1)
+            {
+                Console.WriteLine("Использование: done Номер задачи");
+                return;
+            }
+            if ((int.TryParse(parsed_command[1],out int task_number)) == false)
+            {
+                Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
+                return;
+            }
+            if (task_number - 1 > task_amount - 1 || task_number - 1 < 0)
+            {
+                Console.WriteLine("Задача не найдена. Для просмотра введите view");
+                return;
+            }
+            string[] parsed_text = String.Join(" ",parsed_command[2..]).Split('"');
+            if (parsed_text.Length != 3)
+            {
+                Console.WriteLine("Неверный синтаксис. Введите help для уточнения");
+                return;
+            }
+            if (parsed_text[1] == "")
+            {
+                Console.WriteLine("Текст задачи не может быть пустым!");
+                return;
+            }
+            todos[task_number-1] = parsed_text[1];
+            dates[task_number-1] = DateTime.Now;
+            Console.WriteLine("Задача успешно обновлена!");
+            
         }
         static void ExpandArrays()
         {
@@ -66,10 +144,13 @@ namespace TodoListApp
         static void CmdHelp()
         {
             Console.WriteLine("Доступные команды:");
-            Console.WriteLine("help - помощь");
-            Console.WriteLine("profile - получить данные пользователя");
             Console.WriteLine("add \"Текст задачи\" - добавить новую задачу");
+            Console.WriteLine("delete Номер задачи - удалить задачу");
+            Console.WriteLine("done Номер задачи - пометить задачу как выполненную");
+            Console.WriteLine("update Номер задачи \"Новый текст\" - обновить текст задачи");
+            Console.WriteLine("profile - получить данные пользователя");
             Console.WriteLine("view - посмотреть текущие задачи");
+            Console.WriteLine("help - помощь");
             Console.WriteLine("exit - выход");
         }
         static void CmdView()
@@ -79,27 +160,49 @@ namespace TodoListApp
             foreach(string task in todos)
             {
                 if (task != "" && task != null){
-                Console.WriteLine($"{count} - {task}");
+                string status = statuses[count - 1] ? "Сделано" : "Не сделано";
+                Console.WriteLine($"{count} - \"{task}\" {status} {dates[count - 1]}");
                 count++;
                 }
             }
         }
-        static void CmdProfile(string firstName,string lastName,int birthYear)
+        static void CmdProfile()
         {
             Console.WriteLine("Текущий пользователь:");
             Console.WriteLine($"{firstName} {lastName}, {birthYear}");
         }
         
+        static void CmdDone(string[] parsed_command)
+        {
+            if (parsed_command.Length == 1)
+            {
+                Console.WriteLine("Использование: done Номер задачи");
+                return;
+            }
+            if ((int.TryParse(parsed_command[1],out int task_number)) == false)
+            {
+                Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
+                return;
+            }
+            if (task_number - 1 > task_amount - 1 || task_number - 1 < 0)
+            {
+                Console.WriteLine("Задача не найдена. Для просмотра введите view");
+                return;
+            }
+            statuses[task_number - 1] = true;
+            dates[task_number - 1] = DateTime.Now;
+            Console.WriteLine($"Задача под номером {task_number} выполнена!");
+        }
         static void Main(string[] args)
         
         {
             Console.WriteLine("Работу выполнили Шевченко и Заиченко");
             Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine();
+            firstName = Console.ReadLine();
             Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine();
+            lastName = Console.ReadLine();
             Console.Write("Введите год рождения: ");
-            int birthYear = Convert.ToInt32(Console.ReadLine());
+            birthYear = Convert.ToInt32(Console.ReadLine());
 
             int currentYear = DateTime.Now.Year;
             int age = currentYear - birthYear;
@@ -121,17 +224,26 @@ namespace TodoListApp
                     case "help":
                         CmdHelp();
                     break;
+                    case "view":
+                        CmdView();
+                        break;
+                    case "profile":
+                        CmdProfile();
+                        break;
 
                     case "add":
                         CmdAdd(parsed_command);
                         break;
-
-                    case "view":
-                        CmdView();
+                    case "delete":
+                        CmdDelete(parsed_command);
                         break;
 
-                    case "profile":
-                        CmdProfile(firstName,lastName,birthYear);
+                    case "update":
+                        CmdUpdate(parsed_command);
+                        break;
+                        
+                    case "done":
+                        CmdDone(parsed_command);
                         break;
 
                     case "exit":
