@@ -17,7 +17,8 @@ public class HelpCommand : ICommand
         Console.WriteLine("  view     — показать задачи; флаги: --index/-i, --status/-s,");
         Console.WriteLine("             --update-date/-d, --all/-a (можно комбинировать, например -is);");
         Console.WriteLine("  read     — показать полный текст задачи (read <индекс>);");
-        Console.WriteLine("  done     — отметить задачу выполненной (done <индекс>);");
+        Console.WriteLine("  status   — изменить статус задачи (status <индекс> <статус>);");
+        Console.WriteLine("             статусы: notstarted, inprogress, completed, postponed, failed;");
         Console.WriteLine("  delete   — удалить задачу (delete <индекс>);");
         Console.WriteLine("  update   — изменить текст задачи (update <индекс> \"новый текст\");");
         Console.WriteLine("  exit     — завершить работу программы.");
