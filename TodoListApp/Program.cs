@@ -53,6 +53,41 @@ internal static class Program
                     Console.WriteLine($"{firstName} {lastName}, {birthYear}");
                     break;
 
+                case "add":
+                {
+                    string taskText = arguments.Trim();
+
+                    if (taskText.Length >= 2 && taskText.StartsWith('"') && taskText.EndsWith('"'))
+                    {
+                        taskText = taskText[1..^1].Trim();
+                    }
+
+                    if (string.IsNullOrWhiteSpace(taskText))
+                    {
+                        Console.WriteLine("Ошибка: текст задачи не может быть пустым. Формат: add \"текст задачи\"");
+                        break;
+                    }
+
+                    // Если массив заполнен, создаём новый вдвое больше и копируем элементы.
+                    if (todoCount == todos.Length)
+                    {
+                        string[] expandedTodos = new string[todos.Length * 2];
+
+                        for (int i = 0; i < todos.Length; i++)
+                        {
+                            expandedTodos[i] = todos[i];
+                        }
+
+                        todos = expandedTodos;
+                    }
+
+                    todos[todoCount] = taskText;
+                    todoCount++;
+
+                    Console.WriteLine($"Задача добавлена: {taskText}");
+                    break;
+                }
+
                 case "view":
                     PrintTodos(todos);
                     break;
@@ -72,6 +107,7 @@ internal static class Program
         Console.WriteLine("Доступные команды:");
         Console.WriteLine("  help     — показать список команд;");
         Console.WriteLine("  profile  — показать данные пользователя;");
+        Console.WriteLine("  add      — добавить задачу (add \"текст задачи\");");
         Console.WriteLine("  view     — показать список задач;");
         Console.WriteLine("  exit     — завершить работу программы.");
     }
