@@ -23,38 +23,95 @@ public static class FileManager
     public static void SaveProfile(Profile profile, string filePath)
     {
         ArgumentNullException.ThrowIfNull(profile);
-
-        string line = string.Join(
-            FieldSeparator,
-            EscapeCsv(profile.FirstName),
-            EscapeCsv(profile.LastName),
-            profile.BirthYear.ToString(CultureInfo.InvariantCulture));
-
-        File.WriteAllText(filePath, line, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        SaveProfiles(new[] { profile }, filePath);
     }
 
     public static Profile LoadProfile(string filePath)
     {
+        List<Profile> profiles = LoadProfiles(filePath);
+
+        if (profiles.Count == 0)
+        {
+            throw new InvalidDataException("Файл профиля пуст или имеет неверный формат.");
+        }
+
+        return profiles[0];
+    }
+
+    public static void SaveProfiles(IEnumerable<Profile> profiles, string filePath)
+    {
+        ArgumentNullException.ThrowIfNull(profiles);
+
+        StringBuilder builder = new();
+
+        foreach (Profile profile in profiles)
+        {
+            builder
+                .Append(EscapeCsv(profile.Id.ToString()))
+                .Append(FieldSeparator)
+                .Append(EscapeCsv(profile.Login))
+                .Append(FieldSeparator)
+                .Append(EscapeCsv(profile.Password))
+                .Append(FieldSeparator)
+                .Append(EscapeCsv(profile.FirstName))
+                .Append(FieldSeparator)
+                .Append(EscapeCsv(profile.LastName))
+                .Append(FieldSeparator)
+                .Append(profile.BirthYear.ToString(CultureInfo.InvariantCulture))
+                .Append('\n');
+        }
+
+        File.WriteAllText(filePath, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
+
+    public static List<Profile> LoadProfiles(string filePath)
+    {
+        List<Profile> profiles = new();
+
         if (!File.Exists(filePath))
         {
-            throw new FileNotFoundException("Файл профиля не найден.", filePath);
+            return profiles;
         }
 
-        string content = File.ReadAllText(filePath).Trim();
+        string[] lines = File.ReadAllLines(filePath);
 
-        if (content.Length == 0)
+        foreach (string line in lines)
         {
-            throw new InvalidDataException("Файл профиля пуст.");
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
+
+            string[] fields = ParseCsvLine(line);
+
+            if (fields.Length < 6)
+            {
+                continue;
+            }
+
+            if (!Guid.TryParse(fields[0], out Guid id) ||
+                !int.TryParse(fields[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int birthYear))
+            {
+                continue;
+            }
+
+            string login = UnescapeNewlines(fields[1]);
+            string password = UnescapeNewlines(fields[2]);
+            string firstName = UnescapeNewlines(fields[3]);
+            string lastName = UnescapeNewlines(fields[4]);
+
+            if (string.IsNullOrWhiteSpace(login) ||
+                string.IsNullOrWhiteSpace(password) ||
+                string.IsNullOrWhiteSpace(firstName) ||
+                string.IsNullOrWhiteSpace(lastName))
+            {
+                continue;
+            }
+
+            profiles.Add(new Profile(id, login, password, firstName, lastName, birthYear));
         }
 
-        string[] fields = ParseCsvLine(content);
-
-        if (fields.Length < 3 || !int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int birthYear))
-        {
-            throw new InvalidDataException("Некорректный формат файла профиля.");
-        }
-
-        return new Profile(UnescapeNewlines(fields[0]), UnescapeNewlines(fields[1]), birthYear);
+        return profiles;
     }
 
     public static TodoList LoadTodos(string filePath)
