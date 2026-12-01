@@ -38,7 +38,7 @@ public class UpdateCommand : IUndoableCommand
             _previousLastUpdate = item.LastUpdate;
 
             item.UpdateText(Text);
-            FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+            AppInfo.SaveCurrentTodos();
 
             Console.WriteLine($"Задача {Index} обновлена.");
         }
@@ -63,6 +63,6 @@ public class UpdateCommand : IUndoableCommand
         }
 
         item.RestoreState(_previousText, _previousStatus, _previousLastUpdate);
-        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+        AppInfo.SaveCurrentTodos();
     }
 }
