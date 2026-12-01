@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 
 namespace TodoListApp;
 
@@ -13,6 +14,9 @@ internal static class Program
     private const string DoneLabel = "сделано";
     private const string NotDoneLabel = "не сделано";
     private const string DateFormat = "dd.MM.yyyy HH:mm";
+    private const string MultilineFlag = "--multiline";
+    private const string MultilineShortFlag = "-m";
+    private const string MultilineEndMarker = "!end";
 
     private static void Main()
     {
@@ -112,7 +116,8 @@ internal static class Program
 
     private static void AddTodo(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int todoCount, string arguments)
     {
-        string taskText = ExtractTaskText(arguments);
+        bool isMultiline = HasFlag(arguments, MultilineFlag, MultilineShortFlag);
+        string taskText = isMultiline ? ReadMultilineTask() : ExtractTaskText(arguments);
 
         if (string.IsNullOrWhiteSpace(taskText))
         {
@@ -131,6 +136,53 @@ internal static class Program
         todoCount++;
 
         Console.WriteLine($"Задача добавлена: {taskText}");
+    }
+
+    private static string ReadMultilineTask()
+    {
+        Console.WriteLine($"Введите текст задачи. Для завершения введите {MultilineEndMarker}.");
+
+        StringBuilder builder = new();
+        bool isFirstLine = true;
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+
+            if (line is null || string.Equals(line.Trim(), MultilineEndMarker, StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            if (!isFirstLine)
+            {
+                builder.Append('\n');
+            }
+
+            builder.Append(line);
+            isFirstLine = false;
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool HasFlag(string arguments, params string[] flags)
+    {
+        string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (string token in tokens)
+        {
+            foreach (string flag in flags)
+            {
+                if (string.Equals(token, flag, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static void GrowArrays(ref string[] todos, ref bool[] statuses, ref DateTime[] dates)
