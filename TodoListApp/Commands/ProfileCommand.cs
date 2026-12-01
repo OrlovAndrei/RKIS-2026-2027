@@ -9,8 +9,8 @@ public class ProfileCommand : ICommand
 {
     public void Execute()
     {
-        FileManager.SaveProfile(AppInfo.CurrentProfile, DataPaths.ProfileFilePath);
-        Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+        FileManager.SaveProfiles(AppInfo.Profiles, DataPaths.ProfileFilePath);
+        Console.WriteLine(AppInfo.CurrentProfile!.GetInfo());
     }
 
     public void Unexecute()
