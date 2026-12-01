@@ -19,7 +19,7 @@ public class RedoCommand : ICommand
         command.Execute();
         AppInfo.UndoStack.Push(command);
 
-        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+        AppInfo.SaveCurrentTodos();
         Console.WriteLine("Действие повторено.");
     }
 
