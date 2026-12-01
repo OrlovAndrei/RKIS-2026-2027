@@ -16,8 +16,8 @@ internal static class Program
 
         FileManager.EnsureDataDirectory(DataPaths.DataDirectory);
 
-        Profile profile = LoadOrCreateProfile();
-        TodoList todoList = LoadOrCreateTodoList();
+        AppInfo.CurrentProfile = LoadOrCreateProfile();
+        AppInfo.Todos = LoadOrCreateTodoList();
 
         Console.WriteLine();
         Console.WriteLine("Введите help, чтобы увидеть список команд.");
@@ -37,7 +37,7 @@ internal static class Program
                 continue;
             }
 
-            ICommand command = CommandParser.Parse(input, todoList, profile);
+            ICommand command = CommandParser.Parse(input);
 
             if (command is ExitCommand)
             {
