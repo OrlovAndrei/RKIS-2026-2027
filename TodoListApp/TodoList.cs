@@ -1,27 +1,29 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        private const int InitialCapacity = 2;
+        private const int TextWidth = 33;
+        private const int StatusWidth = 11;
 
-        private TodoItem[] items = new TodoItem[InitialCapacity];
-        private int count = 0;
+        private readonly List<TodoItem> items = new List<TodoItem>();
 
-        public int Count => count;
+        public int Count => items.Count;
+
+        /// <summary>Доступ к задаче по индексу. Для неверного индекса возвращается null.</summary>
+        public TodoItem this[int index] => IsValidIndex(index) ? items[index] : null;
 
         public void Add(TodoItem item)
         {
-            if (count >= items.Length)
+            if (item == null)
             {
-                items = IncreaseArray(items, item);
                 return;
             }
 
-            items[count] = item;
-            count++;
+            items.Add(item);
         }
 
         public void Delete(int index)
@@ -31,43 +33,45 @@ namespace TodoListApp
                 return;
             }
 
-            for (int i = index; i < count - 1; i++)
-            {
-                items[i] = items[i + 1];
-            }
-
-            count--;
-            items[count] = null;
+            items.RemoveAt(index);
         }
 
         public TodoItem GetItem(int index)
         {
-            return IsValidIndex(index) ? items[index] : null;
+            return this[index];
         }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public void SetStatus(int index, TodoStatus status)
         {
-            if (count == 0)
+            if (!IsValidIndex(index))
+            {
+                return;
+            }
+
+            items[index].SetStatus(status);
+        }
+
+        public void View(bool showIndex, bool showStatus, bool showDate)
+        {
+            if (items.Count == 0)
             {
                 Console.WriteLine("Список задач пуст.");
                 return;
             }
 
-            int indexWidth = Math.Max(2, (count - 1).ToString().Length);
-            const int textWidth = 33;
-            const int statusWidth = 11;
+            int indexWidth = Math.Max(2, (items.Count - 1).ToString().Length);
 
-            if (showIndex || showDone || showDate)
+            if (showIndex || showStatus || showDate)
             {
                 List<string> header = new List<string>();
                 if (showIndex) header.Add("№".PadRight(indexWidth));
-                header.Add("Задача".PadRight(textWidth));
-                if (showDone) header.Add("Статус".PadRight(statusWidth));
+                header.Add("Задача".PadRight(TextWidth));
+                if (showStatus) header.Add("Статус".PadRight(StatusWidth));
                 if (showDate) header.Add("Изменено");
                 Console.WriteLine(string.Join(" | ", header));
             }
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < items.Count; i++)
             {
                 List<string> columns = new List<string>();
 
@@ -76,11 +80,11 @@ namespace TodoListApp
                     columns.Add(i.ToString().PadRight(indexWidth));
                 }
 
-                columns.Add(FormatShortText(items[i].Text).PadRight(textWidth));
+                columns.Add(FormatShortText(items[i].Text).PadRight(TextWidth));
 
-                if (showDone)
+                if (showStatus)
                 {
-                    columns.Add((items[i].IsDone ? "сделано" : "не сделано").PadRight(statusWidth));
+                    columns.Add(TodoItem.GetStatusText(items[i].Status).PadRight(StatusWidth));
                 }
 
                 if (showDate)
@@ -92,23 +96,22 @@ namespace TodoListApp
             }
         }
 
-        private bool IsValidIndex(int index)
+        public IEnumerator<TodoItem> GetEnumerator()
         {
-            return index >= 0 && index < count;
+            foreach (TodoItem item in items)
+            {
+                yield return item;
+            }
         }
 
-        private TodoItem[] IncreaseArray(TodoItem[] oldItems, TodoItem newItem)
+        IEnumerator IEnumerable.GetEnumerator()
         {
-            TodoItem[] newItems = new TodoItem[oldItems.Length * 2];
+            return GetEnumerator();
+        }
 
-            for (int i = 0; i < count; i++)
-            {
-                newItems[i] = oldItems[i];
-            }
-
-            newItems[count] = newItem;
-            count++;
-            return newItems;
+        private bool IsValidIndex(int index)
+        {
+            return index >= 0 && index < items.Count;
         }
 
         private static string FormatShortText(string text)
