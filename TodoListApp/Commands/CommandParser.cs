@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace TodoListApp.Commands;
 
@@ -9,6 +10,23 @@ public static class CommandParser
 {
     private const string MultilineFlag = "--multiline";
     private const string MultilineShortFlag = "-m";
+
+    private static readonly Dictionary<string, Func<string, ICommand>> CommandHandlers = new();
+
+    static CommandParser()
+    {
+        CommandHandlers["help"] = _ => new HelpCommand();
+        CommandHandlers["profile"] = ParseProfile;
+        CommandHandlers["add"] = ParseAdd;
+        CommandHandlers["view"] = ParseView;
+        CommandHandlers["read"] = arguments => new ReadCommand { Index = ParseIndex(arguments) };
+        CommandHandlers["status"] = ParseStatusCommand;
+        CommandHandlers["delete"] = arguments => new DeleteCommand { Index = ParseIndex(arguments) };
+        CommandHandlers["update"] = ParseUpdate;
+        CommandHandlers["undo"] = _ => new UndoCommand();
+        CommandHandlers["redo"] = _ => new RedoCommand();
+        CommandHandlers["exit"] = _ => new ExitCommand();
+    }
 
     public static ICommand Parse(string inputString)
     {
@@ -21,21 +39,12 @@ public static class CommandParser
         string commandName = parts[0].ToLowerInvariant();
         string arguments = parts.Length > 1 ? parts[1] : string.Empty;
 
-        return commandName switch
+        if (CommandHandlers.TryGetValue(commandName, out Func<string, ICommand>? handler))
         {
-            "help" => new HelpCommand(),
-            "profile" => ParseProfile(arguments),
-            "add" => ParseAdd(arguments),
-            "view" => ParseView(arguments),
-            "read" => new ReadCommand { Index = ParseIndex(arguments) },
-            "status" => ParseStatusCommand(arguments),
-            "delete" => new DeleteCommand { Index = ParseIndex(arguments) },
-            "update" => ParseUpdate(arguments),
-            "undo" => new UndoCommand(),
-            "redo" => new RedoCommand(),
-            "exit" => new ExitCommand(),
-            _ => new UnknownCommand()
-        };
+            return handler(arguments);
+        }
+
+        return new UnknownCommand();
     }
 
     private static ICommand ParseProfile(string arguments)
@@ -45,7 +54,7 @@ public static class CommandParser
             : new ProfileCommand();
     }
 
-    private static AddCommand ParseAdd(string arguments)
+    private static ICommand ParseAdd(string arguments)
     {
         bool isMultiline = HasFlag(arguments, MultilineFlag, MultilineShortFlag);
 
@@ -56,7 +65,7 @@ public static class CommandParser
         };
     }
 
-    private static ViewCommand ParseView(string arguments)
+    private static ICommand ParseView(string arguments)
     {
         ParseViewFlags(arguments, out bool showIndex, out bool showStatus, out bool showDate);
 
@@ -68,7 +77,7 @@ public static class CommandParser
         };
     }
 
-    private static UpdateCommand ParseUpdate(string arguments)
+    private static ICommand ParseUpdate(string arguments)
     {
         string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
@@ -85,7 +94,7 @@ public static class CommandParser
         };
     }
 
-    private static StatusCommand ParseStatusCommand(string arguments)
+    private static ICommand ParseStatusCommand(string arguments)
     {
         string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
