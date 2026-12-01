@@ -19,7 +19,6 @@ public class UndoCommand : ICommand
         command.Unexecute();
         AppInfo.RedoStack.Push(command);
 
-        AppInfo.SaveCurrentTodos();
         Console.WriteLine("Последнее действие отменено.");
     }
 
