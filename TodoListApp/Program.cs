@@ -38,8 +38,7 @@ namespace TodoListApp
                 else if (command == "add" && parts.Length > 1)
                 {
                     string taskText = string.Join(" ", parts, 1, parts.Length - 1);
-                    // Здесь будем вызывать метод AddTask (добавим позже)
-                    Console.WriteLine("Команда add пока не реализована");
+                    AddTask(taskText, ref todos, ref statuses, ref dates, ref count);
                 }
                 else if (command == "view")
                 {
@@ -75,31 +74,34 @@ namespace TodoListApp
             Console.WriteLine("update <индекс> \"новый текст\" - обновить текст");
             Console.WriteLine("exit - выход");
         }
-    
 
-        static void Main()
+                // Метод для расширения массивов
+        static void ExpandArrays(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, int currentCount)
         {
-            Console.WriteLine("работу выполнили Иванов и Петров");
-
-            Console.Write("Введите имя: ");
-            string a = Console.ReadLine();
-
-            Console.Write("Введите фамилию: ");
-            string b = Console.ReadLine();
-
-            Console.Write("Введите год рождения: ");
-            string c = Console.ReadLine();
+            int newSize = todos.Length * ArrayGrowthFactor;
             
-            int birthYear = int.Parse(c);
-            int currentYear = DateTime.Now.Year;
-            int d = currentYear - birthYear;
-
-            Console.WriteLine($"Добавлен новый пользователь: {b} {a}, возраст - {d}");
-            
-            Console.ReadLine(); 
-      
-      
+            Array.Resize(ref todos, newSize);
+            Array.Resize(ref statuses, newSize);
+            Array.Resize(ref dates, newSize);
         }
+
+        // Обработка add
+        static void AddTask(string taskText, ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
+        {
+            if (count >= todos.Length)
+            {
+                ExpandArrays(ref todos, ref statuses, ref dates, count);
+            }
+
+            todos[count] = taskText;
+            statuses[count] = false;
+            dates[count] = DateTime.Now;
+            count++;
+            
+            Console.WriteLine("Задача добавлена.");
+        }
+    
+ 
 
 
     }
