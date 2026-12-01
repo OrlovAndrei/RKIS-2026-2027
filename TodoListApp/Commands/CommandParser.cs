@@ -31,6 +31,8 @@ public static class CommandParser
             "status" => ParseStatusCommand(arguments),
             "delete" => new DeleteCommand { Index = ParseIndex(arguments) },
             "update" => ParseUpdate(arguments),
+            "undo" => new UndoCommand(),
+            "redo" => new RedoCommand(),
             "exit" => new ExitCommand(),
             _ => new UnknownCommand()
         };
