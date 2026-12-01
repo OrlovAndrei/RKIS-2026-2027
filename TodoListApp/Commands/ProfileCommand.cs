@@ -7,11 +7,14 @@ namespace TodoListApp.Commands;
 /// </summary>
 public class ProfileCommand : ICommand
 {
-    public Profile Profile { get; set; } = null!;
-
     public void Execute()
     {
-        FileManager.SaveProfile(Profile, DataPaths.ProfileFilePath);
-        Console.WriteLine(Profile.GetInfo());
+        FileManager.SaveProfile(AppInfo.CurrentProfile, DataPaths.ProfileFilePath);
+        Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+    }
+
+    public void Unexecute()
+    {
+        // Просмотр профиля не изменяет данные.
     }
 }
