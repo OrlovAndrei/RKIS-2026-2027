@@ -70,6 +70,10 @@ internal static class Program
                     PrintTodos(todos, statuses, dates, todoCount);
                     break;
 
+                case "done":
+                    MarkDone(statuses, dates, todoCount, arguments);
+                    break;
+
                 case "exit":
                     return;
 
@@ -151,6 +155,45 @@ internal static class Program
             string statusText = statuses[i] ? DoneLabel : NotDoneLabel;
             Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
         }
+    }
+
+    private static void MarkDone(bool[] statuses, DateTime[] dates, int todoCount, string arguments)
+    {
+        if (!TryParseIndex(arguments, todoCount, out int index))
+        {
+            Console.WriteLine("Формат команды: done <индекс>");
+            return;
+        }
+
+        statuses[index] = true;
+        dates[index] = DateTime.Now;
+
+        Console.WriteLine($"Задача {index} отмечена как выполненная.");
+    }
+
+    private static bool TryParseIndex(string arguments, int todoCount, out int index)
+    {
+        index = -1;
+
+        if (todoCount == 0)
+        {
+            Console.WriteLine(EmptyListMessage);
+            return false;
+        }
+
+        if (!int.TryParse(arguments.Trim(), out int parsedIndex))
+        {
+            return false;
+        }
+
+        if (parsedIndex < 0 || parsedIndex >= todoCount)
+        {
+            Console.WriteLine($"Ошибка: индекс должен быть от 0 до {todoCount - 1}.");
+            return false;
+        }
+
+        index = parsedIndex;
+        return true;
     }
 
     private static string ExtractTaskText(string arguments)
