@@ -37,7 +37,6 @@ public class AddCommand : IUndoableCommand
             Text = item.Text;
             Multiline = false;
 
-            AppInfo.SaveCurrentTodos();
             Console.WriteLine($"Задача добавлена: {item.Text}");
         }
         catch (ArgumentException exception)
