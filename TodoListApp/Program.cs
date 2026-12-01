@@ -99,6 +99,9 @@ internal static class Program
         Console.WriteLine("  profile  — показать данные пользователя;");
         Console.WriteLine("  add      — добавить задачу (add \"текст задачи\");");
         Console.WriteLine("  view     — показать список задач;");
+        Console.WriteLine("  done     — отметить задачу выполненной (done <индекс>);");
+        Console.WriteLine("  delete   — удалить задачу (delete <индекс>);");
+        Console.WriteLine("  update   — изменить текст задачи (update <индекс> \"новый текст\");");
         Console.WriteLine("  exit     — завершить работу программы.");
     }
 
