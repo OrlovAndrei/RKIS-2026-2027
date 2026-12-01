@@ -45,6 +45,12 @@ internal static class Program
             }
 
             command.Execute();
+
+            if (command is IUndoableCommand)
+            {
+                AppInfo.UndoStack.Push(command);
+                AppInfo.RedoStack.Clear();
+            }
         }
     }
 
