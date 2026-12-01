@@ -5,6 +5,11 @@ namespace TodoListApp;
 internal static class Program
 {
     private const int InitialTodoCapacity = 2;
+    private const int MinBirthYear = 1900;
+
+    private const string EmptyListMessage = "Список задач пуст.";
+    private const string UnknownCommandMessage = "Неизвестная команда. Введите help для списка команд.";
+    private const string AddUsageMessage = "Формат команды: add \"текст задачи\"";
 
     private static void Main()
     {
@@ -16,7 +21,6 @@ internal static class Program
         string lastName = ReadNonEmptyString("Введите фамилию: ");
         int birthYear = ReadBirthYear("Введите год рождения: ");
 
-        // Задачи хранятся в массиве фиксированной начальной длины.
         string[] todos = new string[InitialTodoCapacity];
         int todoCount = 0;
 
@@ -50,53 +54,22 @@ internal static class Program
                     break;
 
                 case "profile":
-                    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+                    PrintProfile(firstName, lastName, birthYear);
                     break;
 
                 case "add":
-                {
-                    string taskText = arguments.Trim();
-
-                    if (taskText.Length >= 2 && taskText.StartsWith('"') && taskText.EndsWith('"'))
-                    {
-                        taskText = taskText[1..^1].Trim();
-                    }
-
-                    if (string.IsNullOrWhiteSpace(taskText))
-                    {
-                        Console.WriteLine("Ошибка: текст задачи не может быть пустым. Формат: add \"текст задачи\"");
-                        break;
-                    }
-
-                    // Если массив заполнен, создаём новый вдвое больше и копируем элементы.
-                    if (todoCount == todos.Length)
-                    {
-                        string[] expandedTodos = new string[todos.Length * 2];
-
-                        for (int i = 0; i < todos.Length; i++)
-                        {
-                            expandedTodos[i] = todos[i];
-                        }
-
-                        todos = expandedTodos;
-                    }
-
-                    todos[todoCount] = taskText;
-                    todoCount++;
-
-                    Console.WriteLine($"Задача добавлена: {taskText}");
+                    AddTodo(ref todos, ref todoCount, arguments);
                     break;
-                }
 
                 case "view":
-                    PrintTodos(todos);
+                    PrintTodos(todos, todoCount);
                     break;
 
                 case "exit":
                     return;
 
                 default:
-                    Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+                    Console.WriteLine(UnknownCommandMessage);
                     break;
             }
         }
@@ -112,25 +85,68 @@ internal static class Program
         Console.WriteLine("  exit     — завершить работу программы.");
     }
 
-    private static void PrintTodos(string[] todos)
+    private static void PrintProfile(string firstName, string lastName, int birthYear)
     {
-        bool hasTodos = false;
+        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+    }
+
+    private static void AddTodo(ref string[] todos, ref int todoCount, string arguments)
+    {
+        string taskText = ExtractTaskText(arguments);
+
+        if (string.IsNullOrWhiteSpace(taskText))
+        {
+            Console.WriteLine(AddUsageMessage);
+            return;
+        }
+
+        if (todoCount == todos.Length)
+        {
+            GrowArray(ref todos);
+        }
+
+        todos[todoCount] = taskText;
+        todoCount++;
+
+        Console.WriteLine($"Задача добавлена: {taskText}");
+    }
+
+    private static void GrowArray(ref string[] todos)
+    {
+        string[] expandedTodos = new string[todos.Length * 2];
 
         for (int i = 0; i < todos.Length; i++)
         {
-            if (string.IsNullOrWhiteSpace(todos[i]))
-            {
-                continue;
-            }
-
-            Console.WriteLine($"{i}. {todos[i]}");
-            hasTodos = true;
+            expandedTodos[i] = todos[i];
         }
 
-        if (!hasTodos)
+        todos = expandedTodos;
+    }
+
+    private static void PrintTodos(string[] todos, int todoCount)
+    {
+        if (todoCount == 0)
         {
-            Console.WriteLine("Список задач пуст.");
+            Console.WriteLine(EmptyListMessage);
+            return;
         }
+
+        for (int i = 0; i < todoCount; i++)
+        {
+            Console.WriteLine($"{i}. {todos[i]}");
+        }
+    }
+
+    private static string ExtractTaskText(string arguments)
+    {
+        string taskText = arguments.Trim();
+
+        if (taskText.Length >= 2 && taskText.StartsWith('"') && taskText.EndsWith('"'))
+        {
+            taskText = taskText[1..^1].Trim();
+        }
+
+        return taskText;
     }
 
     private static string ReadNonEmptyString(string prompt)
@@ -158,12 +174,12 @@ internal static class Program
             Console.Write(prompt);
             string? value = Console.ReadLine();
 
-            if (int.TryParse(value, out int birthYear) && birthYear >= 1900 && birthYear <= currentYear)
+            if (int.TryParse(value, out int birthYear) && birthYear >= MinBirthYear && birthYear <= currentYear)
             {
                 return birthYear;
             }
 
-            Console.WriteLine($"Ошибка: введите целое число от 1900 до {currentYear}.");
+            Console.WriteLine($"Ошибка: введите целое число от {MinBirthYear} до {currentYear}.");
         }
     }
 }
