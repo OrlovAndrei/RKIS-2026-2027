@@ -6,12 +6,12 @@ namespace TodoListApp.Commands;
 /// <summary>
 /// Добавление новой задачи (однострочной или многострочной).
 /// </summary>
-public class AddCommand : ICommand
+public class AddCommand : IUndoableCommand
 {
     private const string MultilineEndMarker = "!end";
     private const string UsageMessage = "Формат команды: add \"текст задачи\"";
 
-    public TodoList TodoList { get; set; } = null!;
+    private int _addedIndex = -1;
 
     public string Text { get; set; } = string.Empty;
 
@@ -30,14 +30,30 @@ public class AddCommand : ICommand
         try
         {
             TodoItem item = new(text);
-            TodoList.Add(item);
-            FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
+            AppInfo.Todos.Add(item);
+            _addedIndex = AppInfo.Todos.Count - 1;
+
+            // Для повторного выполнения (redo) не запрашиваем текст заново.
+            Text = item.Text;
+            Multiline = false;
+
+            FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
             Console.WriteLine($"Задача добавлена: {item.Text}");
         }
         catch (ArgumentException exception)
         {
             Console.WriteLine($"Ошибка: {exception.Message}");
         }
+    }
+
+    public void Unexecute()
+    {
+        if (_addedIndex >= 0 && _addedIndex < AppInfo.Todos.Count)
+        {
+            AppInfo.Todos.Delete(_addedIndex);
+        }
+
+        _addedIndex = -1;
     }
 
     private static string ReadMultilineTask()
