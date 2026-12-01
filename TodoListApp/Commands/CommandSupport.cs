@@ -7,20 +7,22 @@ namespace TodoListApp.Commands;
 /// </summary>
 internal static class CommandSupport
 {
-    public static TodoItem? GetItem(TodoList todoList, int index)
+    public static TodoItem? GetItem(int index)
     {
-        if (todoList.Count == 0)
+        TodoList todos = AppInfo.Todos;
+
+        if (todos.Count == 0)
         {
             Console.WriteLine("Список задач пуст.");
             return null;
         }
 
-        if (index < 0 || index >= todoList.Count)
+        if (index < 0 || index >= todos.Count)
         {
-            Console.WriteLine($"Ошибка: индекс должен быть от 0 до {todoList.Count - 1}.");
+            Console.WriteLine($"Ошибка: индекс должен быть от 0 до {todos.Count - 1}.");
             return null;
         }
 
-        return todoList.GetItem(index);
+        return todos[index];
     }
 }
