@@ -9,4 +9,9 @@ public class ExitCommand : ICommand
     {
         // Завершение выполняет главный цикл программы.
     }
+
+    public void Unexecute()
+    {
+        // Завершение работы нельзя отменить.
+    }
 }
