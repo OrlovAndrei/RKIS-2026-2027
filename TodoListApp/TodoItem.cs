@@ -9,8 +9,6 @@ public class TodoItem
 {
     private const int ShortTextLength = 30;
     private const string Ellipsis = "...";
-    private const string DoneLabel = "сделано";
-    private const string NotDoneLabel = "не сделано";
     private const string DateFormat = "dd.MM.yyyy HH:mm";
 
     private string _text;
@@ -23,28 +21,33 @@ public class TodoItem
         }
 
         _text = text.Trim();
-        IsDone = false;
+        Status = TodoStatus.NotStarted;
         LastUpdate = DateTime.Now;
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
         : this(text)
     {
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
     public string Text => _text;
 
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
 
     public DateTime LastUpdate { get; private set; }
 
-    public string StatusText => IsDone ? DoneLabel : NotDoneLabel;
+    public string StatusText => GetStatusText(Status);
 
     public void MarkDone()
     {
-        IsDone = true;
+        SetStatus(TodoStatus.Completed);
+    }
+
+    public void SetStatus(TodoStatus status)
+    {
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
@@ -69,6 +72,19 @@ public class TodoItem
         return $"Задача: {_text}{Environment.NewLine}" +
                $"Статус: {StatusText}{Environment.NewLine}" +
                $"Последнее изменение: {LastUpdate.ToString(DateFormat)}";
+    }
+
+    public static string GetStatusText(TodoStatus status)
+    {
+        return status switch
+        {
+            TodoStatus.NotStarted => "не начато",
+            TodoStatus.InProgress => "в процессе",
+            TodoStatus.Completed => "выполнено",
+            TodoStatus.Postponed => "отложено",
+            TodoStatus.Failed => "провалено",
+            _ => status.ToString()
+        };
     }
 
     private static string ShortenText(string text)
