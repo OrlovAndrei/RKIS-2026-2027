@@ -23,7 +23,6 @@ public class DeleteCommand : IUndoableCommand
 
         _deletedItem = item;
         AppInfo.Todos.Delete(Index);
-        AppInfo.SaveCurrentTodos();
 
         Console.WriteLine($"Задача {Index} удалена.");
     }
@@ -36,7 +35,6 @@ public class DeleteCommand : IUndoableCommand
         }
 
         AppInfo.Todos.Insert(Index, _deletedItem);
-        AppInfo.SaveCurrentTodos();
         _deletedItem = null;
     }
 }
