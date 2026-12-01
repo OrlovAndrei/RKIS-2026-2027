@@ -57,6 +57,17 @@ public class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    public void RestoreState(string text, TodoStatus status, DateTime lastUpdate)
+    {
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            _text = text.Trim();
+        }
+
+        Status = status;
+        LastUpdate = lastUpdate;
+    }
+
     public string GetShortInfo()
     {
         return $"{ShortenText(_text)} {StatusText} {LastUpdate.ToString(DateFormat)}";
