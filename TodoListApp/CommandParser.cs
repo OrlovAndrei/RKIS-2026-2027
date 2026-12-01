@@ -24,8 +24,8 @@ namespace TodoListApp
                     return CreateViewCommand(arguments, todoList);
                 case "read":
                     return CreateReadCommand(arguments, todoList);
-                case "done":
-                    return CreateDoneCommand(arguments, todoList);
+                case "status":
+                    return CreateStatusCommand(arguments, todoList);
                 case "delete":
                     return CreateDeleteCommand(arguments, todoList);
                 case "update":
@@ -59,7 +59,7 @@ namespace TodoListApp
             {
                 TodoList = todoList,
                 ShowIndex = showAll || HasFlag(arguments, "--index", 'i'),
-                ShowDone = showAll || HasFlag(arguments, "--status", 's'),
+                ShowStatus = showAll || HasFlag(arguments, "--status", 's'),
                 ShowDate = showAll || HasFlag(arguments, "--update-date", 'd')
             };
         }
@@ -69,9 +69,42 @@ namespace TodoListApp
             return new ReadCommand { TodoList = todoList, Index = ParseIndex(arguments) };
         }
 
-        private static ICommand CreateDoneCommand(string arguments, TodoList todoList)
+        private static ICommand CreateStatusCommand(string arguments, TodoList todoList)
         {
-            return new DoneCommand { TodoList = todoList, Index = ParseIndex(arguments) };
+            string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 2)
+            {
+                return new StatusCommand
+                {
+                    TodoList = todoList,
+                    ErrorMessage = "Формат команды: status <индекс> <статус>. " +
+                                   "Допустимые статусы: notstarted, inprogress, completed, postponed, failed."
+                };
+            }
+
+            string normalizedStatus = parts[1]
+                .Trim()
+                .Replace("_", string.Empty)
+                .Replace("-", string.Empty)
+                .Replace(" ", string.Empty);
+
+            if (!Enum.TryParse(normalizedStatus, true, out TodoStatus status))
+            {
+                return new StatusCommand
+                {
+                    TodoList = todoList,
+                    ErrorMessage = "Неизвестный статус. " +
+                                   "Допустимые статусы: notstarted, inprogress, completed, postponed, failed."
+                };
+            }
+
+            return new StatusCommand
+            {
+                TodoList = todoList,
+                Index = ParseIndex(parts[0]),
+                Status = status
+            };
         }
 
         private static ICommand CreateDeleteCommand(string arguments, TodoList todoList)
