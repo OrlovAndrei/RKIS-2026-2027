@@ -20,6 +20,7 @@ public class DeleteCommand : ICommand
         }
 
         TodoList.Delete(Index);
+        FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
         Console.WriteLine($"Задача {Index} удалена.");
     }
 }
