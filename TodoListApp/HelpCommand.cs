@@ -2,9 +2,9 @@ using System;
 
 namespace TodoListApp
 {
-    public class HelpCommand : ICommand
+    public class HelpCommand : CommandBase
     {
-        public void Execute()
+        public override void Execute()
         {
             Console.WriteLine("Доступные команды:");
             Console.WriteLine("  help     - показать список команд");
@@ -17,6 +17,8 @@ namespace TodoListApp
             Console.WriteLine("      статусы: notstarted, inprogress, completed, postponed, failed");
             Console.WriteLine("  delete <индекс> - удалить задачу");
             Console.WriteLine("  update <индекс> \"новый текст\" - изменить текст задачи");
+            Console.WriteLine("  undo     - отменить последнее действие");
+            Console.WriteLine("  redo     - повторить отменённое действие");
             Console.WriteLine("  exit     - завершить программу");
         }
     }
