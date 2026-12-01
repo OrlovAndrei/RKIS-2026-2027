@@ -56,7 +56,16 @@ namespace TodoListApp
                 }
                 else if (command == "update" && parts.Length > 2)
                 {
-                    // Здесь будем вызывать метод UpdateTask
+                    if (int.TryParse(parts[1], out int idx))
+                    {
+                        // Собираем текст обратно (если он был в кавычках, split их уберет)
+                        string newText = string.Join(" ", parts, 2, parts.Length - 2).Trim('"');
+                        UpdateTask(idx, newText, ref todos, ref dates, count);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Индекс должен быть числом.");
+                    }
                 }
                 else
                 {
@@ -155,6 +164,21 @@ namespace TodoListApp
 
                 count--;
                 Console.WriteLine($"Задача {index} удалена.");
+            }
+            else
+            {
+                Console.WriteLine("Неверный индекс задачи.");
+            }
+        }
+
+        // команда update 
+        static void UpdateTask(int index, string newText, ref string[] todos, ref DateTime[] dates, int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                todos[index] = newText;
+                dates[index] = DateTime.Now;
+                Console.WriteLine($"Задача {index} обновлена.");
             }
             else
             {
