@@ -40,11 +40,6 @@ public class TodoItem
 
     public string StatusText => GetStatusText(Status);
 
-    public void MarkDone()
-    {
-        SetStatus(TodoStatus.Completed);
-    }
-
     public void SetStatus(TodoStatus status)
     {
         Status = status;
