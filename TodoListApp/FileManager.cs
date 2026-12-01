@@ -17,9 +17,13 @@ namespace TodoListApp
         public static string DataDirectory { get; set; } =
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
 
-        public static string ProfileFilePath => Path.Combine(DataDirectory, "profile.txt");
+        public static string ProfilesFilePath => Path.Combine(DataDirectory, "profile.csv");
 
-        public static string TodoFilePath => Path.Combine(DataDirectory, "todo.csv");
+        /// <summary>Путь к файлу задач конкретного пользователя.</summary>
+        public static string GetTodosFilePath(Guid profileId)
+        {
+            return Path.Combine(DataDirectory, $"todos_{profileId}.csv");
+        }
 
         /// <summary>Создаёт папку для файлов данных, если её ещё нет.</summary>
         public static void EnsureDataDirectory(string dirPath)
@@ -35,29 +39,40 @@ namespace TodoListApp
             }
         }
 
-        public static void SaveProfile(Profile profile, string filePath)
+        public static void SaveProfiles(List<Profile> profiles, string filePath)
         {
-            if (profile == null)
+            if (profiles == null)
             {
                 return;
             }
 
             EnsureParentDirectory(filePath);
 
-            string line = string.Join(
-                ";",
-                EscapeCsv(profile.FirstName),
-                EscapeCsv(profile.LastName),
-                profile.BirthYear.ToString(CultureInfo.InvariantCulture));
+            StringBuilder builder = new StringBuilder();
+            builder.AppendLine("Id;Login;Password;FirstName;LastName;BirthYear");
 
-            File.WriteAllText(filePath, line + Environment.NewLine, new UTF8Encoding(false));
+            foreach (Profile profile in profiles)
+            {
+                builder
+                    .Append(profile.Id.ToString("D")).Append(';')
+                    .Append(EscapeCsv(profile.Login)).Append(';')
+                    .Append(EscapeCsv(profile.Password)).Append(';')
+                    .Append(EscapeCsv(profile.FirstName)).Append(';')
+                    .Append(EscapeCsv(profile.LastName)).Append(';')
+                    .Append(profile.BirthYear.ToString(CultureInfo.InvariantCulture))
+                    .AppendLine();
+            }
+
+            File.WriteAllText(filePath, builder.ToString(), new UTF8Encoding(false));
         }
 
-        public static Profile LoadProfile(string filePath)
+        public static List<Profile> LoadProfiles(string filePath)
         {
+            List<Profile> profiles = new List<Profile>();
+
             if (!File.Exists(filePath))
             {
-                return null;
+                return profiles;
             }
 
             foreach (string line in File.ReadAllLines(filePath, Encoding.UTF8))
@@ -68,20 +83,26 @@ namespace TodoListApp
                 }
 
                 List<string> fields = SplitCsvLine(line);
-                if (fields.Count < 3)
+                if (fields.Count < 6)
                 {
                     continue;
                 }
 
-                if (!int.TryParse(fields[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int birthYear))
+                // Первая строка файла — заголовок, у неё в первом столбце не Guid.
+                if (!Guid.TryParse(fields[0], out Guid id))
                 {
                     continue;
                 }
 
-                return new Profile(fields[0], fields[1], birthYear);
+                if (!int.TryParse(fields[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int birthYear))
+                {
+                    continue;
+                }
+
+                profiles.Add(new Profile(id, fields[1], fields[2], fields[3], fields[4], birthYear));
             }
 
-            return null;
+            return profiles;
         }
 
         public static void SaveTodos(TodoList todos, string filePath)
