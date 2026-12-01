@@ -10,7 +10,7 @@ public static class CommandParser
     private const string MultilineFlag = "--multiline";
     private const string MultilineShortFlag = "-m";
 
-    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    public static ICommand Parse(string inputString)
     {
         if (string.IsNullOrWhiteSpace(inputString))
         {
@@ -24,44 +24,42 @@ public static class CommandParser
         return commandName switch
         {
             "help" => new HelpCommand(),
-            "profile" => new ProfileCommand { Profile = profile },
-            "add" => ParseAdd(arguments, todoList),
-            "view" => ParseView(arguments, todoList),
-            "read" => new ReadCommand { TodoList = todoList, Index = ParseIndex(arguments) },
-            "status" => ParseStatusCommand(arguments, todoList),
-            "delete" => new DeleteCommand { TodoList = todoList, Index = ParseIndex(arguments) },
-            "update" => ParseUpdate(arguments, todoList),
+            "profile" => new ProfileCommand(),
+            "add" => ParseAdd(arguments),
+            "view" => ParseView(arguments),
+            "read" => new ReadCommand { Index = ParseIndex(arguments) },
+            "status" => ParseStatusCommand(arguments),
+            "delete" => new DeleteCommand { Index = ParseIndex(arguments) },
+            "update" => ParseUpdate(arguments),
             "exit" => new ExitCommand(),
             _ => new UnknownCommand()
         };
     }
 
-    private static AddCommand ParseAdd(string arguments, TodoList todoList)
+    private static AddCommand ParseAdd(string arguments)
     {
         bool isMultiline = HasFlag(arguments, MultilineFlag, MultilineShortFlag);
 
         return new AddCommand
         {
-            TodoList = todoList,
             Multiline = isMultiline,
             Text = isMultiline ? string.Empty : ExtractTaskText(arguments)
         };
     }
 
-    private static ViewCommand ParseView(string arguments, TodoList todoList)
+    private static ViewCommand ParseView(string arguments)
     {
         ParseViewFlags(arguments, out bool showIndex, out bool showStatus, out bool showDate);
 
         return new ViewCommand
         {
-            TodoList = todoList,
             ShowIndex = showIndex,
             ShowStatus = showStatus,
             ShowDate = showDate
         };
     }
 
-    private static UpdateCommand ParseUpdate(string arguments, TodoList todoList)
+    private static UpdateCommand ParseUpdate(string arguments)
     {
         string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
@@ -73,13 +71,12 @@ public static class CommandParser
 
         return new UpdateCommand
         {
-            TodoList = todoList,
             Index = index,
             Text = text
         };
     }
 
-    private static StatusCommand ParseStatusCommand(string arguments, TodoList todoList)
+    private static StatusCommand ParseStatusCommand(string arguments)
     {
         string[] parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
@@ -92,7 +89,6 @@ public static class CommandParser
 
         return new StatusCommand
         {
-            TodoList = todoList,
             Index = index,
             Status = status,
             StatusParsed = statusParsed
