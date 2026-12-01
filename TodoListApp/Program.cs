@@ -46,11 +46,13 @@ namespace TodoListApp
                 }
                 else if (command == "done" && parts.Length > 1)
                 {
-                    // Здесь будем вызывать метод DoneTask
+                    if (int.TryParse(parts[1], out int idx)) DoneTask(idx, ref statuses, ref dates, count);
+                    else Console.WriteLine("Индекс должен быть числом.");
                 }
                 else if (command == "delete" && parts.Length > 1)
                 {
-                    // Здесь будем вызывать метод DeleteTask
+                    if (int.TryParse(parts[1], out int idx)) DeleteTask(idx, ref todos, ref statuses, ref dates, ref count);
+                    else Console.WriteLine("Индекс должен быть числом.");
                 }
                 else if (command == "update" && parts.Length > 2)
                 {
@@ -115,6 +117,48 @@ namespace TodoListApp
                 string statusText = statuses[i] ? "сделано" : "не сделано";
                 string dateText = dates[i].ToString(DateFormat);
                 Console.WriteLine($"{i} {todos[i]} {statusText} {dateText}");
+            }
+        }
+
+                //команда done
+        static void DoneTask(int index, ref bool[] statuses, ref DateTime[] dates, int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                statuses[index] = true;
+                dates[index] = DateTime.Now;
+                Console.WriteLine($"Задача {index} отмечена как выполненная.");
+            }
+            else
+            {
+                Console.WriteLine("Неверный индекс задачи.");
+            }
+        }
+
+        //команда delete
+        static void DeleteTask(int index, ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                // Сдвигаем все элементы влево
+                for (int i = index; i < count - 1; i++)
+                {
+                    todos[i] = todos[i + 1];
+                    statuses[i] = statuses[i + 1];
+                    dates[i] = dates[i + 1];
+                }
+                
+                // Очищаем последний элемент (не обязательно, но полезно)
+                todos[count - 1] = null;
+                statuses[count - 1] = false;
+                dates[count - 1] = default;
+
+                count--;
+                Console.WriteLine($"Задача {index} удалена.");
+            }
+            else
+            {
+                Console.WriteLine("Неверный индекс задачи.");
             }
         }
  
