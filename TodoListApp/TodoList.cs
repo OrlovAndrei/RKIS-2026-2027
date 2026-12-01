@@ -16,6 +16,14 @@ public class TodoList : IEnumerable<TodoItem>
 
     private readonly List<TodoItem> _items = new();
 
+    public event Action<TodoItem>? OnTodoAdded;
+
+    public event Action<TodoItem>? OnTodoDeleted;
+
+    public event Action<TodoItem>? OnTodoUpdated;
+
+    public event Action<TodoItem>? OnStatusChanged;
+
     public int Count => _items.Count;
 
     public TodoItem this[int index]
@@ -31,12 +39,16 @@ public class TodoList : IEnumerable<TodoItem>
     {
         ArgumentNullException.ThrowIfNull(item);
         _items.Add(item);
+        OnTodoAdded?.Invoke(item);
     }
 
     public void Delete(int index)
     {
         EnsureIndex(index);
+
+        TodoItem deletedItem = _items[index];
         _items.RemoveAt(index);
+        OnTodoDeleted?.Invoke(deletedItem);
     }
 
     public void Insert(int index, TodoItem item)
@@ -51,6 +63,7 @@ public class TodoList : IEnumerable<TodoItem>
         }
 
         _items.Insert(index, item);
+        OnTodoAdded?.Invoke(item);
     }
 
     public TodoItem GetItem(int index)
@@ -62,6 +75,28 @@ public class TodoList : IEnumerable<TodoItem>
     {
         EnsureIndex(index);
         _items[index].SetStatus(status);
+        OnStatusChanged?.Invoke(_items[index]);
+    }
+
+    public void UpdateText(int index, string newText)
+    {
+        EnsureIndex(index);
+        _items[index].UpdateText(newText);
+        OnTodoUpdated?.Invoke(_items[index]);
+    }
+
+    public void RestoreItem(int index, string text, TodoStatus status, DateTime lastUpdate)
+    {
+        EnsureIndex(index);
+        _items[index].RestoreState(text, status, lastUpdate);
+        OnTodoUpdated?.Invoke(_items[index]);
+    }
+
+    public void RestoreStatus(int index, TodoStatus status, DateTime lastUpdate)
+    {
+        EnsureIndex(index);
+        _items[index].RestoreState(_items[index].Text, status, lastUpdate);
+        OnStatusChanged?.Invoke(_items[index]);
     }
 
     public void View(bool showIndex, bool showDone, bool showDate)
