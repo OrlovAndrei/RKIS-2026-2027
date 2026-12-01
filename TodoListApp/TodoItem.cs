@@ -35,6 +35,12 @@ namespace TodoListApp
             LastUpdate = DateTime.Now;
         }
 
+        /// <summary>Копия задачи для снимка состояния (undo/redo).</summary>
+        public TodoItem Clone()
+        {
+            return new TodoItem(Text, Status, LastUpdate);
+        }
+
         public string GetShortInfo()
         {
             return $"{FormatShortText(Text)} [{GetStatusText(Status)}] {LastUpdate:dd.MM.yyyy HH:mm}";

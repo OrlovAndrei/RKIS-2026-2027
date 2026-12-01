@@ -51,6 +51,44 @@ namespace TodoListApp
             items[index].SetStatus(status);
         }
 
+        public void Update(int index, string newText)
+        {
+            if (!IsValidIndex(index))
+            {
+                return;
+            }
+
+            items[index].UpdateText(newText);
+        }
+
+        /// <summary>Снимок задач для отмены изменений.</summary>
+        public List<TodoItem> CreateSnapshot()
+        {
+            List<TodoItem> snapshot = new List<TodoItem>();
+            foreach (TodoItem item in items)
+            {
+                snapshot.Add(item.Clone());
+            }
+
+            return snapshot;
+        }
+
+        /// <summary>Восстанавливает состояние из снимка.</summary>
+        public void RestoreSnapshot(List<TodoItem> snapshot)
+        {
+            items.Clear();
+
+            if (snapshot == null)
+            {
+                return;
+            }
+
+            foreach (TodoItem item in snapshot)
+            {
+                items.Add(item.Clone());
+            }
+        }
+
         public void View(bool showIndex, bool showStatus, bool showDate)
         {
             if (items.Count == 0)
