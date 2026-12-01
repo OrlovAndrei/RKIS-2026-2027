@@ -5,9 +5,11 @@ namespace TodoListApp.Commands;
 /// <summary>
 /// Изменение текста задачи по индексу.
 /// </summary>
-public class UpdateCommand : ICommand
+public class UpdateCommand : IUndoableCommand
 {
-    public TodoList TodoList { get; set; } = null!;
+    private string? _previousText;
+    private TodoStatus _previousStatus;
+    private DateTime _previousLastUpdate;
 
     public int Index { get; set; } = -1;
 
@@ -15,7 +17,7 @@ public class UpdateCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = CommandSupport.GetItem(TodoList, Index);
+        TodoItem? item = CommandSupport.GetItem(Index);
 
         if (item is null)
         {
@@ -31,13 +33,36 @@ public class UpdateCommand : ICommand
 
         try
         {
+            _previousText = item.Text;
+            _previousStatus = item.Status;
+            _previousLastUpdate = item.LastUpdate;
+
             item.UpdateText(Text);
-            FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
+            FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+
             Console.WriteLine($"Задача {Index} обновлена.");
         }
         catch (ArgumentException exception)
         {
             Console.WriteLine($"Ошибка: {exception.Message}");
         }
+    }
+
+    public void Unexecute()
+    {
+        if (_previousText is null)
+        {
+            return;
+        }
+
+        TodoItem? item = CommandSupport.GetItem(Index);
+
+        if (item is null)
+        {
+            return;
+        }
+
+        item.RestoreState(_previousText, _previousStatus, _previousLastUpdate);
+        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
     }
 }
