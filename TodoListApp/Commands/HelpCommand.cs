@@ -21,6 +21,8 @@ public class HelpCommand : ICommand
         Console.WriteLine("             статусы: notstarted, inprogress, completed, postponed, failed;");
         Console.WriteLine("  delete   — удалить задачу (delete <индекс>);");
         Console.WriteLine("  update   — изменить текст задачи (update <индекс> \"новый текст\");");
+        Console.WriteLine("  undo     — отменить последнее действие;");
+        Console.WriteLine("  redo     — повторить отменённое действие;");
         Console.WriteLine("  exit     — завершить работу программы.");
     }
 
