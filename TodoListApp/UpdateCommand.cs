@@ -24,6 +24,7 @@ namespace TodoListApp
             }
 
             item.UpdateText(Text.Trim());
+            FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
             Console.WriteLine($"Задача {Index} обновлена: {Text.Trim()}");
         }
     }
