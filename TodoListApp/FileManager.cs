@@ -94,7 +94,7 @@ namespace TodoListApp
             EnsureParentDirectory(filePath);
 
             StringBuilder builder = new StringBuilder();
-            builder.AppendLine("Index;Text;IsDone;LastUpdate");
+            builder.AppendLine("Index;Text;Status;LastUpdate");
 
             for (int i = 0; i < todos.Count; i++)
             {
@@ -107,7 +107,7 @@ namespace TodoListApp
                 builder
                     .Append(i.ToString(CultureInfo.InvariantCulture)).Append(';')
                     .Append(EscapeCsv(item.Text)).Append(';')
-                    .Append(item.IsDone ? "true" : "false").Append(';')
+                    .Append(item.Status.ToString()).Append(';')
                     .Append(item.LastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture))
                     .AppendLine();
             }
@@ -143,9 +143,9 @@ namespace TodoListApp
                     continue;
                 }
 
-                bool isDone = bool.TryParse(fields[2], out bool parsedDone) && parsedDone;
+                TodoStatus status = ParseStatus(fields[2]);
                 DateTime lastUpdate = ParseDate(fields[3]);
-                todos.Add(new TodoItem(UnescapeCsvText(fields[1]), isDone, lastUpdate));
+                todos.Add(new TodoItem(UnescapeCsvText(fields[1]), status, lastUpdate));
             }
 
             return todos;
@@ -158,6 +158,22 @@ namespace TodoListApp
             {
                 EnsureDataDirectory(directory);
             }
+        }
+
+        private static TodoStatus ParseStatus(string rawValue)
+        {
+            if (Enum.TryParse(rawValue, true, out TodoStatus status))
+            {
+                return status;
+            }
+
+            // Поддержка файлов предыдущей версии, где вместо статуса хранился bool.
+            if (bool.TryParse(rawValue, out bool isDone))
+            {
+                return isDone ? TodoStatus.Completed : TodoStatus.NotStarted;
+            }
+
+            return TodoStatus.NotStarted;
         }
 
         private static DateTime ParseDate(string rawValue)
