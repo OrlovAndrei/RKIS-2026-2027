@@ -11,6 +11,7 @@ public class ProfileCommand : ICommand
 
     public void Execute()
     {
+        FileManager.SaveProfile(Profile, DataPaths.ProfileFilePath);
         Console.WriteLine(Profile.GetInfo());
     }
 }
