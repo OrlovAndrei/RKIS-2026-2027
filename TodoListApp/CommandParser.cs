@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace TodoListApp
@@ -6,27 +6,27 @@ namespace TodoListApp
     public static class CommandParser
     {
         /// <summary>Обработчики команд: ключ — имя команды, значение — делегат разбора аргументов.</summary>
-        private static readonly Dictionary<string, Func<string, ICommand>> CommandHandlers =
+        private static readonly Dictionary<string, Func<string, ICommand>> _commandHandlers =
             new Dictionary<string, Func<string, ICommand>>(StringComparer.OrdinalIgnoreCase);
 
         static CommandParser()
         {
-            RegisterHandlers();
+            Init();
         }
 
-        private static void RegisterHandlers()
+        private static void Init()
         {
-            CommandHandlers["help"] = _ => new HelpCommand();
-            CommandHandlers["exit"] = _ => new ExitCommand();
-            CommandHandlers["profile"] = ParseProfile;
-            CommandHandlers["add"] = ParseAdd;
-            CommandHandlers["view"] = ParseView;
-            CommandHandlers["read"] = ParseRead;
-            CommandHandlers["status"] = ParseStatus;
-            CommandHandlers["delete"] = ParseDelete;
-            CommandHandlers["update"] = ParseUpdate;
-            CommandHandlers["undo"] = _ => new UndoCommand();
-            CommandHandlers["redo"] = _ => new RedoCommand();
+            _commandHandlers["help"] = _ => new HelpCommand();
+            _commandHandlers["exit"] = _ => new ExitCommand();
+            _commandHandlers["profile"] = ParseProfile;
+            _commandHandlers["add"] = ParseAdd;
+            _commandHandlers["view"] = ParseView;
+            _commandHandlers["read"] = ParseRead;
+            _commandHandlers["status"] = ParseStatus;
+            _commandHandlers["delete"] = ParseDelete;
+            _commandHandlers["update"] = ParseUpdate;
+            _commandHandlers["undo"] = _ => new UndoCommand();
+            _commandHandlers["redo"] = _ => new RedoCommand();
         }
 
         public static ICommand Parse(string input)
@@ -35,7 +35,7 @@ namespace TodoListApp
             string commandName = parts.Length > 0 ? parts[0].ToLowerInvariant() : string.Empty;
             string arguments = parts.Length > 1 ? parts[1] : string.Empty;
 
-            if (CommandHandlers.TryGetValue(commandName, out Func<string, ICommand> handler))
+            if (_commandHandlers.TryGetValue(commandName, out Func<string, ICommand> handler))
             {
                 return handler(arguments);
             }
