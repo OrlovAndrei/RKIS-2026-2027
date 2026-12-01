@@ -5,8 +5,6 @@ namespace TodoListApp.Commands;
 /// </summary>
 public class ViewCommand : ICommand
 {
-    public TodoList TodoList { get; set; } = null!;
-
     public bool ShowIndex { get; set; }
 
     public bool ShowStatus { get; set; }
@@ -15,6 +13,11 @@ public class ViewCommand : ICommand
 
     public void Execute()
     {
-        TodoList.View(ShowIndex, ShowStatus, ShowDate);
+        AppInfo.Todos.View(ShowIndex, ShowStatus, ShowDate);
+    }
+
+    public void Unexecute()
+    {
+        // Просмотр не изменяет данные.
     }
 }
