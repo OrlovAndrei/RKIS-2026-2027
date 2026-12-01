@@ -5,9 +5,11 @@ namespace TodoListApp.Commands;
 /// <summary>
 /// Изменение статуса задачи.
 /// </summary>
-public class StatusCommand : ICommand
+public class StatusCommand : IUndoableCommand
 {
-    public TodoList TodoList { get; set; } = null!;
+    private TodoStatus _previousStatus;
+    private DateTime _previousLastUpdate;
+    private bool _hasPreviousState;
 
     public int Index { get; set; } = -1;
 
@@ -17,7 +19,7 @@ public class StatusCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = CommandSupport.GetItem(TodoList, Index);
+        TodoItem? item = CommandSupport.GetItem(Index);
 
         if (item is null)
         {
@@ -31,9 +33,31 @@ public class StatusCommand : ICommand
             return;
         }
 
-        TodoList.SetStatus(Index, Status);
-        FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
+        _previousStatus = item.Status;
+        _previousLastUpdate = item.LastUpdate;
+        _hasPreviousState = true;
+
+        AppInfo.Todos.SetStatus(Index, Status);
+        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
 
         Console.WriteLine($"Статус задачи {Index}: {item.StatusText}");
+    }
+
+    public void Unexecute()
+    {
+        if (!_hasPreviousState)
+        {
+            return;
+        }
+
+        TodoItem? item = CommandSupport.GetItem(Index);
+
+        if (item is null)
+        {
+            return;
+        }
+
+        item.RestoreState(item.Text, _previousStatus, _previousLastUpdate);
+        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
     }
 }
