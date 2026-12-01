@@ -27,6 +27,13 @@ public class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        : this(text)
+    {
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
+    }
+
     public string Text => _text;
 
     public bool IsDone { get; private set; }
