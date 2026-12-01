@@ -11,6 +11,11 @@ namespace TodoListApp
 
         private readonly List<TodoItem> items = new List<TodoItem>();
 
+        public event Action<TodoItem> OnTodoAdded;
+        public event Action<TodoItem> OnTodoDeleted;
+        public event Action<TodoItem> OnTodoUpdated;
+        public event Action<TodoItem> OnStatusChanged;
+
         public int Count => items.Count;
 
         /// <summary>Доступ к задаче по индексу. Для неверного индекса возвращается null.</summary>
@@ -24,6 +29,7 @@ namespace TodoListApp
             }
 
             items.Add(item);
+            OnTodoAdded?.Invoke(item);
         }
 
         public void Delete(int index)
@@ -33,7 +39,9 @@ namespace TodoListApp
                 return;
             }
 
+            TodoItem removedItem = items[index];
             items.RemoveAt(index);
+            OnTodoDeleted?.Invoke(removedItem);
         }
 
         public TodoItem GetItem(int index)
@@ -49,6 +57,7 @@ namespace TodoListApp
             }
 
             items[index].SetStatus(status);
+            OnStatusChanged?.Invoke(items[index]);
         }
 
         public void Update(int index, string newText)
@@ -59,6 +68,7 @@ namespace TodoListApp
             }
 
             items[index].UpdateText(newText);
+            OnTodoUpdated?.Invoke(items[index]);
         }
 
         /// <summary>Снимок задач для отмены изменений.</summary>
