@@ -5,22 +5,38 @@ namespace TodoListApp.Commands;
 /// <summary>
 /// Удаление задачи по индексу.
 /// </summary>
-public class DeleteCommand : ICommand
+public class DeleteCommand : IUndoableCommand
 {
-    public TodoList TodoList { get; set; } = null!;
+    private TodoItem? _deletedItem;
 
     public int Index { get; set; } = -1;
 
     public void Execute()
     {
-        if (CommandSupport.GetItem(TodoList, Index) is null)
+        TodoItem? item = CommandSupport.GetItem(Index);
+
+        if (item is null)
         {
             Console.WriteLine("Формат команды: delete <индекс>");
             return;
         }
 
-        TodoList.Delete(Index);
-        FileManager.SaveTodos(TodoList, DataPaths.TodoFilePath);
+        _deletedItem = item;
+        AppInfo.Todos.Delete(Index);
+        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+
         Console.WriteLine($"Задача {Index} удалена.");
+    }
+
+    public void Unexecute()
+    {
+        if (_deletedItem is null)
+        {
+            return;
+        }
+
+        AppInfo.Todos.Insert(Index, _deletedItem);
+        FileManager.SaveTodos(AppInfo.Todos, DataPaths.TodoFilePath);
+        _deletedItem = null;
     }
 }
