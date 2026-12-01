@@ -31,7 +31,6 @@ namespace TodoListApp
 
             before = AppInfo.Todos.CreateSnapshot();
             AppInfo.Todos.SetStatus(Index, Status);
-            AppInfo.SaveTodos();
             HasEffect = true;
             Console.WriteLine($"Задача {Index}: статус изменён на \"{TodoItem.GetStatusText(Status)}\".");
         }

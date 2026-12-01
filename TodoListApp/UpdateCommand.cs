@@ -30,7 +30,6 @@ namespace TodoListApp
 
             before = AppInfo.Todos.CreateSnapshot();
             AppInfo.Todos.Update(Index, Text.Trim());
-            AppInfo.SaveTodos();
             HasEffect = true;
             Console.WriteLine($"Задача {Index} обновлена: {Text.Trim()}");
         }

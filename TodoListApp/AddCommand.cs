@@ -30,7 +30,6 @@ namespace TodoListApp
             Multiline = false;
 
             AppInfo.Todos.Add(new TodoItem(Text));
-            AppInfo.SaveTodos();
             HasEffect = true;
             Console.WriteLine($"Задача добавлена: {Text}");
         }

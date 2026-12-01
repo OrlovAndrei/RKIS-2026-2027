@@ -23,7 +23,6 @@ namespace TodoListApp
 
             before = AppInfo.Todos.CreateSnapshot();
             AppInfo.Todos.Delete(Index);
-            AppInfo.SaveTodos();
             HasEffect = true;
             Console.WriteLine($"Задача {Index} удалена.");
         }
