@@ -27,6 +27,7 @@ public static class FileManager
         if (!string.IsNullOrEmpty(directoryPath))
             EnsureDataDirectory(directoryPath);
 
+        EnsureFileExists(filePath);
         string[] lines =
         {
             profile.FirstName,
@@ -63,6 +64,7 @@ public static class FileManager
         if (!string.IsNullOrEmpty(directoryPath))
             EnsureDataDirectory(directoryPath);
 
+        EnsureFileExists(filePath);
         List<string> lines = new() { "Index;Text;IsDone;LastUpdate" };
         int index = 0;
         while (todos.GetItem(index) is TodoItem item)
@@ -125,6 +127,12 @@ public static class FileManager
             .Replace("\n", "\\n", StringComparison.Ordinal);
 
         return $"\"{escaped}\"";
+    }
+
+    private static void EnsureFileExists(string filePath)
+    {
+        if (!File.Exists(filePath))
+            File.WriteAllText(filePath, string.Empty, Encoding.UTF8);
     }
 
     private static List<string> ParseCsvLine(string line)
