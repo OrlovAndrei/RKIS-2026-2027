@@ -17,6 +17,9 @@ internal static class Program
     private const string MultilineFlag = "--multiline";
     private const string MultilineShortFlag = "-m";
     private const string MultilineEndMarker = "!end";
+    private const int ShortTextLength = 30;
+    private const string Ellipsis = "...";
+    private const string ColumnSeparator = " | ";
 
     private static void Main()
     {
@@ -71,7 +74,7 @@ internal static class Program
                     break;
 
                 case "view":
-                    PrintTodos(todos, statuses, dates, todoCount);
+                    ViewTodos(todos, statuses, dates, todoCount, arguments);
                     break;
 
                 case "done":
@@ -205,7 +208,7 @@ internal static class Program
         dates = expandedDates;
     }
 
-    private static void PrintTodos(string[] todos, bool[] statuses, DateTime[] dates, int todoCount)
+    private static void ViewTodos(string[] todos, bool[] statuses, DateTime[] dates, int todoCount, string arguments)
     {
         if (todoCount == 0)
         {
@@ -213,11 +216,185 @@ internal static class Program
             return;
         }
 
+        ParseViewFlags(arguments, out bool showIndex, out bool showStatus, out bool showDate);
+
+        int columnCount = 1 + (showIndex ? 1 : 0) + (showStatus ? 1 : 0) + (showDate ? 1 : 0);
+
+        string[] headers = new string[columnCount];
+        int column = 0;
+
+        if (showIndex)
+        {
+            headers[column++] = "#";
+        }
+
+        headers[column++] = "Задача";
+
+        if (showStatus)
+        {
+            headers[column++] = "Статус";
+        }
+
+        if (showDate)
+        {
+            headers[column] = "Обновлено";
+        }
+
+        string[][] rows = new string[todoCount][];
+
         for (int i = 0; i < todoCount; i++)
         {
-            string statusText = statuses[i] ? DoneLabel : NotDoneLabel;
-            Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
+            string[] cells = new string[columnCount];
+            int cell = 0;
+
+            if (showIndex)
+            {
+                cells[cell++] = i.ToString();
+            }
+
+            cells[cell++] = ShortenText(todos[i]);
+
+            if (showStatus)
+            {
+                cells[cell++] = statuses[i] ? DoneLabel : NotDoneLabel;
+            }
+
+            if (showDate)
+            {
+                cells[cell] = dates[i].ToString(DateFormat);
+            }
+
+            rows[i] = cells;
         }
+
+        PrintTable(headers, rows);
+    }
+
+    private static void ParseViewFlags(string arguments, out bool showIndex, out bool showStatus, out bool showDate)
+    {
+        showIndex = false;
+        showStatus = false;
+        showDate = false;
+
+        string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (string token in tokens)
+        {
+            if (token.StartsWith("--", StringComparison.Ordinal))
+            {
+                switch (token.ToLowerInvariant())
+                {
+                    case "--index":
+                        showIndex = true;
+                        break;
+                    case "--status":
+                        showStatus = true;
+                        break;
+                    case "--update-date":
+                        showDate = true;
+                        break;
+                    case "--all":
+                        showIndex = true;
+                        showStatus = true;
+                        showDate = true;
+                        break;
+                    default:
+                        Console.WriteLine($"Неизвестный флаг: {token}");
+                        break;
+                }
+
+                continue;
+            }
+
+            if (token.StartsWith('-') && token.Length > 1)
+            {
+                foreach (char flag in token[1..])
+                {
+                    switch (char.ToLowerInvariant(flag))
+                    {
+                        case 'i':
+                            showIndex = true;
+                            break;
+                        case 's':
+                            showStatus = true;
+                            break;
+                        case 'd':
+                            showDate = true;
+                            break;
+                        case 'a':
+                            showIndex = true;
+                            showStatus = true;
+                            showDate = true;
+                            break;
+                        default:
+                            Console.WriteLine($"Неизвестный флаг: -{flag}");
+                            break;
+                    }
+                }
+            }
+        }
+    }
+
+    private static string ShortenText(string text)
+    {
+        string singleLine = text.Replace('\r', ' ').Replace('\n', ' ');
+
+        if (singleLine.Length <= ShortTextLength)
+        {
+            return singleLine;
+        }
+
+        return singleLine[..ShortTextLength] + Ellipsis;
+    }
+
+    private static void PrintTable(string[] headers, string[][] rows)
+    {
+        int[] widths = new int[headers.Length];
+
+        for (int i = 0; i < headers.Length; i++)
+        {
+            widths[i] = headers[i].Length;
+        }
+
+        foreach (string[] row in rows)
+        {
+            for (int i = 0; i < row.Length; i++)
+            {
+                widths[i] = Math.Max(widths[i], row[i].Length);
+            }
+        }
+
+        PrintTableRow(headers, widths);
+
+        int totalWidth = 0;
+
+        for (int i = 0; i < widths.Length; i++)
+        {
+            totalWidth += widths[i];
+        }
+
+        totalWidth += ColumnSeparator.Length * (widths.Length - 1);
+        Console.WriteLine(new string('-', totalWidth));
+
+        foreach (string[] row in rows)
+        {
+            PrintTableRow(row, widths);
+        }
+    }
+
+    private static void PrintTableRow(string[] cells, int[] widths)
+    {
+        for (int i = 0; i < cells.Length; i++)
+        {
+            Console.Write(cells[i].PadRight(widths[i]));
+
+            if (i < cells.Length - 1)
+            {
+                Console.Write(ColumnSeparator);
+            }
+        }
+
+        Console.WriteLine();
     }
 
     private static void MarkDone(bool[] statuses, DateTime[] dates, int todoCount, string arguments)
