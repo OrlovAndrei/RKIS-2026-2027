@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Text;
 namespace TodoListApp
 {
     class Program
@@ -52,23 +53,36 @@ namespace TodoListApp
 
         static void CmdAdd(string[] command_args,string[] flags)
         {
+            string task_text;
+
+            if (flags.Contains("m"))
+            {
+                task_text = command_args[0];
+            }
+            else
+            {
+                string[] splited_text = string.Join(" ",command_args).Split('"');
+                if (splited_text.Length != 3)
+                {
+                    Console.WriteLine("Неверный синтаксис, введите help");
+                    return;
+                }
+                if (splited_text[1] == "")
+                {
+                    Console.WriteLine("Текст задачи не может быть пустым!");
+                    return;
+                }
+                task_text = splited_text[1];
+
+            }
+
             if (todos.Length == task_amount)
             {
                 ExpandArrays();
             }
 
-            string[] parsed_text = string.Join(" ",command_args).Split('"');
-            if (parsed_text.Length != 3)
-            {
-                Console.WriteLine("Неверный синтаксис, введите help");
-                return;
-            }
-            if (parsed_text[1] == "")
-            {
-                Console.WriteLine("Текст задачи не может быть пустым!");
-                return;
-            }
-            todos[task_amount] = parsed_text[1];
+            
+            todos[task_amount] = task_text;
             statuses[task_amount] = false;
             dates[task_amount] = DateTime.Now;
             task_amount++;
@@ -211,7 +225,7 @@ namespace TodoListApp
                     if(command_part.StartsWith("--"))
                     {
                         
-                        string flag = command_part.Trim('-').Trim('-');
+                        string flag = command_part.Trim('-').Trim('-').ToLower();
                         if (flag != "" && flags_amount < MAX_FLAGS - 1){
                             switch (flag)
                             {
@@ -237,7 +251,7 @@ namespace TodoListApp
                     }
                     else if (command_part.StartsWith("-"))
                     {
-                        string flag = command_part.Trim('-');
+                        string flag = command_part.Trim('-').ToLower();
                         if (flag != "" && flags_amount < MAX_FLAGS - 1){
                             foreach(char short_flag in flag)
                             {
@@ -279,6 +293,32 @@ namespace TodoListApp
                         break;
 
                     case "add":
+                        if (flags.Contains("m"))
+                        {
+                            Console.WriteLine("Вводите строки задачи, чтобы завершить введите !end");
+                            string text_line;
+                            var sb = new StringBuilder();
+                            do
+                            {
+                                text_line = Console.ReadLine();
+                                if (text_line.Trim() != "!end"){
+                                    sb.Append(text_line);
+                                    sb.Append("\\n");
+                                }
+
+                            }while (text_line.Trim() != "!end");
+
+                            sb.Remove(sb.Length - 2,2); // Удаление последнего \n
+                            if (sb.ToString() == "")
+                            {
+                                Console.WriteLine("Текст задачи не должен быть пустым.");
+                                continue;
+                            }
+                            CmdAdd([sb.ToString()],flags);
+                            continue;
+
+
+                        }
                         if ((parsed_command.Length  - flags_amount) == 1)
                         {
                             Console.WriteLine("Нет аргументов. Введите help для подробностей.");
