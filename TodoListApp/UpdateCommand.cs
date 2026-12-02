@@ -1,0 +1,34 @@
+using System;
+
+namespace TodoListApp
+{
+    public class UpdateCommand : ICommand
+    {
+        public TodoList TodoList { get; set; }
+        public int TaskIndex { get; set; }
+        public string NewText { get; set; } = "";
+
+        public UpdateCommand(TodoList todoList)
+        {
+            TodoList = todoList;
+        }
+
+        public void Execute()
+        {
+            TodoItem? item = TodoList.GetItem(TaskIndex);
+            if (item == null)
+            {
+                Console.WriteLine("Задача с таким номером не найдена.");
+                return;
+            }
+            string cleanText = NewText.Trim(' ', '"');
+            if (string.IsNullOrWhiteSpace(cleanText))
+            {
+                Console.WriteLine("Текст задачи не может быть пустым.");
+                return;
+            }
+            item.UpdateText(cleanText);
+            Console.WriteLine($"Задача №{TaskIndex + 1} успешно обновлена.");
+        }
+    }
+}
