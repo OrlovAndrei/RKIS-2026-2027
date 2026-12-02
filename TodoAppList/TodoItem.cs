@@ -6,7 +6,7 @@ public class TodoItem
 {
     public string Text {get;set;}
     public bool IsDone {get;set;}
-    public DateTime LastUpdate {get;set}
+    public DateTime LastUpdate {get;set;}
 
     public  TodoItem(string text,bool isdone = false,DateTime lastupdate = default(DateTime))
     {
@@ -19,7 +19,7 @@ public class TodoItem
     {
         IsDone = true;
         LastUpdate = DateTime.Now;
-        Console.WriteLine($"Задача под номером выполнена!");
+        
     }
 
     public void UpdateText(string newText)
@@ -29,14 +29,11 @@ public class TodoItem
     }
     public string GetShortInfo()
     {
-       return 
+       return $"{this.Text.Replace("\\n"," ")[..30]}";
     }
 
     public string GetFullInfo()
     {
         return $"Статус задачи: {(this.IsDone ? "Выполнена": "Не выполнена")},Последнее изменение: {this.LastUpdate},Текст:\n{this.Text.Replace("\\n","\n")}";
     }
-
-
-
 }

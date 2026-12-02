@@ -6,7 +6,7 @@ namespace TodoAppList;
 static public class TodoList
 {
     static private TodoItem[] TaskList = new TodoItem[2];
-    static public int TaskAmount = 0;
+    static private int TaskAmount = 0;
 
     static private void IncreaseArray()
     {
@@ -44,14 +44,36 @@ static public class TodoList
         {
             TaskList[i] = TaskList[i+1];
         }
-        TaskList[index] = null;
 
         TaskAmount--;
+
+        TaskList[TaskAmount] = null;
         Console.WriteLine($"Задача под номером {index+1} удалена!"); 
     }
     static public void View(bool showIndex,bool showDone,bool showDate)
     {
+        bool all = showDone && showDone && showDate;
+        Console.Write("|");
+        if (showIndex || all)  Console.Write($"{"Номер",-5}|");
+        Console.Write($"{"Текст задачи",-33}|");
+        if (showDone || all)  Console.Write($"{"Статус",-12}|");
+        if (showDate || all)  Console.Write($"{"Дата изменения",-19}|");
+        Console.Write("\n");
         
+        int count = 1;
+        foreach(TodoItem task in TaskList)
+        {
+            if (task != null && task.Text != ""){
+                Console.Write("|");
+                if (showIndex || all)  Console.Write($"{count,-5}|");
+                if (task.Text.Length > 30) Console.Write($"{task.GetShortInfo(),-30}...|");
+                else Console.Write($"{task.Text.Replace("\\n"," "),-33}|");
+                if (showDone || all)  Console.Write($"{(task.IsDone ? "Выполнена": "Не выполнена"),-12}|");
+                if (showDate || all)  Console.Write($"{task.LastUpdate,-19}|");
+                Console.Write("\n");
+                count++;
+            }
+        }
     }
     static public TodoItem GetItem(int index)
     {

@@ -4,9 +4,9 @@ namespace TodoAppList;
 
 public class Profile
 {
-    public string FirstName { get; }
-    public string LastName {get;}
-    public int BirthYear{get;}
+    private string FirstName { get; }
+    private string LastName {get;}
+    private int BirthYear{get;}
 
 
     public Profile(string firstName, string lastName, int birthYear)
