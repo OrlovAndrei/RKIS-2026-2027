@@ -155,16 +155,28 @@ namespace TodoListApp
             Console.WriteLine("help - помощь");
             Console.WriteLine("exit - выход");
         }
-        static void CmdView()
+        static void CmdView(string[] flags)
         {
-            Console.WriteLine("Текущие задачи:");
+        
+            Console.Write("|");
+            if (flags.Contains("i") || flags.Contains("a"))  Console.Write($"{"Номер",-5}|");
+            Console.Write($"{"Текст задачи",-33}|");
+            if (flags.Contains("s") || flags.Contains("a"))  Console.Write($"{"Статус",-12}|");
+            if (flags.Contains("u") || flags.Contains("a"))  Console.Write($"{"Дата изменения",-19}|");
+            Console.Write("\n");
+            
             int count = 1;
             foreach(string task in todos)
             {
                 if (task != "" && task != null){
-                string status = statuses[count - 1] ? "Сделано" : "Не сделано";
-                Console.WriteLine($"{count} - \"{task}\" {status} {dates[count - 1]}");
-                count++;
+                    Console.Write("|");
+                    if (flags.Contains("i") || flags.Contains("a"))  Console.Write($"{count,-5}|");
+                    if (todos[count-1].Length > 30) Console.Write($"{todos[count-1].Replace("\\n"," ")[..30],-30}...|");
+                    else Console.Write($"{todos[count-1].Replace("\\n"," "),-33}|");
+                    if (flags.Contains("s") || flags.Contains("a"))  Console.Write($"{(statuses[count-1] ? "Выполнена": "Не выполнена"),-12}|");
+                    if (flags.Contains("u") || flags.Contains("a"))  Console.Write($"{dates[count-1],-19}|");
+                    Console.Write("\n");
+                    count++;
                 }
             }
         }
@@ -217,6 +229,7 @@ namespace TodoListApp
                     continue;
                 } 
                 string[] parsed_command = command.Split();
+
                 //Обработка флагов
                 string[] flags = new string[MAX_FLAGS];
                 short flags_amount = 0;
@@ -225,7 +238,7 @@ namespace TodoListApp
                     if(command_part.StartsWith("--"))
                     {
                         
-                        string flag = command_part.Trim('-').Trim('-').ToLower();
+                        string flag = command_part.Trim('-').ToLower();
                         if (flag != "" && flags_amount < MAX_FLAGS - 1){
                             switch (flag)
                             {
@@ -286,7 +299,7 @@ namespace TodoListApp
                         CmdHelp();
                     break;
                     case "view":
-                        CmdView();
+                        CmdView(flags);
                         break;
                     case "profile":
                         CmdProfile();
@@ -309,7 +322,7 @@ namespace TodoListApp
                             }while (text_line.Trim() != "!end");
 
                             sb.Remove(sb.Length - 2,2); // Удаление последнего \n
-                            if (sb.ToString() == "")
+                            if (sb.ToString().Trim() == "")
                             {
                                 Console.WriteLine("Текст задачи не должен быть пустым.");
                                 continue;
