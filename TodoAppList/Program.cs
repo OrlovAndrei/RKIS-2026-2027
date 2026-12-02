@@ -276,7 +276,7 @@ namespace TodoListApp
                                     if (!flags.Contains("s")) flags[flags_amount] = "s";
                                     break;
                                 case "update-date":
-                                    if (!flags.Contains("d")) flags[flags_amount] = "d";
+                                    if (!flags.Contains("u")) flags[flags_amount] = "u";
                                     break;
                                 case "all":
                                     if (!flags.Contains("a")) flags[flags_amount] = "a";
@@ -304,7 +304,7 @@ namespace TodoListApp
                                         if (!flags.Contains("s")) flags[flags_amount] = "s";
                                         break;
                                     case 'u':
-                                        if (!flags.Contains("d")) flags[flags_amount] = "d";
+                                        if (!flags.Contains("u")) flags[flags_amount] = "u";
                                         break;
                                     case 'a':
                                         if (!flags.Contains("a")) flags[flags_amount] = "a";
