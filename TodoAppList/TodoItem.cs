@@ -1,0 +1,42 @@
+using System;
+
+namespace TodoAppList;
+
+public class TodoItem
+{
+    public string Text {get;set;}
+    public bool IsDone {get;set;}
+    public DateTime LastUpdate {get;set;}
+
+    public  TodoItem(string text,bool isdone = false,DateTime lastupdate = default(DateTime))
+    {
+        if (lastupdate == default(DateTime)) lastupdate = DateTime.Now;
+        Text = text;
+        IsDone = isdone;
+        LastUpdate = lastupdate;
+    }
+    public void MarkDone()
+    {
+        IsDone = true;
+        LastUpdate = DateTime.Now;
+        Console.WriteLine($"Задача под номером выполнена!");
+    }
+
+    public void UpdateText(string newText)
+    {
+        Text = newText;
+        LastUpdate = DateTime.Now;
+    }
+    public string GetShortInfo()
+    {
+       return 
+    }
+
+    public string GetFullInfo()
+    {
+        return
+    }
+
+
+
+}

@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Data;
 using System.Text;
-namespace TodoListApp
+
+namespace TodoAppList
 {
     class Program
     {
@@ -351,17 +352,27 @@ namespace TodoListApp
                                 Console.WriteLine("Текст задачи не должен быть пустым.");
                                 continue;
                             }
-                            CmdAdd([sb.ToString()],flags);
+                            TodoList.Add(new TodoItem(sb.ToString()));
                             continue;
-
-
                         }
+
                         if ((parsed_command.Length  - flags_amount) == 1)
                         {
                             Console.WriteLine("Нет аргументов. Введите help для подробностей.");
                             continue;
                         }
-                        CmdAdd(parsed_command[(1+flags_amount)..],flags);
+                        string[] splited_text = string.Join(" ",parsed_command[(1+flags_amount)..]).Split('"');
+                        if (splited_text.Length != 3)
+                        {
+                            Console.WriteLine("Неверный синтаксис, введите help");
+                            continue;
+                        }
+                        if (splited_text[1] == "")
+                        {
+                            Console.WriteLine("Текст задачи не может быть пустым!");
+                            continue;
+                        }
+                        TodoList.Add(new TodoItem(splited_text[1]));
                         break;
                     case "delete":
                         if ((parsed_command.Length  - flags_amount) == 1)
