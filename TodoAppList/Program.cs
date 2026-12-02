@@ -203,6 +203,28 @@ namespace TodoListApp
             dates[task_number - 1] = DateTime.Now;
             Console.WriteLine($"Задача под номером {task_number} выполнена!");
         }
+
+        static void CmdRead(string[] command_args)
+        {
+            if ((int.TryParse(command_args[0],out int task_number)) == false)
+            {
+                Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
+                return;
+            }
+            if (task_number > task_amount || task_number - 1 < 0)
+            {
+                Console.WriteLine("Задача не найдена. Для просмотра введите view");
+                return;
+            }
+            if (todos[task_number - 1] != null && todos[task_number - 1] != "")
+            {
+                Console.WriteLine($"Статус задачи: {statuses[task_number-1]},Последнее изменение: {dates[task_number-1]},Текст:");
+                Console.WriteLine(todos[task_number-1].Replace("\\n","\n"));
+            }
+            
+           
+
+        }
         static void Main(string[] args)
         
         {
@@ -364,6 +386,15 @@ namespace TodoListApp
                             continue;
                         }
                         CmdDone(parsed_command[(1+flags_amount)..],flags);
+                        break;
+
+                    case "read":
+                        if ((parsed_command.Length  - flags_amount) == 1)
+                        {
+                            Console.WriteLine("Нет аргументов. Введите help для подробностей.");
+                            continue;
+                        }
+                        CmdRead(parsed_command[(1+flags_amount)..]);
                         break;
 
                     case "exit":
