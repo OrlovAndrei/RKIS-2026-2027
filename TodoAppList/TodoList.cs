@@ -5,17 +5,17 @@ namespace TodoAppList;
 
 static public class TodoList
 {
-    static private string[] TaskList = new string[2];
+    static private TodoItem[] TaskList = new TodoItem[2];
     static public int TaskAmount = 0;
 
     static private void IncreaseArray()
     {
-        string[] TaskList_backup = new string[TaskList.Length];
+        TodoItem[] TaskList_backup = new TodoItem[TaskList.Length];
         for(int i = 0;i< TaskList.Length; i++)
         {
             TaskList_backup[i] = TaskList[i];
         }
-        TaskList = new string[TaskList.Length * 2];
+        TaskList = new TodoItem[TaskList.Length * 2];
         for(int i = 0;i< TaskList_backup.Length; i++)
         {
             TaskList[i] = TaskList_backup[i];
@@ -28,19 +28,45 @@ static public class TodoList
         {
             IncreaseArray();
         }
+        TaskList[TaskAmount] = item;
+        TaskAmount++;
+        Console.WriteLine($"Задача под номером {TaskAmount} добавлена!");
     }
 
-    static void Delete(int index)
+    static public void Delete(int index)
+    {
+        if (index + 1 > TaskAmount || index < 0)
+        {
+            Console.WriteLine("Задача не найдена. Для просмотра введите view");
+            return;
+        }
+        for(int i = index; i < TaskAmount - 1; i++)
+        {
+            TaskList[i] = TaskList[i+1];
+        }
+        TaskList[index] = null;
+
+        TaskAmount--;
+        Console.WriteLine($"Задача под номером {index+1} удалена!"); 
+    }
+    static public void View(bool showIndex,bool showDone,bool showDate)
     {
         
     }
-    static void View(bool showIndex,bool showDone,bool showDate)
+    static public TodoItem GetItem(int index)
     {
-        
-    }
-    static TodoItem GetItem(int index)
-    {
-        
+        if (index + 1 > TaskAmount || index < 0)
+        {
+            Console.WriteLine("Задача не найдена. Для просмотра задач введите view");
+            return null;
+        }
+        if (TaskList[index] == null)
+        {
+            Console.WriteLine("Задача не найдена. Для просмотра задач введите view");
+            return null;
+        }
+        return TaskList[index];
+
     }
 
     
