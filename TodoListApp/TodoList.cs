@@ -11,23 +11,28 @@ namespace TodoListApp
 
         public TodoList(int initialCapacity = 2)
         {
-            _items = new TodoItem[initialCapacity];
+            _items = new TodoItem[Math.Max(1, initialCapacity)];
             _count = 0;
         }
 
         public void Add(TodoItem item)
         {
+            if (item == null)
+                return;
+
             if (_count >= _items.Length)
             {
                 IncreaseArray();
             }
+
             _items[_count] = item;
             _count++;
         }
 
         public void Delete(int index)
         {
-            if (index < 0  index >= _count) return;
+            if (index < 0  index >= _count)
+                return;
 
             for (int i = index; i < _count - 1; i++)
             {
@@ -40,7 +45,9 @@ namespace TodoListApp
 
         public TodoItem GetItem(int index)
         {
-            if (index < 0  index >= _count) return null;
+            if (index < 0  index >= _count)
+                return null;
+
             return _items[index];
         }
 
@@ -53,28 +60,34 @@ namespace TodoListApp
             }
 
             Console.WriteLine("\n--- Список задач ---");
+
             for (int i = 0; i < _count; i++)
             {
-                if (_items[i] == null) continue;
+                if (_items[i] == null)
+                    continue;
 
                 string line = "";
-                if (showIndex) line += $"[{i + 1}] ";
 
-                // Получаем базовую информацию и форматируем под флаги
-                string shortInfo = _items[i].GetShortInfo();
-                // Для упрощения выведем целиком краткую инфо или соберем по флагам
-                Console.WriteLine((showIndex ? $"[{i + 1}] " : "") + shortInfo);
+                if (showIndex)
+                    line += $"[{i + 1}] ";
+
+                line += _items[i].GetShortInfo();
+
+                Console.WriteLine(line);
             }
+
             Console.WriteLine("--------------------");
         }
 
         private void IncreaseArray()
         {
             TodoItem[] newItems = new TodoItem[_items.Length * 2];
+
             for (int i = 0; i < _items.Length; i++)
             {
                 newItems[i] = _items[i];
             }
+
             _items = newItems;
         }
     }
