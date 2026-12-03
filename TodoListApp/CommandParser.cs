@@ -1,66 +1,57 @@
+[03.12.2026 22:19] Виталити: обновление CommandParser.cs
 using System;
+using System.Linq;
 
 namespace TodoListApp
 {
     public static class CommandParser
     {
         public static ICommand Parse(
-            string inputString,
+            string input,
             TodoList todoList,
             Profile profile)
         {
-            if (string.IsNullOrWhiteSpace(inputString))
-            {
+            if (string.IsNullOrWhiteSpace(input))
                 return new HelpCommand();
-            }
 
-            string[] parts = inputString.Trim().Split(
-                new[] { ' ' },
-                2,
+            string[] parts = input.Trim().Split(
+                ' ',
+                3,
                 StringSplitOptions.RemoveEmptyEntries
             );
 
             string command = parts[0].ToLower();
-            string argument = parts.Length > 1
-                ? parts[1]
-                : string.Empty;
 
             switch (command)
             {
-                case "help":
-                    return new HelpCommand();
-
-                case "profile":
-                    return new ProfileCommand(profile);
-
                 case "add":
-                    bool isMultiline =
-                        argument.Contains("--multiline") ||
-                        argument.Contains("-m");
+                {
+                    bool isMultiline = parts.Length > 1 &&
+                                       parts[1].ToLower() == "-m";
 
-                    return new AddCommand(
-                        todoList,
-                        isMultiline
-                    );
+                    return new AddCommand(todoList, isMultiline);
+                }
 
                 case "view":
-                    bool showIndex =
-                        argument.Contains("--index") ||
-                        argument.Contains("-i") ||
-                        argument.Contains("--all") ||
-                        argument.Contains("-a");
+                {
+                    bool showIndex = false;
+                    bool showStatus = false;
+                    bool showDate = false;
 
-                    bool showStatus =
-                        argument.Contains("--status") ||
-                        argument.Contains("-s") ||
-                        argument.Contains("--all") ||
-                        argument.Contains("-a");
+                    if (parts.Length == 1)
+                    {
+                        showIndex = true;
+                        showStatus = true;
+                        showDate = true;
+                    }
+                    else
+                    {
+                        string flags = string.Join(" ", parts.Skip(1));
 
-                    bool showDate =
-                        argument.Contains("--update-date") ||
-                        argument.Contains("-d") ||
-                        argument.Contains("--all") ||
-                        argument.Contains("-a");
+                        showIndex = flags.Contains("-i")  flags.Contains("-a");
+                        showStatus = flags.Contains("-s")  flags.Contains("-a");
+                        showDate = flags.Contains("-d")  flags.Contains("-a");
+                    }
 
                     return new ViewCommand(
                         todoList,
@@ -68,99 +59,112 @@ namespace TodoListApp
                         showStatus,
                         showDate
                     );
+                }
 
                 case "read":
-                    if (int.TryParse(
-                        argument.Trim(),
-                        out int readIndex))
+                {
+                    if (parts.Length < 2 
+                        !int.TryParse(parts[1], out int readIndex))
                     {
-                        return new ReadCommand(
-                            todoList,
-                            readIndex
-                        );
+                        Console.WriteLine("Использование: read <номер>");
+                        return new HelpCommand();
                     }
 
-                    return new MessageCommand(
-                        "Ошибка: Укажите корректный номер задачи."
-                    );
+                    return new ReadCommand(todoList, readIndex - 1);
+                }
 
-                case "done":
-                    if (int.TryParse(
-                        argument.Trim(),
-                        out int doneIndex))
+                case "status":
+                {
+                    if (parts.Length < 3)
                     {
-                        return new DoneCommand(
-                            todoList,
-                            doneIndex
+                        Console.WriteLine(
+                            "Использование: status <номер> <статус>"
                         );
+                        return new HelpCommand();
                     }
 
-                    return new MessageCommand(
-                        "Ошибка: Укажите корректный номер задачи."
-                    );
-
-                case "update":
-                    string[] updateParts = argument.Split(
-                        new[] { ' ' },
-                        2,
-                        StringSplitOptions.RemoveEmptyEntries
-                    );
-
-                    if (updateParts.Length >= 2 &&
-                        int.TryParse(
-                            updateParts[0],
-                            out int updateIndex))
+                    if (!int.TryParse(parts[1], out int statusIndex))
                     {
-                        string newText = updateParts[1].Trim('"');
-
-                        return new UpdateCommand(
-                            todoList,
-                            updateIndex,
-                            newText
-                        );
+                        Console.WriteLine("Неверный номер задачи.");
+                        return new HelpCommand();
                     }
 
-                    return new MessageCommand(
-                        "Ошибка формата. Пример: update 1 \"Новый текст\""
+                    if (statusIndex < 1)
+                    {
+                        Console.WriteLine("Номер задачи должен быть больше нуля.");
+                        return new HelpCommand();
+                    }
+
+                    if (!Enum.TryParse<TodoStatus>(
+                        parts[2],
+                        true,
+                        out TodoStatus status))
+                    {
+                        Console.WriteLine("Неизвестный статус.");
+                        Console.WriteLine(
+                            "Доступные статусы: notstarted, inprogress, completed, postponed, failed"
+                        );
+                        return new HelpCommand();
+                    }
+
+                    return new StatusCommand(
+                        todoList,
+                        statusIndex - 1,
+                        status
                     );
+                }
+[03.12.2026 22:19] Виталити: case "update":
+                {
+                    if (parts.Length < 3 
+                        !int.TryParse(parts[1], out int updateIndex))
+                    {
+                        Console.WriteLine(
+                            "Использование: update <номер> \"новый текст\""
+                        );
+                        return new HelpCommand();
+                    }
+
+                    string newText = parts[2].Trim();
+
+                    if (newText.StartsWith("\"") && newText.EndsWith("\""))
+                    {
+                        newText = newText.Substring(1, newText.Length - 2);
+                    }
+
+                    return new UpdateCommand(
+                        todoList,
+                        updateIndex - 1,
+                        newText
+                    );
+                }
 
                 case "delete":
-                    if (int.TryParse(
-                        argument.Trim(),
-                        out int deleteIndex))
+                {
+                    if (parts.Length < 2 
+                        !int.TryParse(parts[1], out int deleteIndex))
                     {
-                        return new DeleteCommand(
-                            todoList,
-                            deleteIndex
-                        );
+                        Console.WriteLine("Использование: delete <номер>");
+                        return new HelpCommand();
                     }
 
-                    return new MessageCommand(
-                        "Ошибка: Укажите корректный номер задачи."
+                    return new DeleteCommand(
+                        todoList,
+                        deleteIndex - 1
                     );
+                }
+
+                case "profile":
+                    return new ProfileCommand(profile);
+
+                case "help":
+                    return new HelpCommand();
 
                 case "exit":
                     return new ExitCommand();
 
                 default:
-                    return new MessageCommand(
-                        "Неизвестная команда. Введите 'help'."
-                    );
-            }
-        }
-
-        private class MessageCommand : ICommand
-        {
-            private string Message { get; set; }
-
-            public MessageCommand(string message)
-            {
-                Message = message;
-            }
-
-            public void Execute()
-            {
-                Console.WriteLine(Message);
+                    Console.WriteLine("Неизвестная команда.");
+                    return new HelpCommand();
             }
         }
     }
