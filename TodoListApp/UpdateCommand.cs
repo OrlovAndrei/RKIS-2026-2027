@@ -22,17 +22,13 @@ namespace TodoListApp
         {
             if (Index < 1 || Index > TodoList.Count)
             {
-                Console.WriteLine(
-                    "Ошибка: Неверный номер задачи."
-                );
+                Console.WriteLine("Ошибка: Неверный номер задачи.");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(NewText))
             {
-                Console.WriteLine(
-                    "Ошибка: Новый текст задачи пуст."
-                );
+                Console.WriteLine("Ошибка: Новый текст задачи пуст.");
                 return;
             }
 
@@ -41,6 +37,11 @@ namespace TodoListApp
             if (item != null)
             {
                 item.UpdateText(NewText);
+
+                FileManager.SaveTodos(
+                    TodoList,
+                    FileManager.TodoFilePath
+                );
 
                 Console.WriteLine(
                     $"Задача {Index} успешно обновлена!"
