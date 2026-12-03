@@ -1,4 +1,6 @@
+
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -52,37 +54,36 @@ namespace TodoListApp
 
         public static void SaveTodos(TodoList todos, string filePath)
         {
-            if (todos == null)
+            if (todos == null || string.IsNullOrWhiteSpace(filePath))
                 return;
 
-            StringBuilder csv = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
 
-            csv.AppendLine("Index;Text;IsDone;LastUpdate");
+            builder.AppendLine("Index;Text;Status;LastUpdate");
 
-            for (int i = 0; i < todos.Count; i++)
+            int index = 1;
+
+            foreach (TodoItem item in todos.GetItems())
             {
-                TodoItem item = todos.GetItem(i);
+                string text = EscapeText(item.Text);
 
-                if (item == null)
-                    continue;
-
-                string escapedText = EscapeCsv(item.Text);
-
-                string date = item.LastUpdate.ToString(
-                    "O",
-                    CultureInfo.InvariantCulture
+                builder.Append(index);
+                builder.Append(';');
+                builder.Append(text);
+                builder.Append(';');
+                builder.Append(item.Status.ToString());
+                builder.Append(';');
+                builder.AppendLine(
+                    item.LastUpdate.ToString(
+                        "O",
+                        CultureInfo.InvariantCulture
+                    )
                 );
 
-                csv.Append(i);
-                csv.Append(';');
-                csv.Append(escapedText);
-                csv.Append(';');
-                csv.Append(item.IsDone.ToString().ToLowerInvariant());
-                csv.Append(';');
-                csv.AppendLine(date);
+                index++;
             }
 
-            File.WriteAllText(filePath, csv.ToString(), Encoding.UTF8);
+            File.WriteAllText(filePath, builder.ToString(), Encoding.UTF8);
         }
 
         public static TodoList LoadTodos(string filePath)
@@ -106,18 +107,28 @@ namespace TodoListApp
                     if (fields.Length != 4)
                         continue;
 
-                    string text = fields[1];
-                    bool isDone = bool.Parse(fields[2]);
+                    string text = RestoreText(fields[1]);
 
-                    DateTime lastUpdate = DateTime.Parse(
+                    if (!Enum.TryParse<TodoStatus>(
+                        fields[2],
+                        true,
+                        out TodoStatus status))
+                    {
+                        status = TodoStatus.NotStarted;
+                    }
+
+                    if (!DateTime.TryParse(
                         fields[3],
                         CultureInfo.InvariantCulture,
-                        DateTimeStyles.RoundtripKind
-                    );
+                        DateTimeStyles.RoundtripKind,
+                        out DateTime lastUpdate))
+                    {
+                        lastUpdate = DateTime.Now;
+                    }
 
                     TodoItem item = new TodoItem(
                         text,
-                        isDone,
+                        status,
                         lastUpdate
                     );
 
@@ -134,44 +145,75 @@ namespace TodoListApp
             return todos;
         }
 
-        private static string EscapeCsv(string value)
+        private static string EscapeText(string text)
         {
-            value = value.Replace("\r\n", "\n").Replace("\r", "\n");
-            value = value.Replace("\n", "\\n");
-
-            if (value.Contains("\""))
-                value = value.Replace("\"", "\"\"");
-
-            if (value.Contains(";") || value.Contains("\""))
-                value = "\"" + value + "\"";
-
-            return value;
+            return text
+                .Replace("\r\n", "\n")
+                .Replace("\r", "\n")
+                .Replace("\\", "\\\\")
+                .Replace("\n", "\\n")
+                .Replace(";", "\\;");
         }
 
-        private static string[] ParseCsvLine(string line)
+        private static string RestoreText(string text)
         {
-            var fields = new System.Collections.Generic.List<string>();
-            var current = new StringBuilder();
-            bool insideQuotes = false;
+            StringBuilder result = new StringBuilder();
 
-            for (int i = 0; i < line.Length; i++)
+            for (int i = 0; i < text.Length; i++)
             {
-                char c = line[i];
-
-                if (c == '"')
+                if (text[i] == '\\' && i + 1 < text.Length)
                 {
-                    if (insideQuotes && i + 1 < line.Length &&
-                        line[i + 1] == '"')
+                    char next = text[i + 1];
+
+                    if (next == 'n')
                     {
-                        current.Append('"');
+                        result.Append('\n');
+                        i++;
+                    }
+                    else if (next == ';')
+                    {
+                        result.Append(';');
+                        i++;
+                    }
+                    else if (next == '\\')
+                    {
+                        result.Append('\\');
                         i++;
                     }
                     else
                     {
-                        insideQuotes = !insideQuotes;
+                        result.Append(text[i]);
                     }
                 }
-                else if (c == ';' && !insideQuotes)
+                else
+                {
+                    result.Append(text[i]);
+                }
+            }
+
+            return result.ToString();
+        }
+
+        private static string[] ParseCsvLine(string line)
+        {
+            List<string> fields = new List<string>();
+            StringBuilder current = new StringBuilder();
+
+            bool escaped = false;
+
+            foreach (char c in line)
+            {
+                if (escaped)
+                {
+                    current.Append(c);
+                    escaped = false;
+                }
+                else if (c == '\\')
+                {
+                    current.Append(c);
+                    escaped = true;
+                }
+                else if (c == ';')
                 {
                     fields.Add(current.ToString());
                     current.Clear();
@@ -183,11 +225,6 @@ namespace TodoListApp
             }
 
             fields.Add(current.ToString());
-
-            for (int i = 0; i < fields.Count; i++)
-            {
-                fields[i] = fields[i].Replace("\\n", "\n");
-            }
 
             return fields.ToArray();
         }
