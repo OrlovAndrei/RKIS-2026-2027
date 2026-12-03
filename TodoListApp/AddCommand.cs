@@ -1,4 +1,3 @@
-
 using System;
 using System.Text;
 
@@ -59,7 +58,7 @@ namespace TodoListApp
                 taskText = line.Trim('"');
             }
 
-            if (string.IsNullOrEmpty(taskText))
+            if (string.IsNullOrWhiteSpace(taskText))
             {
                 Console.WriteLine("Ошибка: Пустая задача не добавлена.");
                 return;
@@ -68,6 +67,11 @@ namespace TodoListApp
             TodoItem newItem = new TodoItem(taskText);
 
             TodoList.Add(newItem);
+
+            FileManager.SaveTodos(
+                TodoList,
+                FileManager.TodoFilePath
+            );
 
             Console.WriteLine("Задача успешно добавлена!");
         }
