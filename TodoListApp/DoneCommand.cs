@@ -17,9 +17,7 @@ namespace TodoListApp
         {
             if (Index < 1 || Index > TodoList.Count)
             {
-                Console.WriteLine(
-                    "Ошибка: Неверный номер задачи."
-                );
+                Console.WriteLine("Ошибка: Неверный номер задачи.");
                 return;
             }
 
@@ -28,6 +26,11 @@ namespace TodoListApp
             if (item != null)
             {
                 item.MarkDone();
+
+                FileManager.SaveTodos(
+                    TodoList,
+                    FileManager.TodoFilePath
+                );
 
                 Console.WriteLine(
                     $"Задача {Index} отмечена как выполненная!"
