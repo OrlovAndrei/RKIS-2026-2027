@@ -15,6 +15,13 @@ namespace TodoListApp
             LastUpdate = DateTime.Now;
         }
 
+        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        {
+            Text = text;
+            IsDone = isDone;
+            LastUpdate = lastUpdate;
+        }
+
         public void MarkDone()
         {
             IsDone = true;
@@ -30,8 +37,14 @@ namespace TodoListApp
         public string GetShortInfo()
         {
             string rawText = Text.Replace("\n", " ");
-            string truncatedText = rawText.Length > 30 ? rawText.Substring(0, 27) + "..." : rawText;
-            string statusText = IsDone ? "Выполнено" : "Не выполнено";
+            string truncatedText = rawText.Length > 30
+                ? rawText.Substring(0, 27) + "..."
+                : rawText;
+
+            string statusText = IsDone
+                ? "Выполнено"
+                : "Не выполнено";
+
             return $"Задача: {truncatedText,-33} | Статус: {statusText,-13} | Дата: {LastUpdate:dd.MM.yyyy HH:mm}";
         }
 
