@@ -2,29 +2,39 @@ using System;
 
 namespace TodoListApp
 {
+    public enum TodoStatus
+    {
+        NotStarted,  // Не начато
+        InProgress,  // В процессе
+        Completed,   // Выполнено
+        Postponed,   // Отложено
+        Failed       // Провалено
+    }
+
     public class TodoItem
     {
         public string Text { get; private set; }
-        public bool IsDone { get; private set; }
+        public TodoStatus Status { get; private set; }
         public DateTime LastUpdate { get; private set; }
 
         public TodoItem(string text)
         {
             Text = text;
-            IsDone = false;
+            Status = TodoStatus.NotStarted;
             LastUpdate = DateTime.Now;
         }
 
-        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        // Конструктор для загрузки задачи из файла
+        public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
         {
             Text = text;
-            IsDone = isDone;
+            Status = status;
             LastUpdate = lastUpdate;
         }
 
-        public void MarkDone()
+        public void SetStatus(TodoStatus status)
         {
-            IsDone = true;
+            Status = status;
             LastUpdate = DateTime.Now;
         }
 
@@ -41,16 +51,22 @@ namespace TodoListApp
                 ? rawText.Substring(0, 27) + "..."
                 : rawText;
 
-            string statusText = IsDone
-                ? "Выполнено"
-                : "Не выполнено";
+            string statusText = Status switch
+            {
+                TodoStatus.NotStarted => "Не начато",
+                TodoStatus.InProgress => "В процессе",
+                TodoStatus.Completed => "Выполнено",
+                TodoStatus.Postponed => "Отложено",
+                TodoStatus.Failed => "Провалено",
+                _ => "Неизвестно"
+            };
 
             return $"Задача: {truncatedText,-33} | Статус: {statusText,-13} | Дата: {LastUpdate:dd.MM.yyyy HH:mm}";
         }
 
         public string GetFullInfo()
         {
-            return $"Полный текст:\n{Text}\nСтатус: {(IsDone ? "выполнена" : "не выполнена")}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm:ss}";
+            return $"Полный текст:\n{Text}\nСтатус: {Status}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm:ss}";
         }
     }
 }
