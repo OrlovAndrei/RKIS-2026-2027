@@ -3,11 +3,10 @@ namespace TodoListApp
 {
     public class ViewCommand : ICommand
     {
-        public TodoList TodoList { get; set; }
-
-        public bool ShowIndex { get; set; }
-        public bool ShowStatus { get; set; }
-        public bool ShowDate { get; set; }
+        private TodoList _todoList;
+        private bool _showIndex;
+        private bool _showStatus;
+        private bool _showDate;
 
         public ViewCommand(
             TodoList todoList,
@@ -15,18 +14,18 @@ namespace TodoListApp
             bool showStatus,
             bool showDate)
         {
-            TodoList = todoList;
-            ShowIndex = showIndex;
-            ShowStatus = showStatus;
-            ShowDate = showDate;
+            _todoList = todoList;
+            _showIndex = showIndex;
+            _showStatus = showStatus;
+            _showDate = showDate;
         }
 
         public void Execute()
         {
-            TodoList.View(
-                ShowIndex,
-                ShowStatus,
-                ShowDate
+            _todoList.View(
+                _showIndex,
+                _showStatus,
+                _showDate
             );
         }
     }
