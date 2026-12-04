@@ -9,6 +9,11 @@ namespace TodoListApp
     {
         private readonly List<TodoItem> _items;
 
+        public event Action<TodoItem> OnTodoAdded;
+        public event Action<TodoItem> OnTodoDeleted;
+        public event Action<TodoItem> OnTodoUpdated;
+        public event Action<TodoItem> OnStatusChanged;
+
         public int Count => _items.Count;
 
         public TodoList()
@@ -38,6 +43,7 @@ namespace TodoListApp
                 return;
 
             _items.Add(item);
+            OnTodoAdded?.Invoke(item);
         }
 
         public bool Insert(int index, TodoItem item)
@@ -46,6 +52,7 @@ namespace TodoListApp
                 return false;
 
             _items.Insert(index - 1, item);
+            OnTodoAdded?.Invoke(item);
             return true;
         }
 
@@ -54,7 +61,13 @@ namespace TodoListApp
             if (item == null)
                 return false;
 
-            return _items.Remove(item);
+            if (_items.Remove(item))
+            {
+                OnTodoDeleted?.Invoke(item);
+                return true;
+            }
+
+            return false;
         }
 
         public bool Delete(int index)
@@ -62,7 +75,20 @@ namespace TodoListApp
             if (index < 1 || index > _items.Count)
                 return false;
 
+            TodoItem item = _items[index - 1];
             _items.RemoveAt(index - 1);
+            OnTodoDeleted?.Invoke(item);
+            return true;
+        }
+
+        public bool Update(int index, string newText)
+        {
+            if (index < 1 || index > _items.Count)
+                return false;
+
+            TodoItem item = _items[index - 1];
+            item.UpdateText(newText);
+            OnTodoUpdated?.Invoke(item);
             return true;
         }
 
@@ -71,7 +97,9 @@ namespace TodoListApp
             if (index < 1 || index > _items.Count)
                 return false;
 
-            _items[index - 1].SetStatus(status);
+            TodoItem item = _items[index - 1];
+            item.SetStatus(status);
+            OnStatusChanged?.Invoke(item);
             return true;
         }
 
