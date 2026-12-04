@@ -1,6 +1,6 @@
 # TodoListApp
 
-Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с использованием паттерна «Команда» (Command).
+Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с использованием паттерна «Команда» (Command) и сохранением данных на диск.
 
 ## Структура проекта
 
@@ -9,11 +9,16 @@
 - `TodoList` (`TodoList.cs`) — управляет массивом задач (`Add()`, `Delete()`, `View()`, `GetItem()`, приватный `IncreaseArray()`).
 - `ICommand` (`ICommand.cs`) — интерфейс команды с методом `Execute()`.
 - `Commands/` — реализации команд (`AddCommand`, `ViewCommand`, `ReadCommand`, `DoneCommand`, `DeleteCommand`, `UpdateCommand`, `ProfileCommand`, `HelpCommand`, `ExitCommand`, `InvalidCommand`).
-- `CommandParser` (`CommandParser.cs`) — статический класс с методом `Parse(string inputString, TodoList todoList, Profile profile)` для разбора команд, флагов и аргументов.
-- `Program.cs` — точка входа и главный цикл: чтение ввода, разбор через `CommandParser.Parse()` и выполнение `command.Execute()`.
+- `CommandParser` (`CommandParser.cs`) — статический класс с методом `Parse()` для разбора команд, флагов и аргументов.
+- `FileManager` (`FileManager.cs`) — статический класс для работы с файловой системой:
+  - `EnsureDataDirectory()` — создаёт папку `data` рядом с исполняемым файлом при необходимости;
+  - `SaveProfile()` / `LoadProfile()` — сохранение и загрузка профиля из `data/profile.txt`;
+  - `SaveTodos()` / `LoadTodos()` — сохранение и загрузка задач в формате CSV (`Index;Text;IsDone;LastUpdate`) из `data/todo.csv` с экранированием кавычек и переносов строк.
+- `Program.cs` — точка входа, загрузка/создание файлов данных при запуске и главный цикл команд.
 
 ## Функциональность
 
+- Автоматическое сохранение и загрузка профиля (`data/profile.txt`) и задач (`data/todo.csv`) между запусками
 - Ввод профиля пользователя и команда `profile`
 - `help` — вывод списка доступных команд и флагов
 - `add "текст"` — добавление однострочной задачи
