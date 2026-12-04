@@ -16,6 +16,11 @@ namespace TodoListApp
             _items = new List<TodoItem>();
         }
 
+        public TodoList(List<TodoItem> items)
+        {
+            _items = items ?? new List<TodoItem>();
+        }
+
         public TodoItem this[int index]
         {
             get
