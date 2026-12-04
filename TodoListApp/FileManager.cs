@@ -70,6 +70,14 @@ namespace TodoListApp
             return profiles;
         }
 
+        public static void SaveTodoList(TodoItem item)
+        {
+            if (AppInfo.Todos != null && !string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
+            {
+                SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+            }
+        }
+
         public static void SaveTodos(TodoList todos, string filePath)
         {
             if (todos == null || string.IsNullOrWhiteSpace(filePath))

@@ -153,6 +153,10 @@ namespace TodoListApp
 
             AppInfo.TodosByUser[profile.Id] = list;
             AppInfo.Todos = new TodoList(list);
+            AppInfo.Todos.OnTodoAdded += FileManager.SaveTodoList;
+            AppInfo.Todos.OnTodoDeleted += FileManager.SaveTodoList;
+            AppInfo.Todos.OnTodoUpdated += FileManager.SaveTodoList;
+            AppInfo.Todos.OnStatusChanged += FileManager.SaveTodoList;
         }
 
         static string ReadUserInput(string prompt)
