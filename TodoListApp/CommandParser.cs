@@ -19,7 +19,7 @@ namespace TodoListApp
                     return new HelpCommand();
 
                 case "profile":
-                    return new ProfileCommand();
+                    return ParseProfile(argument);
 
                 case "add":
                     return ParseAdd(argument);
@@ -59,6 +59,21 @@ namespace TodoListApp
                 default:
                     return new InvalidCommand { Message = "Неизвестная команда. Введите help для просмотра команд." };
             }
+        }
+
+        private static ICommand ParseProfile(string argument)
+        {
+            string trimmedArg = (argument ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(trimmedArg))
+                return new ProfileCommand();
+
+            if (trimmedArg.Equals("--out", StringComparison.OrdinalIgnoreCase) ||
+                trimmedArg.Equals("-o", StringComparison.OrdinalIgnoreCase))
+            {
+                return new ProfileCommand { Logout = true };
+            }
+
+            return new InvalidCommand { Message = $"Неизвестный параметр команды profile: {trimmedArg}" };
         }
 
         private static ICommand ParseAdd(string argument)
