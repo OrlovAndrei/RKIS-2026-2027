@@ -169,7 +169,19 @@ namespace TodoListApp
                 Console.WriteLine();
             }
         }
-        static void ReadTask(int i, string[] t, bool[] s, DateTime[] d, int c) { Console.WriteLine("Метод read в разработке"); }
+        static void ReadTask(int index, string[] todos, bool[] statuses, DateTime[] dates, int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                string statusText = statuses[index] ? "выполнена" : "не выполнена";
+                Console.WriteLine("\n--- ПОЛНЫЙ ТЕКСТ ЗАДАЧИ ---");
+                Console.WriteLine($"Текст:\n{todos[index]}");
+                Console.WriteLine($"\nСтатус: {statusText}");
+                Console.WriteLine($"Дата: {dates[index].ToString(DateFormat)}");
+                Console.WriteLine("---------------------------\n");
+            }
+            else Console.WriteLine("Ошибка: неверный индекс задачи.");
+        }
         static void DoneTask(int i, ref bool[] s, ref DateTime[] d, int c) { }
         static void DeleteTask(int i, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { }
         static void UpdateTask(int i, string txt, ref string[] t, ref DateTime[] d, int c) { }
