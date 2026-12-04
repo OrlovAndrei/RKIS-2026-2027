@@ -36,15 +36,13 @@ class Program
             string command = input.Trim();
 
             // Диспетчер
-            // пробуем превратить строку в объект команды (Лекция 7)
+            // пробуем превратить строку в объект команды
             ICommand? parsedCommand = CommandParser.Parse(command, list, profile);
 
             if (parsedCommand != null)
                 parsedCommand.Execute();
 
             // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
-            else if (command == "profile")
-                ShowProfile();
             else if (command == "view" || command.StartsWith("view "))
                 HandleView(command);
             else if (command == "add --multiline" || command == "add -m")
@@ -84,30 +82,6 @@ class Program
         profile = new Profile(name, surname, year);
 
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-    }
-
-    // Profile.GetInfo() считает возраст
-
-    static void ShowProfile()
-    {
-        Console.WriteLine(profile.GetInfo());
-    }
-
-    // Команды
-
-    static void ShowHelp()
-    {
-        Console.WriteLine("Доступные команды:");
-        Console.WriteLine("  help    — список команд");
-        Console.WriteLine("  profile — данные пользователя");
-        Console.WriteLine("  view [флаги] — показать задачи (-i индекс, -s статус, -d дата, -a всё)");
-        Console.WriteLine("  add \"текст задачи\" — добавить задачу");
-        Console.WriteLine("  add --multiline (или add -m) — многострочная задача, ввод до строки !end");
-        Console.WriteLine("  done <номер> — отметить задачу выполненной");
-        Console.WriteLine("  update <номер> \"новый текст\" — изменить текст задачи");
-        Console.WriteLine("  delete <номер> — удалить задачу");
-        Console.WriteLine("  read <номер> — показать задачу целиком (текст, статус, дата)");
-        Console.WriteLine("  exit    — выход из программы");
     }
 
     // Показывает задачи. Флаги: --index/-i, --status/-s, --update-date/-d, --all/-a
