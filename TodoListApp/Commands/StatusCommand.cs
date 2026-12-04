@@ -29,9 +29,6 @@ namespace TodoListApp
             }
 
             AppInfo.Todos.SetStatus(Index, Status);
-            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
             Console.WriteLine($"Статус задачи {Index} изменён на: {item.GetStatusText()}.");
         }
 
@@ -45,9 +42,6 @@ namespace TodoListApp
                 return;
 
             AppInfo.Todos.SetStatus(Index, _oldStatus);
-            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
             Console.WriteLine($"Восстановлен статус задачи {Index}: {item.GetStatusText()}.");
         }
     }

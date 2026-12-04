@@ -56,9 +56,6 @@ namespace TodoListApp
             }
 
             AppInfo.Todos.Add(_addedItem);
-            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
             Console.WriteLine($"Задача добавлена: {_addedItem.Text}");
         }
 
@@ -69,9 +66,6 @@ namespace TodoListApp
 
             if (AppInfo.Todos.Remove(_addedItem))
             {
-                if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                    FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
                 Console.WriteLine($"Отменено добавление задачи: {_addedItem.Text}");
             }
         }

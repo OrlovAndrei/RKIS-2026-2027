@@ -21,9 +21,6 @@ namespace TodoListApp
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
             Console.WriteLine($"Задача {Index} удалена.");
         }
 
@@ -34,9 +31,6 @@ namespace TodoListApp
 
             if (AppInfo.Todos.Insert(Index, _deletedItem))
             {
-                if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                    FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
                 Console.WriteLine($"Восстановлена удалённая задача #{Index}: {_deletedItem.Text}");
             }
         }

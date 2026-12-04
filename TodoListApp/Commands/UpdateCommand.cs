@@ -35,10 +35,7 @@ namespace TodoListApp
                 _executed = true;
             }
 
-            item.UpdateText(text);
-            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
+            AppInfo.Todos.Update(Index, text);
             Console.WriteLine($"Задача {Index} обновлена.");
         }
 
@@ -51,10 +48,7 @@ namespace TodoListApp
             if (item == null)
                 return;
 
-            item.UpdateText(_oldText);
-            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-
+            AppInfo.Todos.Update(Index, _oldText);
             Console.WriteLine($"Отменено обновление задачи {Index}.");
         }
     }
