@@ -12,7 +12,7 @@ namespace TodoListApp
 
         static void Main(string[] args)
         {
-            Console.WriteLine("работу выполнили Иванов и Петров");
+            Console.WriteLine("горячев В.Д.");
 
             string[] todos = new string[InitialArraySize];
             bool[] statuses = new bool[InitialArraySize];
@@ -111,11 +111,39 @@ namespace TodoListApp
         // ЗАГЛУШКИ (чтобы код компилировался)
         static void ExpandArrays(ref string[] t, ref bool[] s, ref DateTime[] d) { }
         static void AddSinglelineTask(string txt, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { Console.WriteLine("Метод add (однострочный) в разработке"); }
-        static void AddMultilineTask(ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { Console.WriteLine("Метод add (многострочный) в разработке"); }
+        static void AddMultilineTask(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
+        {
+            Console.WriteLine("Введите текст задачи (для завершения введите !end):");
+            StringBuilder sb = new StringBuilder();
+            
+            while (true)
+            {
+                string? line = Console.ReadLine();
+                if (line == null || line.Trim() == "!end") break;
+                if (line.StartsWith(">")) line = line.Substring(1).TrimStart();
+                sb.AppendLine(line);
+            }
+
+            string finalText = sb.ToString().TrimEnd();
+            if (string.IsNullOrWhiteSpace(finalText))
+            {
+                Console.WriteLine("Задача отменена (пустой текст).");
+                return;
+            }
+
+            if (count >= todos.Length) ExpandArrays(ref todos, ref statuses, ref dates);
+            todos[count] = finalText;
+            statuses[count] = false;
+            dates[count] = DateTime.Now;
+            count++;
+            Console.WriteLine("Многострочная задача добавлена.");
+        }
         static void ViewTasks(string[] t, bool[] s, DateTime[] d, int c, bool si, bool ss, bool sd, bool sa) { Console.WriteLine("Метод view в разработке"); }
         static void ReadTask(int i, string[] t, bool[] s, DateTime[] d, int c) { Console.WriteLine("Метод read в разработке"); }
         static void DoneTask(int i, ref bool[] s, ref DateTime[] d, int c) { }
         static void DeleteTask(int i, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { }
         static void UpdateTask(int i, string txt, ref string[] t, ref DateTime[] d, int c) { }
     }
+
+
 }
