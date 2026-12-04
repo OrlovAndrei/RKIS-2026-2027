@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace TodoListApp
@@ -16,45 +17,57 @@ namespace TodoListApp
             }
         }
 
-        public static void SaveProfile(Profile profile, string filePath)
+        public static void SaveProfiles(List<Profile> profiles, string filePath)
         {
-            if (profile == null || string.IsNullOrWhiteSpace(filePath))
+            if (profiles == null || string.IsNullOrWhiteSpace(filePath))
                 return;
 
             string dir = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrWhiteSpace(dir))
                 EnsureDataDirectory(dir);
 
-            string content = $"{EscapeCsv(profile.FirstName)};{EscapeCsv(profile.LastName)};{profile.BirthYear}";
-            File.WriteAllText(filePath, content);
+            string[] lines = new string[profiles.Count];
+            for (int i = 0; i < profiles.Count; i++)
+            {
+                Profile p = profiles[i];
+                lines[i] = $"{p.Id};{EscapeCsv(p.Login)};{EscapeCsv(p.Password)};{EscapeCsv(p.FirstName)};{EscapeCsv(p.LastName)};{p.BirthYear}";
+            }
+
+            File.WriteAllLines(filePath, lines);
         }
 
-        public static Profile LoadProfile(string filePath)
+        public static List<Profile> LoadProfiles(string filePath)
         {
+            var profiles = new List<Profile>();
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
-                return null;
+                return profiles;
 
-            string content = File.ReadAllText(filePath).Trim();
-            if (string.IsNullOrWhiteSpace(content))
-                return null;
+            string[] lines = File.ReadAllLines(filePath);
+            foreach (string rawLine in lines)
+            {
+                string line = rawLine.Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
 
-            int lastSemicolon = content.LastIndexOf(';');
-            if (lastSemicolon <= 0)
-                return null;
+                List<string> fields = SplitCsvLine(line);
+                if (fields.Count < 6)
+                    continue;
 
-            string yearPart = content.Substring(lastSemicolon + 1).Trim();
-            if (!int.TryParse(yearPart, out int birthYear))
-                return null;
+                if (!Guid.TryParse(fields[0].Trim(), out Guid id))
+                    continue;
 
-            string namesPart = content.Substring(0, lastSemicolon);
-            int firstSemicolon = namesPart.IndexOf(';');
-            if (firstSemicolon < 0)
-                return null;
+                if (!int.TryParse(fields[5].Trim(), out int birthYear))
+                    continue;
 
-            string firstName = UnescapeCsv(namesPart.Substring(0, firstSemicolon));
-            string lastName = UnescapeCsv(namesPart.Substring(firstSemicolon + 1));
+                string login = UnescapeCsv(fields[1]);
+                string password = UnescapeCsv(fields[2]);
+                string firstName = UnescapeCsv(fields[3]);
+                string lastName = UnescapeCsv(fields[4]);
 
-            return new Profile(firstName, lastName, birthYear);
+                profiles.Add(new Profile(id, login, password, firstName, lastName, birthYear));
+            }
+
+            return profiles;
         }
 
         public static void SaveTodos(TodoList todos, string filePath)
@@ -116,6 +129,36 @@ namespace TodoListApp
             return todoList;
         }
 
+        private static List<string> SplitCsvLine(string line)
+        {
+            var result = new List<string>();
+            bool inQuotes = false;
+            int start = 0;
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                if (line[i] == '"')
+                {
+                    if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
+                    {
+                        i++;
+                    }
+                    else
+                    {
+                        inQuotes = !inQuotes;
+                    }
+                }
+                else if (line[i] == ';' && !inQuotes)
+                {
+                    result.Add(line.Substring(start, i - start));
+                    start = i + 1;
+                }
+            }
+
+            result.Add(line.Substring(start));
+            return result;
+        }
+
         private static string EscapeCsv(string text) =>
             "\"" + (text ?? string.Empty).Replace("\r\n", "\n").Replace("\"", "\"\"").Replace("\n", "\\n") + "\"";
 
@@ -132,4 +175,3 @@ namespace TodoListApp
         }
     }
 }
-
