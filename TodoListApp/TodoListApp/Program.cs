@@ -1,5 +1,5 @@
-﻿// TodoListApp — практические задания к Лекциям 2–6
-// Лекция 6 «Введение в ООП» — список задач переписан на классы TodoItem и TodoList
+﻿// TodoListApp — практические задания к Лекциям 2–7
+// Лекция 7 «Наследование, интерфейсы» — команды переписаны на паттерн «Команда» (интерфейс ICommand)
 // Работу выполнили: Талаева и Хрустель, группа 2121у
 
 class Program
@@ -36,8 +36,13 @@ class Program
             string command = input.Trim();
 
             // Диспетчер
-            if (command == "help")
-                ShowHelp();
+            // пробуем превратить строку в объект команды (Лекция 7)
+            ICommand? parsedCommand = CommandParser.Parse(command, list, profile);
+
+            if (parsedCommand != null)
+                parsedCommand.Execute();
+
+            // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
             else if (command == "profile")
                 ShowProfile();
             else if (command == "view" || command.StartsWith("view "))
