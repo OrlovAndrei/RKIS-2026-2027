@@ -1,19 +1,17 @@
 # TodoListApp
 
-Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с использованием паттерна «Команда» (Command) и сохранением данных на диск.
+Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с использованием паттерна «Команда» (Command), обобщённых коллекций (`List<TodoItem>`), итераторов (`yield return`) и сохранения данных на диск.
 
 ## Структура проекта
 
 - `Profile` (`Profile.cs`) — хранит данные пользователя (`FirstName`, `LastName`, `BirthYear`) и формирует строку профиля через `GetInfo()`.
-- `TodoItem` (`TodoItem.cs`) — модель задачи (`Text`, `IsDone`, `LastUpdate`) с методами `MarkDone()`, `UpdateText()`, `GetShortInfo()`, `GetFullInfo()`.
-- `TodoList` (`TodoList.cs`) — управляет массивом задач (`Add()`, `Delete()`, `View()`, `GetItem()`, приватный `IncreaseArray()`).
+- `TodoStatus` (`TodoStatus.cs`) — перечисление статусов задачи (`NotStarted`, `InProgress`, `Completed`, `Postponed`, `Failed`).
+- `TodoItem` (`TodoItem.cs`) — модель задачи (`Text`, `Status`, `LastUpdate`) с методами `SetStatus()`, `UpdateText()`, `GetShortInfo()`, `GetFullInfo()`.
+- `TodoList` (`TodoList.cs`) — управляет списком задач `List<TodoItem>`, поддерживает индексатор `this[int index]` и перебор через `foreach` (`IEnumerable<TodoItem>` и `yield return`).
 - `ICommand` (`ICommand.cs`) — интерфейс команды с методом `Execute()`.
-- `Commands/` — реализации команд (`AddCommand`, `ViewCommand`, `ReadCommand`, `DoneCommand`, `DeleteCommand`, `UpdateCommand`, `ProfileCommand`, `HelpCommand`, `ExitCommand`, `InvalidCommand`).
+- `Commands/` — реализации команд (`AddCommand`, `ViewCommand`, `ReadCommand`, `StatusCommand`, `DeleteCommand`, `UpdateCommand`, `ProfileCommand`, `HelpCommand`, `ExitCommand`, `InvalidCommand`).
 - `CommandParser` (`CommandParser.cs`) — статический класс с методом `Parse()` для разбора команд, флагов и аргументов.
-- `FileManager` (`FileManager.cs`) — статический класс для работы с файловой системой:
-  - `EnsureDataDirectory()` — создаёт папку `data` рядом с исполняемым файлом при необходимости;
-  - `SaveProfile()` / `LoadProfile()` — сохранение и загрузка профиля из `data/profile.txt`;
-  - `SaveTodos()` / `LoadTodos()` — сохранение и загрузка задач в формате CSV (`Index;Text;IsDone;LastUpdate`) из `data/todo.csv` с экранированием кавычек и переносов строк.
+- `FileManager` (`FileManager.cs`) — сохранение и загрузка профиля (`data/profile.txt`) и задач в CSV-формате (`data/todo.csv`, `Index;Text;Status;LastUpdate`).
 - `Program.cs` — точка входа, загрузка/создание файлов данных при запуске и главный цикл команд.
 
 ## Функциональность
@@ -31,7 +29,7 @@
   - `--all`, `-a` — все колонки одновременно
   - короткие флаги можно комбинировать (например, `view -is`, `view -i -d`)
 - `read <индекс>` — вывод полного текста задачи, статуса и даты последнего изменения
-- `done <индекс>` — отметить задачу выполненной
+- `status <индекс> <статус>` — изменение статуса задачи (`NotStarted`, `InProgress`, `Completed`, `Postponed`, `Failed`)
 - `update <индекс> "текст"` — обновить текст задачи
 - `delete <индекс>` — удалить задачу
 - `exit` — выход из программы
