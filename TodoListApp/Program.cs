@@ -74,7 +74,6 @@ namespace TodoListApp
             }
         }
 
-        // Вынос меню в отдельный метод
         static void ShowMenu()
         {
             Console.WriteLine("Доступные команды:");
