@@ -67,12 +67,13 @@ namespace TodoListApp
                 EnsureDataDirectory(dir);
 
             string[] lines = new string[todos.Count];
-            for (int i = 0; i < todos.Count; i++)
+            int index = 0;
+            foreach (TodoItem item in todos)
             {
-                TodoItem item = todos.GetItem(i + 1);
-                string isDoneStr = item.IsDone ? "true" : "false";
+                string statusStr = item.Status.ToString();
                 string dateStr = item.LastUpdate.ToString("yyyy-MM-ddTHH:mm:ss");
-                lines[i] = $"{i};{EscapeCsv(item.Text)};{isDoneStr};{dateStr}";
+                lines[index] = $"{index};{EscapeCsv(item.Text)};{statusStr};{dateStr}";
+                index++;
             }
 
             File.WriteAllLines(filePath, lines);
@@ -101,15 +102,15 @@ namespace TodoListApp
                     continue;
 
                 string textPart = line.Substring(firstSemicolon + 1, secondLastSemicolon - firstSemicolon - 1);
-                string isDonePart = line.Substring(secondLastSemicolon + 1, lastSemicolon - secondLastSemicolon - 1).Trim();
+                string statusPart = line.Substring(secondLastSemicolon + 1, lastSemicolon - secondLastSemicolon - 1).Trim();
                 string datePart = line.Substring(lastSemicolon + 1).Trim();
 
                 string text = UnescapeCsv(textPart);
-                bool.TryParse(isDonePart, out bool isDone);
+                TodoStatus status = Enum.Parse<TodoStatus>(statusPart, true);
                 if (!DateTime.TryParse(datePart, out DateTime lastUpdate))
                     lastUpdate = DateTime.Now;
 
-                todoList.Add(new TodoItem(text, isDone, lastUpdate));
+                todoList.Add(new TodoItem(text, status, lastUpdate));
             }
 
             return todoList;
@@ -131,3 +132,4 @@ namespace TodoListApp
         }
     }
 }
+
