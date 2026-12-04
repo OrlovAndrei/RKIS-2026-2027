@@ -1,197 +1,121 @@
 ﻿using System;
+using System.Text;
 
 namespace TodoListApp
 {
     class Program
     {
-        
         private const int InitialArraySize = 10;
         private const int ArrayGrowthFactor = 2;
         private const string DateFormat = "dd.MM.yyyy HH:mm";
+        private const int MaxTextWidth = 30;
 
         static void Main(string[] args)
         {
-            Console.WriteLine("работу выполнил Горячев В.Д.");
+            Console.WriteLine("работу выполнили Иванов и Петров");
 
-            //массивы
             string[] todos = new string[InitialArraySize];
             bool[] statuses = new bool[InitialArraySize];
             DateTime[] dates = new DateTime[InitialArraySize];
-            int count = 0; 
+            int count = 0;
 
-            ShowMenu();
+            ShowHelp();
 
-            // Основа проги
             while (true)
             {
                 Console.Write("\nВведите команду: ");
-                string input = Console.ReadLine();
+                string? input = Console.ReadLine();
                 if (string.IsNullOrWhiteSpace(input)) continue;
 
                 string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 string command = parts[0].ToLower();
 
-                if (command == "exit")
+                if (command == "exit") break;
+                else if (command == "help") ShowHelp();
+                else if (command == "add")
                 {
-                    break;
-                }
-                else if (command == "add" && parts.Length > 1)
-                {
-                    string taskText = string.Join(" ", parts, 1, parts.Length - 1);
-                    AddTask(taskText, ref todos, ref statuses, ref dates, ref count);
+                    bool isMultiline = false;
+                    string taskText = "";
+                    for (int i = 1; i < parts.Length; i++)
+                    {
+                        if (parts[i] == "--multiline" || parts[i] == "-m") isMultiline = true;
+                        else if (!parts[i].StartsWith("-")) taskText += parts[i] + " ";
+                    }
+
+                    if (isMultiline) AddMultilineTask(ref todos, ref statuses, ref dates, ref count);
+                    else AddSinglelineTask(taskText.Trim(), ref todos, ref statuses, ref dates, ref count);
                 }
                 else if (command == "view")
                 {
-                    ViewTasks(todos, statuses, dates, count);
+                    bool showIndex = false, showStatus = false, showDate = false, showAll = false;
+                    for (int i = 1; i < parts.Length; i++)
+                    {
+                        string flag = parts[i].ToLower();
+                        if (flag == "--index" || flag == "-i") showIndex = true;
+                        if (flag == "--status" || flag == "-s") showStatus = true;
+                        if (flag == "--update-date" || flag == "-d") showDate = true;
+                        if (flag == "--all" || flag == "-a") showAll = true;
+                        
+                        if (flag.StartsWith("-") && !flag.StartsWith("--") && flag.Length > 2)
+                        {
+                            if (flag.Contains('i')) showIndex = true;
+                            if (flag.Contains('s')) showStatus = true;
+                            if (flag.Contains('d')) showDate = true;
+                            if (flag.Contains('a')) showAll = true;
+                        }
+                    }
+                    ViewTasks(todos, statuses, dates, count, showIndex, showStatus, showDate, showAll);
+                }
+                else if (command == "read" && parts.Length > 1)
+                {
+                    if (int.TryParse(parts[1], out int idx)) ReadTask(idx, todos, statuses, dates, count);
+                    else Console.WriteLine("Ошибка: индекс должен быть числом.");
                 }
                 else if (command == "done" && parts.Length > 1)
                 {
                     if (int.TryParse(parts[1], out int idx)) DoneTask(idx, ref statuses, ref dates, count);
-                    else Console.WriteLine("Индекс должен быть числом.");
+                    else Console.WriteLine("Ошибка: индекс должен быть числом.");
                 }
                 else if (command == "delete" && parts.Length > 1)
                 {
                     if (int.TryParse(parts[1], out int idx)) DeleteTask(idx, ref todos, ref statuses, ref dates, ref count);
-                    else Console.WriteLine("Индекс должен быть числом.");
+                    else Console.WriteLine("Ошибка: индекс должен быть числом.");
                 }
                 else if (command == "update" && parts.Length > 2)
                 {
                     if (int.TryParse(parts[1], out int idx))
                     {
-                        // Собираем текст обратно (если он был в кавычках, split их уберет)
                         string newText = string.Join(" ", parts, 2, parts.Length - 2).Trim('"');
                         UpdateTask(idx, newText, ref todos, ref dates, count);
                     }
-                    else
-                    {
-                        Console.WriteLine("Индекс должен быть числом.");
-                    }
+                    else Console.WriteLine("Ошибка: индекс должен быть числом.");
                 }
-                else
-                {
-                    Console.WriteLine("Неизвестная команда или неверный формат.");
-                }
+                else Console.WriteLine("Неизвестная команда. Введите 'help'.");
             }
         }
 
-        static void ShowMenu()
+        static void ShowHelp()
         {
-            Console.WriteLine("Доступные команды:");
-            Console.WriteLine("add <текст> - добавить задачу");
-            Console.WriteLine("view - показать задачи");
-            Console.WriteLine("done <индекс> - отметить выполненной");
-            Console.WriteLine("delete <индекс> - удалить задачу");
-            Console.WriteLine("update <индекс> \"новый текст\" - обновить текст");
-            Console.WriteLine("exit - выход");
+            Console.WriteLine("\n--- ДОСТУПНЫЕ КОМАНДЫ ---");
+            Console.WriteLine("add <текст>           - добавить однострочную задачу");
+            Console.WriteLine("add -m / --multiline - добавить многострочную задачу (завершение !end)");
+            Console.WriteLine("view [флаги]         - показать задачи (флаги: -i, -s, -d, -a)");
+            Console.WriteLine("read <индекс>         - показать полный текст задачи, статус и дату");
+            Console.WriteLine("done <индекс>        - отметить задачу выполненной");
+            Console.WriteLine("delete <индекс>      - удалить задачу");
+            Console.WriteLine("update <индекс> \"текст\" - обновить текст задачи");
+            Console.WriteLine("exit                 - выход");
+            Console.WriteLine("--------------------------\n");
         }
 
-                // Метод для расширения массивов
-        static void ExpandArrays(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, int currentCount)
-        {
-            int newSize = todos.Length * ArrayGrowthFactor;
-            
-            Array.Resize(ref todos, newSize);
-            Array.Resize(ref statuses, newSize);
-            Array.Resize(ref dates, newSize);
-        }
-
-        // Обработка add
-        static void AddTask(string taskText, ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
-        {
-            if (count >= todos.Length)
-            {
-                ExpandArrays(ref todos, ref statuses, ref dates, count);
-            }
-
-            todos[count] = taskText;
-            statuses[count] = false;
-            dates[count] = DateTime.Now;
-            count++;
-            
-            Console.WriteLine("Задача добавлена.");
-        }
-
-                //команда view
-        static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int count)
-        {
-            if (count == 0)
-            {
-                Console.WriteLine("Список задач пуст.");
-                return;
-            }
-
-            for (int i = 0; i < count; i++)
-            {
-                string statusText = statuses[i] ? "сделано" : "не сделано";
-                string dateText = dates[i].ToString(DateFormat);
-                Console.WriteLine($"{i} {todos[i]} {statusText} {dateText}");
-            }
-        }
-
-                //команда done
-        static void DoneTask(int index, ref bool[] statuses, ref DateTime[] dates, int count)
-        {
-            if (index >= 0 && index < count)
-            {
-                statuses[index] = true;
-                dates[index] = DateTime.Now;
-                Console.WriteLine($"Задача {index} отмечена как выполненная.");
-            }
-            else
-            {
-                Console.WriteLine("Неверный индекс задачи.");
-            }
-        }
-
-        //команда delete
-        static void DeleteTask(int index, ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
-        {
-            if (index >= 0 && index < count)
-            {
-                // Сдвигаем все элементы влево
-                for (int i = index; i < count - 1; i++)
-                {
-                    todos[i] = todos[i + 1];
-                    statuses[i] = statuses[i + 1];
-                    dates[i] = dates[i + 1];
-                }
-                
-                // Очищаем последний элемент (не обязательно, но полезно)
-                todos[count - 1] = null;
-                statuses[count - 1] = false;
-                dates[count - 1] = default;
-
-                count--;
-                Console.WriteLine($"Задача {index} удалена.");
-            }
-            else
-            {
-                Console.WriteLine("Неверный индекс задачи.");
-            }
-        }
-
-        // команда update 
-        static void UpdateTask(int index, string newText, ref string[] todos, ref DateTime[] dates, int count)
-        {
-            if (index >= 0 && index < count)
-            {
-                todos[index] = newText;
-                dates[index] = DateTime.Now;
-                Console.WriteLine($"Задача {index} обновлена.");
-            }
-            else
-            {
-                Console.WriteLine("Неверный индекс задачи.");
-            }
-
-            
-        }
- 
-
-
+        // ЗАГЛУШКИ (чтобы код компилировался)
+        static void ExpandArrays(ref string[] t, ref bool[] s, ref DateTime[] d) { }
+        static void AddSinglelineTask(string txt, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { Console.WriteLine("Метод add (однострочный) в разработке"); }
+        static void AddMultilineTask(ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { Console.WriteLine("Метод add (многострочный) в разработке"); }
+        static void ViewTasks(string[] t, bool[] s, DateTime[] d, int c, bool si, bool ss, bool sd, bool sa) { Console.WriteLine("Метод view в разработке"); }
+        static void ReadTask(int i, string[] t, bool[] s, DateTime[] d, int c) { Console.WriteLine("Метод read в разработке"); }
+        static void DoneTask(int i, ref bool[] s, ref DateTime[] d, int c) { }
+        static void DeleteTask(int i, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { }
+        static void UpdateTask(int i, string txt, ref string[] t, ref DateTime[] d, int c) { }
     }
-
-
-
-
 }
