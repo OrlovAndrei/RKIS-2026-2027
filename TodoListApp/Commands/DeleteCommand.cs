@@ -4,26 +4,41 @@ namespace TodoListApp
 {
     public class DeleteCommand : ICommand
     {
+        private TodoItem _deletedItem;
+
         public int Index { get; set; }
-        public TodoList TodoList { get; set; }
-        public string TodoFilePath { get; set; }
 
         public void Execute()
         {
-            if (TodoList == null)
+            if (AppInfo.Todos == null)
                 return;
 
-            if (!TodoList.Delete(Index))
+            _deletedItem = AppInfo.Todos.GetItem(Index);
+            if (_deletedItem == null || !AppInfo.Todos.Delete(Index))
             {
+                _deletedItem = null;
                 Console.WriteLine("Укажите корректный индекс задачи.");
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(TodoFilePath))
-                FileManager.SaveTodos(TodoList, TodoFilePath);
+            if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
 
             Console.WriteLine($"Задача {Index} удалена.");
         }
+
+        public void Unexecute()
+        {
+            if (AppInfo.Todos == null || _deletedItem == null)
+                return;
+
+            if (AppInfo.Todos.Insert(Index, _deletedItem))
+            {
+                if (!string.IsNullOrWhiteSpace(AppInfo.TodoFilePath))
+                    FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+
+                Console.WriteLine($"Восстановлена удалённая задача #{Index}: {_deletedItem.Text}");
+            }
+        }
     }
 }
-

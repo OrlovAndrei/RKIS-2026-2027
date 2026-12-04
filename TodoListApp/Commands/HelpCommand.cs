@@ -20,7 +20,13 @@ namespace TodoListApp
             Console.WriteLine("  status <индекс> <статус>     - изменить статус (NotStarted, InProgress, Completed, Postponed, Failed).");
             Console.WriteLine("  delete <индекс>              - удалить задачу.");
             Console.WriteLine("  update <индекс> \"текст\"      - обновить текст задачи.");
+            Console.WriteLine("  undo                         - отменить последнюю команду.");
+            Console.WriteLine("  redo                         - повторить отменённую команду.");
             Console.WriteLine("  exit                         - выйти из программы.");
+        }
+
+        public void Unexecute()
+        {
         }
     }
 }

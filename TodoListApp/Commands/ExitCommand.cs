@@ -8,5 +8,10 @@ namespace TodoListApp
         {
             Console.WriteLine("Выход из программы.");
         }
+
+        public void Unexecute()
+        {
+        }
     }
 }
+

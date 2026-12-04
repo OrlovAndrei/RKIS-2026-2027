@@ -4,17 +4,19 @@ namespace TodoListApp
 {
     public class ProfileCommand : ICommand
     {
-        public Profile Profile { get; set; }
-
         public void Execute()
         {
-            if (Profile == null)
+            if (AppInfo.CurrentProfile == null)
             {
                 Console.WriteLine("Профиль не задан.");
                 return;
             }
 
-            Console.WriteLine(Profile.GetInfo());
+            Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+        }
+
+        public void Unexecute()
+        {
         }
     }
 }

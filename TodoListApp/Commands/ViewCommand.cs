@@ -5,11 +5,14 @@ namespace TodoListApp
         public bool ShowIndex { get; set; }
         public bool ShowStatus { get; set; }
         public bool ShowDate { get; set; }
-        public TodoList TodoList { get; set; }
 
         public void Execute()
         {
-            TodoList?.View(ShowIndex, ShowStatus, ShowDate);
+            AppInfo.Todos?.View(ShowIndex, ShowStatus, ShowDate);
+        }
+
+        public void Unexecute()
+        {
         }
     }
 }
