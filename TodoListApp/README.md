@@ -1,24 +1,25 @@
 # TodoListApp
 
-Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с использованием паттерна «Команда» (Command), отмены/повтора действий (`undo`/`redo`), обобщённых коллекций (`List<TodoItem>`, `Stack<ICommand>`), итераторов (`yield return`) и сохранения данных на диск.
+Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с поддержкой нескольких профилей, паттерном «Команда» (Command), отменой/повтором действий (`undo`/`redo`), обобщёнными коллекциями (`List<TodoItem>`, `Dictionary<Guid, List<TodoItem>>`, `Stack<ICommand>`), итераторами (`yield return`) и сохранением данных на диск.
 
 ## Структура проекта
 
-- `AppInfo` (`AppInfo.cs`) — статический класс с глобальным состоянием приложения (`Todos`, `CurrentProfile`, `UndoStack`, `RedoStack`, `TodoFilePath`).
-- `Profile` (`Profile.cs`) — хранит данные пользователя (`FirstName`, `LastName`, `BirthYear`) и формирует строку профиля через `GetInfo()`.
+- `AppInfo` (`AppInfo.cs`) — статический класс с глобальным состоянием приложения (`Profiles`, `CurrentProfileId`, `TodosByUser`, `Todos`, `CurrentProfile`, `UndoStack`, `RedoStack`, `TodoFilePath`).
+- `Profile` (`Profile.cs`) — хранит данные пользователя (`Id`, `Login`, `Password`, `FirstName`, `LastName`, `BirthYear`) и формирует строку профиля через `GetInfo()`.
 - `TodoStatus` (`TodoStatus.cs`) — перечисление статусов задачи (`NotStarted`, `InProgress`, `Completed`, `Postponed`, `Failed`).
 - `TodoItem` (`TodoItem.cs`) — модель задачи (`Text`, `Status`, `LastUpdate`) с методами `SetStatus()`, `UpdateText()`, `GetShortInfo()`, `GetFullInfo()`.
 - `TodoList` (`TodoList.cs`) — управляет списком задач `List<TodoItem>`, поддерживает индексатор `this[int index]` и перебор через `foreach` (`IEnumerable<TodoItem>` и `yield return`).
 - `ICommand` (`ICommand.cs`) — интерфейс команды с методами `Execute()` и `Unexecute()`.
 - `Commands/` — реализации команд (`AddCommand`, `ViewCommand`, `ReadCommand`, `StatusCommand`, `DeleteCommand`, `UpdateCommand`, `UndoCommand`, `RedoCommand`, `ProfileCommand`, `HelpCommand`, `ExitCommand`, `InvalidCommand`).
 - `CommandParser` (`CommandParser.cs`) — статический класс с методом `Parse()` для разбора команд, флагов и аргументов.
-- `FileManager` (`FileManager.cs`) — сохранение и загрузка профиля (`data/profile.txt`) и задач в CSV-формате (`data/todo.csv`, `Index;Text;Status;LastUpdate`).
-- `Program.cs` — точка входа, инициализация `AppInfo`, загрузка/создание файлов данных при запуске и главный цикл команд.
+- `FileManager` (`FileManager.cs`) — сохранение и загрузка профилей (`data/profile.csv`, `Id;Login;Password;FirstName;LastName;BirthYear`) и задач каждого пользователя (`data/todos_<Id>.csv`, `Index;Text;Status;LastUpdate`).
+- `Program.cs` — точка входа, вход/регистрация профиля при запуске и главный цикл команд.
 
 ## Функциональность
 
-- Автоматическое сохранение и загрузка профиля (`data/profile.txt`) и задач (`data/todo.csv`) между запусками
-- Ввод профиля пользователя и команда `profile`
+- Поддержка нескольких профилей пользователей: вход по логину и паролю (`y`) или регистрация нового профиля (`n`) при запуске
+- Изолированное хранение задач для каждого пользователя (`data/todos_<Id>.csv`) и очистка стеков `undo`/`redo` при смене профиля
+- `profile` — показать данные текущего пользователя; `profile --out` (`-o`) — выйти из профиля к выбору пользователя
 - `help` — вывод списка доступных команд и флагов
 - `add "текст"` — добавление однострочной задачи
 - `add --multiline` (`-m`) — добавление многострочной задачи (завершение ввода строкой `!end`)
