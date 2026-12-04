@@ -17,6 +17,13 @@ namespace TodoListApp
             LastUpdate = DateTime.Now;
         }
 
+        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        {
+            Text = text ?? string.Empty;
+            IsDone = isDone;
+            LastUpdate = lastUpdate;
+        }
+
         public void MarkDone()
         {
             IsDone = true;
