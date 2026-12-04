@@ -4,7 +4,7 @@ namespace TodoListApp
 {
     public static class CommandParser
     {
-        public static ICommand Parse(string inputString, TodoList todoList, Profile profile, string todoFilePath = null)
+        public static ICommand Parse(string inputString)
         {
             if (string.IsNullOrWhiteSpace(inputString))
                 return new InvalidCommand();
@@ -19,33 +19,39 @@ namespace TodoListApp
                     return new HelpCommand();
 
                 case "profile":
-                    return new ProfileCommand { Profile = profile };
+                    return new ProfileCommand();
 
                 case "add":
-                    return ParseAdd(argument, todoList, todoFilePath);
+                    return ParseAdd(argument);
 
                 case "view":
-                    return ParseView(argument, todoList);
+                    return ParseView(argument);
 
                 case "read":
                     if (!int.TryParse(argument.Trim(), out int readIndex))
                     {
                         return new InvalidCommand { Message = "Укажите корректный индекс задачи: read <индекс>" };
                     }
-                    return new ReadCommand { Index = readIndex, TodoList = todoList };
+                    return new ReadCommand { Index = readIndex };
 
                 case "status":
-                    return ParseStatus(argument, todoList, todoFilePath);
+                    return ParseStatus(argument);
 
                 case "delete":
                     if (!int.TryParse(argument.Trim(), out int deleteIndex))
                     {
                         return new InvalidCommand { Message = "Укажите корректный индекс задачи." };
                     }
-                    return new DeleteCommand { Index = deleteIndex, TodoList = todoList, TodoFilePath = todoFilePath };
+                    return new DeleteCommand { Index = deleteIndex };
 
                 case "update":
-                    return ParseUpdate(argument, todoList, todoFilePath);
+                    return ParseUpdate(argument);
+
+                case "undo":
+                    return new UndoCommand();
+
+                case "redo":
+                    return new RedoCommand();
 
                 case "exit":
                     return new ExitCommand();
@@ -55,7 +61,7 @@ namespace TodoListApp
             }
         }
 
-        private static ICommand ParseAdd(string argument, TodoList todoList, string todoFilePath)
+        private static ICommand ParseAdd(string argument)
         {
             string trimmedArg = (argument ?? string.Empty).Trim();
             bool isMultiline =
@@ -67,9 +73,7 @@ namespace TodoListApp
             {
                 return new AddCommand
                 {
-                    IsMultiline = true,
-                    TodoList = todoList,
-                    TodoFilePath = todoFilePath
+                    IsMultiline = true
                 };
             }
 
@@ -77,13 +81,11 @@ namespace TodoListApp
             return new AddCommand
             {
                 IsMultiline = false,
-                TaskText = taskText,
-                TodoList = todoList,
-                TodoFilePath = todoFilePath
+                TaskText = taskText
             };
         }
 
-        private static ICommand ParseView(string argument, TodoList todoList)
+        private static ICommand ParseView(string argument)
         {
             bool showIndex = false;
             bool showStatus = false;
@@ -149,12 +151,11 @@ namespace TodoListApp
             {
                 ShowIndex = showIndex,
                 ShowStatus = showStatus,
-                ShowDate = showDate,
-                TodoList = todoList
+                ShowDate = showDate
             };
         }
 
-        private static ICommand ParseStatus(string argument, TodoList todoList, string todoFilePath)
+        private static ICommand ParseStatus(string argument)
         {
             string[] statusArgs = (argument ?? string.Empty).Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             if (statusArgs.Length < 2 || !int.TryParse(statusArgs[0], out int index))
@@ -171,13 +172,11 @@ namespace TodoListApp
             return new StatusCommand
             {
                 Index = index,
-                Status = status,
-                TodoList = todoList,
-                TodoFilePath = todoFilePath
+                Status = status
             };
         }
 
-        private static ICommand ParseUpdate(string argument, TodoList todoList, string todoFilePath)
+        private static ICommand ParseUpdate(string argument)
         {
             string[] updateArgs = (argument ?? string.Empty).Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             if (updateArgs.Length < 2 || !int.TryParse(updateArgs[0], out int index))
@@ -189,11 +188,8 @@ namespace TodoListApp
             return new UpdateCommand
             {
                 Index = index,
-                NewText = newText,
-                TodoList = todoList,
-                TodoFilePath = todoFilePath
+                NewText = newText
             };
         }
     }
 }
-
