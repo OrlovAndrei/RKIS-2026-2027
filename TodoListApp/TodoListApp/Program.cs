@@ -45,10 +45,7 @@ class Program
             // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
             else if (command == "view" || command.StartsWith("view "))
                 HandleView(command);
-            else if (command == "add --multiline" || command == "add -m")
-                HandleAddMultiline();
-            else if (command == "add" || command.StartsWith("add "))
-                HandleAdd(command);
+     
             else if (command == "done" || command.StartsWith("done "))
                 HandleDone(command);
             else if (command == "update" || command.StartsWith("update "))
