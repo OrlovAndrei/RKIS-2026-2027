@@ -7,6 +7,7 @@ namespace TodoListApp
         public int Index { get; set; }
         public string NewText { get; set; }
         public TodoList TodoList { get; set; }
+        public string TodoFilePath { get; set; }
 
         public void Execute()
         {
@@ -28,7 +29,11 @@ namespace TodoListApp
             }
 
             item.UpdateText(text);
+            if (!string.IsNullOrWhiteSpace(TodoFilePath))
+                FileManager.SaveTodos(TodoList, TodoFilePath);
+
             Console.WriteLine($"Задача {Index} обновлена.");
         }
     }
 }
+

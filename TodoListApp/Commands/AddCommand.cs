@@ -8,6 +8,7 @@ namespace TodoListApp
         public bool IsMultiline { get; set; }
         public string TaskText { get; set; }
         public TodoList TodoList { get; set; }
+        public string TodoFilePath { get; set; }
 
         public void Execute()
         {
@@ -51,7 +52,11 @@ namespace TodoListApp
 
             var item = new TodoItem(text);
             TodoList.Add(item);
+            if (!string.IsNullOrWhiteSpace(TodoFilePath))
+                FileManager.SaveTodos(TodoList, TodoFilePath);
+
             Console.WriteLine($"Задача добавлена: {item.Text}");
         }
     }
 }
+

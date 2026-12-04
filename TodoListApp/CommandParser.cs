@@ -4,7 +4,7 @@ namespace TodoListApp
 {
     public static class CommandParser
     {
-        public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+        public static ICommand Parse(string inputString, TodoList todoList, Profile profile, string todoFilePath = null)
         {
             if (string.IsNullOrWhiteSpace(inputString))
                 return new InvalidCommand();
@@ -22,7 +22,7 @@ namespace TodoListApp
                     return new ProfileCommand { Profile = profile };
 
                 case "add":
-                    return ParseAdd(argument, todoList);
+                    return ParseAdd(argument, todoList, todoFilePath);
 
                 case "view":
                     return ParseView(argument, todoList);
@@ -39,17 +39,17 @@ namespace TodoListApp
                     {
                         return new InvalidCommand { Message = "Укажите корректный индекс задачи." };
                     }
-                    return new DoneCommand { Index = doneIndex, TodoList = todoList };
+                    return new DoneCommand { Index = doneIndex, TodoList = todoList, TodoFilePath = todoFilePath };
 
                 case "delete":
                     if (!int.TryParse(argument.Trim(), out int deleteIndex))
                     {
                         return new InvalidCommand { Message = "Укажите корректный индекс задачи." };
                     }
-                    return new DeleteCommand { Index = deleteIndex, TodoList = todoList };
+                    return new DeleteCommand { Index = deleteIndex, TodoList = todoList, TodoFilePath = todoFilePath };
 
                 case "update":
-                    return ParseUpdate(argument, todoList);
+                    return ParseUpdate(argument, todoList, todoFilePath);
 
                 case "exit":
                     return new ExitCommand();
@@ -59,7 +59,7 @@ namespace TodoListApp
             }
         }
 
-        private static ICommand ParseAdd(string argument, TodoList todoList)
+        private static ICommand ParseAdd(string argument, TodoList todoList, string todoFilePath)
         {
             string trimmedArg = (argument ?? string.Empty).Trim();
             bool isMultiline =
@@ -72,7 +72,8 @@ namespace TodoListApp
                 return new AddCommand
                 {
                     IsMultiline = true,
-                    TodoList = todoList
+                    TodoList = todoList,
+                    TodoFilePath = todoFilePath
                 };
             }
 
@@ -81,7 +82,8 @@ namespace TodoListApp
             {
                 IsMultiline = false,
                 TaskText = taskText,
-                TodoList = todoList
+                TodoList = todoList,
+                TodoFilePath = todoFilePath
             };
         }
 
@@ -156,7 +158,7 @@ namespace TodoListApp
             };
         }
 
-        private static ICommand ParseUpdate(string argument, TodoList todoList)
+        private static ICommand ParseUpdate(string argument, TodoList todoList, string todoFilePath)
         {
             string[] updateArgs = (argument ?? string.Empty).Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
             if (updateArgs.Length < 2 || !int.TryParse(updateArgs[0], out int index))
@@ -169,8 +171,10 @@ namespace TodoListApp
             {
                 Index = index,
                 NewText = newText,
-                TodoList = todoList
+                TodoList = todoList,
+                TodoFilePath = todoFilePath
             };
         }
     }
 }
+
