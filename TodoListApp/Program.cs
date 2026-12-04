@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 
 namespace TodoListApp
 {
@@ -114,12 +115,44 @@ namespace TodoListApp
 
         static void AddTask(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int taskCount, string argument)
         {
-            string taskText = argument.Replace("\"", "").Trim();
+            argument ??= string.Empty;
+            string trimmedArg = argument.Trim();
+            string taskText;
 
-            if (string.IsNullOrWhiteSpace(taskText))
+            if (trimmedArg.Equals("--multiline", StringComparison.OrdinalIgnoreCase) ||
+                trimmedArg.Equals("--multi-line", StringComparison.OrdinalIgnoreCase) ||
+                trimmedArg.Equals("-m", StringComparison.OrdinalIgnoreCase))
             {
-                Console.WriteLine("Укажите текст задачи: add \"текст\"");
-                return;
+                Console.WriteLine("Введите текст задачи построчно (для завершения введите !end):");
+                var sb = new StringBuilder();
+
+                while (true)
+                {
+                    Console.Write(CommandPrefix);
+                    string line = Console.ReadLine();
+                    if (line == null || line.Trim() == "!end")
+                        break;
+
+                    if (sb.Length > 0)
+                        sb.Append('\n');
+                    sb.Append(line);
+                }
+
+                taskText = sb.ToString();
+                if (string.IsNullOrWhiteSpace(taskText))
+                {
+                    Console.WriteLine("Задача не добавлена: текст пустой.");
+                    return;
+                }
+            }
+            else
+            {
+                taskText = trimmedArg.Replace("\"", "").Trim();
+                if (string.IsNullOrWhiteSpace(taskText))
+                {
+                    Console.WriteLine("Укажите текст задачи: add \"текст\" или add --multiline");
+                    return;
+                }
             }
 
             if (taskCount == todos.Length)
