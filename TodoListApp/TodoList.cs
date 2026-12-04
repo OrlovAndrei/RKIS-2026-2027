@@ -35,6 +35,23 @@ namespace TodoListApp
             _items.Add(item);
         }
 
+        public bool Insert(int index, TodoItem item)
+        {
+            if (item == null || index < 1 || index > _items.Count + 1)
+                return false;
+
+            _items.Insert(index - 1, item);
+            return true;
+        }
+
+        public bool Remove(TodoItem item)
+        {
+            if (item == null)
+                return false;
+
+            return _items.Remove(item);
+        }
+
         public bool Delete(int index)
         {
             if (index < 1 || index > _items.Count)
