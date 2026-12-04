@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 
 namespace TodoListApp
 {
@@ -10,21 +11,44 @@ namespace TodoListApp
         {
             Console.WriteLine("Работу выполнили, Погиба и Гуляев!");
 
-            string firstName = ReadUserInput("Введите свое имя: ");
-            string lastName = ReadUserInput("Введите свою фамилию: ");
-            int birthYear = ReadIntInput("Введите год рождения: ");
+            string dataDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+            string profilePath = Path.Combine(dataDirPath, "profile.txt");
+            string todoPath = Path.Combine(dataDirPath, "todo.csv");
 
-            var profile = new Profile(firstName, lastName, birthYear);
-            var todoList = new TodoList();
+            FileManager.EnsureDataDirectory(dataDirPath);
+            if (!File.Exists(profilePath))
+                File.WriteAllText(profilePath, "");
+            if (!File.Exists(todoPath))
+                File.WriteAllText(todoPath, "");
 
-            Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}.");
+            Profile profile = FileManager.LoadProfile(profilePath);
+            if (profile == null)
+            {
+                string firstName = ReadUserInput("Введите свое имя: ");
+                string lastName = ReadUserInput("Введите свою фамилию: ");
+                int birthYear = ReadIntInput("Введите год рождения: ");
+
+                profile = new Profile(firstName, lastName, birthYear);
+                FileManager.SaveProfile(profile, profilePath);
+                Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}.");
+            }
+            else
+            {
+                Console.WriteLine($"Загружен пользователь {profile.GetInfo()}.");
+            }
+
+            TodoList todoList = FileManager.LoadTodos(todoPath);
+            if (todoList.Count > 0)
+            {
+                Console.WriteLine($"Загружено задач: {todoList.Count}.");
+            }
 
             while (true)
             {
                 Console.Write(CommandPrefix);
                 string input = Console.ReadLine();
 
-                ICommand command = CommandParser.Parse(input, todoList, profile);
+                ICommand command = CommandParser.Parse(input, todoList, profile, todoPath);
                 command.Execute();
 
                 if (command is ExitCommand)
