@@ -49,7 +49,7 @@ namespace TodoListApp
                         AddTask(ref todos, ref statuses, ref dates, ref taskCount, argument);
                         break;
                     case "view":
-                        ViewTasks(todos, statuses, dates, taskCount);
+                        ViewTasks(todos, statuses, dates, taskCount, argument);
                         break;
                     case "done":
                         MarkTaskDone(ref statuses, ref dates, taskCount, argument);
@@ -168,18 +168,143 @@ namespace TodoListApp
             Console.WriteLine($"Задача добавлена: {taskText}");
         }
 
-        static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int taskCount)
+        static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int taskCount, string argument)
         {
+            argument ??= string.Empty;
+
+            bool showIndex = false;
+            bool showStatus = false;
+            bool showDate = false;
+
+            string[] tokens = argument.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            foreach (string token in tokens)
+            {
+                if (token.StartsWith("--"))
+                {
+                    switch (token.ToLower())
+                    {
+                        case "--index":
+                            showIndex = true;
+                            break;
+                        case "--status":
+                            showStatus = true;
+                            break;
+                        case "--update-date":
+                            showDate = true;
+                            break;
+                        case "--all":
+                            showIndex = true;
+                            showStatus = true;
+                            showDate = true;
+                            break;
+                        default:
+                            Console.WriteLine($"Неизвестный флаг: {token}");
+                            return;
+                    }
+                }
+                else if (token.StartsWith("-") && token.Length > 1)
+                {
+                    for (int c = 1; c < token.Length; c++)
+                    {
+                        switch (char.ToLower(token[c]))
+                        {
+                            case 'i':
+                                showIndex = true;
+                                break;
+                            case 's':
+                                showStatus = true;
+                                break;
+                            case 'd':
+                                showDate = true;
+                                break;
+                            case 'a':
+                                showIndex = true;
+                                showStatus = true;
+                                showDate = true;
+                                break;
+                            default:
+                                Console.WriteLine($"Неизвестный флаг: -{token[c]}");
+                                return;
+                        }
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"Некорректный параметр команды view: {token}");
+                    return;
+                }
+            }
+
             if (taskCount == 0)
             {
                 Console.WriteLine("Список задач пуст.");
                 return;
             }
 
+            string[] previews = new string[taskCount];
+            int taskColWidth = "Задача".Length;
             for (int i = 0; i < taskCount; i++)
             {
-                string status = statuses[i] ? "сделано" : "не сделано";
-                Console.WriteLine($"{i + 1}. {todos[i]} [{status}] ({dates[i]:yyyy-MM-dd HH:mm})");
+                string raw = (todos[i] ?? string.Empty).Replace("\r\n", " ").Replace("\n", " ");
+                previews[i] = raw.Length > 30 ? raw.Substring(0, 30) + "..." : raw;
+                if (previews[i].Length > taskColWidth)
+                    taskColWidth = previews[i].Length;
+            }
+
+            int indexColWidth = Math.Max("Индекс".Length, taskCount.ToString().Length);
+            int statusColWidth = "не выполнена".Length;
+            int dateColWidth = Math.Max("Дата изменения".Length, DateFormat.Length);
+
+            var header = new StringBuilder("|");
+            var separator = new StringBuilder("|");
+
+            if (showIndex)
+            {
+                header.Append($" {"Индекс".PadRight(indexColWidth)} |");
+                separator.Append(new string('-', indexColWidth + 2)).Append('|');
+            }
+
+            header.Append($" {"Задача".PadRight(taskColWidth)} |");
+            separator.Append(new string('-', taskColWidth + 2)).Append('|');
+
+            if (showStatus)
+            {
+                header.Append($" {"Статус".PadRight(statusColWidth)} |");
+                separator.Append(new string('-', statusColWidth + 2)).Append('|');
+            }
+
+            if (showDate)
+            {
+                header.Append($" {"Дата изменения".PadRight(dateColWidth)} |");
+                separator.Append(new string('-', dateColWidth + 2)).Append('|');
+            }
+
+            Console.WriteLine(header.ToString());
+            Console.WriteLine(separator.ToString());
+
+            for (int i = 0; i < taskCount; i++)
+            {
+                var row = new StringBuilder("|");
+                if (showIndex)
+                {
+                    row.Append($" {(i + 1).ToString().PadRight(indexColWidth)} |");
+                }
+
+                row.Append($" {previews[i].PadRight(taskColWidth)} |");
+
+                if (showStatus)
+                {
+                    string status = statuses[i] ? "выполнена" : "не выполнена";
+                    row.Append($" {status.PadRight(statusColWidth)} |");
+                }
+
+                if (showDate)
+                {
+                    string dateStr = dates[i].ToString(DateFormat);
+                    row.Append($" {dateStr.PadRight(dateColWidth)} |");
+                }
+
+                Console.WriteLine(row.ToString());
             }
         }
 
