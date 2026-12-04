@@ -108,9 +108,28 @@ namespace TodoListApp
             Console.WriteLine("--------------------------\n");
         }
 
-        // ЗАГЛУШКИ (чтобы код компилировался)
-        static void ExpandArrays(ref string[] t, ref bool[] s, ref DateTime[] d) { }
-        static void AddSinglelineTask(string txt, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { Console.WriteLine("Метод add (однострочный) в разработке"); }
+        static void ExpandArrays(ref string[] todos, ref bool[] statuses, ref DateTime[] dates)
+        {
+            int newSize = todos.Length * ArrayGrowthFactor;
+            Array.Resize(ref todos, newSize);
+            Array.Resize(ref statuses, newSize);
+            Array.Resize(ref dates, newSize);
+        }
+
+        static void AddSinglelineTask(string text, ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                Console.WriteLine("Ошибка: текст задачи не может быть пустым.");
+                return;
+            }
+            if (count >= todos.Length) ExpandArrays(ref todos, ref statuses, ref dates);
+            todos[count] = text;
+            statuses[count] = false;
+            dates[count] = DateTime.Now;
+            count++;
+            Console.WriteLine("Задача добавлена.");
+        }
         static void AddMultilineTask(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
         {
             Console.WriteLine("Введите текст задачи (для завершения введите !end):");
@@ -138,7 +157,7 @@ namespace TodoListApp
             count++;
             Console.WriteLine("Многострочная задача добавлена.");
         }
-                static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int count, bool showIndex, bool showStatus, bool showDate, bool showAll)
+        static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int count, bool showIndex, bool showStatus, bool showDate, bool showAll)
         {
             if (count == 0)
             {
@@ -182,10 +201,49 @@ namespace TodoListApp
             }
             else Console.WriteLine("Ошибка: неверный индекс задачи.");
         }
-        static void DoneTask(int i, ref bool[] s, ref DateTime[] d, int c) { }
-        static void DeleteTask(int i, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { }
-        static void UpdateTask(int i, string txt, ref string[] t, ref DateTime[] d, int c) { }
-    }
+        static void DoneTask(int index, ref bool[] statuses, ref DateTime[] dates, int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                statuses[index] = true;
+                dates[index] = DateTime.Now;
+                Console.WriteLine($"Задача {index} отмечена как выполненная.");
+            }
+            else Console.WriteLine("Ошибка: неверный индекс задачи.");
+        }
+
+        static void DeleteTask(int index, ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                for (int i = index; i < count - 1; i++)
+                {
+                    todos[i] = todos[i + 1];
+                    statuses[i] = statuses[i + 1];
+                    dates[i] = dates[i + 1];
+                }
+                todos[count - 1] = null;
+                statuses[count - 1] = false;
+                dates[count - 1] = default;
+                count--;
+                Console.WriteLine($"Задача {index} удалена.");
+            }
+            else Console.WriteLine("Ошибка: неверный индекс задачи.");
+        }
+
+        static void UpdateTask(int index, string newText, ref string[] todos, ref DateTime[] dates, int count)
+        {
+            if (index >= 0 && index < count)
+            {
+                todos[index] = newText;
+                dates[index] = DateTime.Now;
+                Console.WriteLine($"Задача {index} обновлена.");
+            }
+            else Console.WriteLine("Ошибка: неверный индекс задачи.");
+        }
     
+    }
+
+
 
 }
