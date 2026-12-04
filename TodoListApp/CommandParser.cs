@@ -1,9 +1,33 @@
 using System;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
     public static class CommandParser
     {
+        private static readonly Dictionary<string, Func<string, ICommand>> _commandHandlers =
+            new Dictionary<string, Func<string, ICommand>>();
+
+        static CommandParser()
+        {
+            Init();
+        }
+
+        private static void Init()
+        {
+            _commandHandlers["help"] = _ => new HelpCommand();
+            _commandHandlers["profile"] = ParseProfile;
+            _commandHandlers["add"] = ParseAdd;
+            _commandHandlers["view"] = ParseView;
+            _commandHandlers["read"] = ParseRead;
+            _commandHandlers["status"] = ParseStatus;
+            _commandHandlers["delete"] = ParseDelete;
+            _commandHandlers["update"] = ParseUpdate;
+            _commandHandlers["undo"] = _ => new UndoCommand();
+            _commandHandlers["redo"] = _ => new RedoCommand();
+            _commandHandlers["exit"] = _ => new ExitCommand();
+        }
+
         public static ICommand Parse(string inputString)
         {
             if (string.IsNullOrWhiteSpace(inputString))
@@ -13,52 +37,10 @@ namespace TodoListApp
             string command = parts[0].ToLower();
             string argument = parts.Length > 1 ? parts[1] : string.Empty;
 
-            switch (command)
-            {
-                case "help":
-                    return new HelpCommand();
+            if (_commandHandlers.TryGetValue(command, out Func<string, ICommand> handler))
+                return handler(argument);
 
-                case "profile":
-                    return ParseProfile(argument);
-
-                case "add":
-                    return ParseAdd(argument);
-
-                case "view":
-                    return ParseView(argument);
-
-                case "read":
-                    if (!int.TryParse(argument.Trim(), out int readIndex))
-                    {
-                        return new InvalidCommand { Message = "Укажите корректный индекс задачи: read <индекс>" };
-                    }
-                    return new ReadCommand { Index = readIndex };
-
-                case "status":
-                    return ParseStatus(argument);
-
-                case "delete":
-                    if (!int.TryParse(argument.Trim(), out int deleteIndex))
-                    {
-                        return new InvalidCommand { Message = "Укажите корректный индекс задачи." };
-                    }
-                    return new DeleteCommand { Index = deleteIndex };
-
-                case "update":
-                    return ParseUpdate(argument);
-
-                case "undo":
-                    return new UndoCommand();
-
-                case "redo":
-                    return new RedoCommand();
-
-                case "exit":
-                    return new ExitCommand();
-
-                default:
-                    return new InvalidCommand { Message = "Неизвестная команда. Введите help для просмотра команд." };
-            }
+            return new InvalidCommand { Message = "Неизвестная команда. Введите help для просмотра команд." };
         }
 
         private static ICommand ParseProfile(string argument)
@@ -86,10 +68,7 @@ namespace TodoListApp
 
             if (isMultiline)
             {
-                return new AddCommand
-                {
-                    IsMultiline = true
-                };
+                return new AddCommand { IsMultiline = true };
             }
 
             string taskText = trimmedArg.Replace("\"", "").Trim();
@@ -168,6 +147,26 @@ namespace TodoListApp
                 ShowStatus = showStatus,
                 ShowDate = showDate
             };
+        }
+
+        private static ICommand ParseRead(string argument)
+        {
+            if (!int.TryParse((argument ?? string.Empty).Trim(), out int readIndex))
+            {
+                return new InvalidCommand { Message = "Укажите корректный индекс задачи: read <индекс>" };
+            }
+
+            return new ReadCommand { Index = readIndex };
+        }
+
+        private static ICommand ParseDelete(string argument)
+        {
+            if (!int.TryParse((argument ?? string.Empty).Trim(), out int deleteIndex))
+            {
+                return new InvalidCommand { Message = "Укажите корректный индекс задачи." };
+            }
+
+            return new DeleteCommand { Index = deleteIndex };
         }
 
         private static ICommand ParseStatus(string argument)
