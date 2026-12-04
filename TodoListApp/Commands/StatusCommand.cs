@@ -2,9 +2,10 @@ using System;
 
 namespace TodoListApp
 {
-    public class DoneCommand : ICommand
+    public class StatusCommand : ICommand
     {
         public int Index { get; set; }
+        public TodoStatus Status { get; set; }
         public TodoList TodoList { get; set; }
         public string TodoFilePath { get; set; }
 
@@ -13,19 +14,17 @@ namespace TodoListApp
             if (TodoList == null)
                 return;
 
-            TodoItem item = TodoList.GetItem(Index);
-            if (item == null)
+            if (!TodoList.SetStatus(Index, Status))
             {
                 Console.WriteLine("Укажите корректный индекс задачи.");
                 return;
             }
 
-            item.MarkDone();
             if (!string.IsNullOrWhiteSpace(TodoFilePath))
                 FileManager.SaveTodos(TodoList, TodoFilePath);
 
-            Console.WriteLine($"Задача {Index} отмечена как выполненная.");
+            TodoItem item = TodoList.GetItem(Index);
+            Console.WriteLine($"Статус задачи {Index} изменён на: {item.GetStatusText()}.");
         }
     }
 }
-

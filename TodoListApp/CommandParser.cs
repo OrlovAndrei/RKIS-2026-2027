@@ -34,12 +34,8 @@ namespace TodoListApp
                     }
                     return new ReadCommand { Index = readIndex, TodoList = todoList };
 
-                case "done":
-                    if (!int.TryParse(argument.Trim(), out int doneIndex))
-                    {
-                        return new InvalidCommand { Message = "Укажите корректный индекс задачи." };
-                    }
-                    return new DoneCommand { Index = doneIndex, TodoList = todoList, TodoFilePath = todoFilePath };
+                case "status":
+                    return ParseStatus(argument, todoList, todoFilePath);
 
                 case "delete":
                     if (!int.TryParse(argument.Trim(), out int deleteIndex))
@@ -155,6 +151,29 @@ namespace TodoListApp
                 ShowStatus = showStatus,
                 ShowDate = showDate,
                 TodoList = todoList
+            };
+        }
+
+        private static ICommand ParseStatus(string argument, TodoList todoList, string todoFilePath)
+        {
+            string[] statusArgs = (argument ?? string.Empty).Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            if (statusArgs.Length < 2 || !int.TryParse(statusArgs[0], out int index))
+            {
+                return new InvalidCommand { Message = "Использование: status <индекс> <NotStarted|InProgress|Completed|Postponed|Failed>" };
+            }
+
+            if (!Enum.TryParse<TodoStatus>(statusArgs[1].Trim(), true, out TodoStatus status) ||
+                !Enum.IsDefined(typeof(TodoStatus), status))
+            {
+                return new InvalidCommand { Message = "Неизвестный статус. Доступные: NotStarted, InProgress, Completed, Postponed, Failed." };
+            }
+
+            return new StatusCommand
+            {
+                Index = index,
+                Status = status,
+                TodoList = todoList,
+                TodoFilePath = todoFilePath
             };
         }
 
