@@ -8,11 +8,11 @@
 - `Profile` (`Profile.cs`) — хранит данные пользователя (`Id`, `Login`, `Password`, `FirstName`, `LastName`, `BirthYear`) и формирует строку профиля через `GetInfo()`.
 - `TodoStatus` (`TodoStatus.cs`) — перечисление статусов задачи (`NotStarted`, `InProgress`, `Completed`, `Postponed`, `Failed`).
 - `TodoItem` (`TodoItem.cs`) — модель задачи (`Text`, `Status`, `LastUpdate`) с методами `SetStatus()`, `UpdateText()`, `GetShortInfo()`, `GetFullInfo()`.
-- `TodoList` (`TodoList.cs`) — управляет списком задач `List<TodoItem>`, поддерживает индексатор `this[int index]` и перебор через `foreach` (`IEnumerable<TodoItem>` и `yield return`).
+- `TodoList` (`TodoList.cs`) — управляет списком задач `List<TodoItem>`, поддерживает индексатор `this[int index]`, перебор через `foreach` (`IEnumerable<TodoItem>` и `yield return`), а также события изменения данных (`OnTodoAdded`, `OnTodoDeleted`, `OnTodoUpdated`, `OnStatusChanged`).
 - `ICommand` (`ICommand.cs`) — интерфейс команды с методами `Execute()` и `Unexecute()`.
 - `Commands/` — реализации команд (`AddCommand`, `ViewCommand`, `ReadCommand`, `StatusCommand`, `DeleteCommand`, `UpdateCommand`, `UndoCommand`, `RedoCommand`, `ProfileCommand`, `HelpCommand`, `ExitCommand`, `InvalidCommand`).
-- `CommandParser` (`CommandParser.cs`) — статический класс с методом `Parse()` для разбора команд, флагов и аргументов.
-- `FileManager` (`FileManager.cs`) — сохранение и загрузка профилей (`data/profile.csv`, `Id;Login;Password;FirstName;LastName;BirthYear`) и задач каждого пользователя (`data/todos_<Id>.csv`, `Index;Text;Status;LastUpdate`).
+- `CommandParser` (`CommandParser.cs`) — статический класс со словарём делегатов `Dictionary<string, Func<string, ICommand>>` и методом `Parse()` для разбора команд, флагов и аргументов.
+- `FileManager` (`FileManager.cs`) — сохранение и загрузка профилей (`data/profile.csv`, `Id;Login;Password;FirstName;LastName;BirthYear`) и задач каждого пользователя (`data/todos_<Id>.csv`, `Index;Text;Status;LastUpdate`); метод `SaveTodoList` подписан на события `TodoList`.
 - `Program.cs` — точка входа, вход/регистрация профиля при запуске и главный цикл команд.
 
 ## Функциональность
