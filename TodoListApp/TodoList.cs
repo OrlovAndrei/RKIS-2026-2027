@@ -1,21 +1,30 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 
 namespace TodoListApp
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        private const int InitialCapacity = 2;
+        private readonly List<TodoItem> _items;
 
-        private TodoItem[] _items;
-        private int _count;
-
-        public int Count => _count;
+        public int Count => _items.Count;
 
         public TodoList()
         {
-            _items = new TodoItem[InitialCapacity];
-            _count = 0;
+            _items = new List<TodoItem>();
+        }
+
+        public TodoItem this[int index]
+        {
+            get
+            {
+                if (index < 0 || index >= _items.Count)
+                    throw new ArgumentOutOfRangeException(nameof(index));
+
+                return _items[index];
+            }
         }
 
         public void Add(TodoItem item)
@@ -23,58 +32,69 @@ namespace TodoListApp
             if (item == null)
                 return;
 
-            if (_count == _items.Length)
-            {
-                IncreaseArray(_items, item);
-                return;
-            }
-
-            _items[_count++] = item;
+            _items.Add(item);
         }
 
         public bool Delete(int index)
         {
-            if (index < 1 || index > _count)
+            if (index < 1 || index > _items.Count)
                 return false;
 
-            int arrayIndex = index - 1;
-            for (int i = arrayIndex; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
+            _items.RemoveAt(index - 1);
+            return true;
+        }
 
-            _items[_count - 1] = null;
-            _count--;
+        public bool SetStatus(int index, TodoStatus status)
+        {
+            if (index < 1 || index > _items.Count)
+                return false;
+
+            _items[index - 1].SetStatus(status);
             return true;
         }
 
         public TodoItem GetItem(int index)
         {
-            if (index < 1 || index > _count)
+            if (index < 1 || index > _items.Count)
                 return null;
 
             return _items[index - 1];
         }
 
+        public IEnumerator<TodoItem> GetEnumerator()
+        {
+            for (int i = 0; i < _items.Count; i++)
+            {
+                yield return _items[i];
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
         public void View(bool showIndex, bool showDone, bool showDate)
         {
-            if (_count == 0)
+            if (_items.Count == 0)
             {
                 Console.WriteLine("Список задач пуст.");
                 return;
             }
 
-            string[] previews = new string[_count];
+            string[] previews = new string[_items.Count];
             int taskColWidth = "Задача".Length;
-            for (int i = 0; i < _count; i++)
+            int statusColWidth = "Статус".Length;
+
+            for (int i = 0; i < _items.Count; i++)
             {
                 previews[i] = _items[i].GetShortText();
                 if (previews[i].Length > taskColWidth)
                     taskColWidth = previews[i].Length;
+
+                int statusLen = _items[i].GetStatusText().Length;
+                if (statusLen > statusColWidth)
+                    statusColWidth = statusLen;
             }
 
-            int indexColWidth = Math.Max("Индекс".Length, _count.ToString().Length);
-            int statusColWidth = "не выполнена".Length;
+            int indexColWidth = Math.Max("Индекс".Length, _items.Count.ToString().Length);
             int dateColWidth = Math.Max("Дата изменения".Length, TodoItem.DateFormat.Length);
 
             var header = new StringBuilder("|");
@@ -104,7 +124,7 @@ namespace TodoListApp
             Console.WriteLine(header.ToString());
             Console.WriteLine(separator.ToString());
 
-            for (int i = 0; i < _count; i++)
+            for (int i = 0; i < _items.Count; i++)
             {
                 var row = new StringBuilder("|");
                 if (showIndex)
@@ -127,18 +147,5 @@ namespace TodoListApp
                 Console.WriteLine(row.ToString());
             }
         }
-
-        private void IncreaseArray(TodoItem[] items, TodoItem item)
-        {
-            TodoItem[] newItems = new TodoItem[items.Length * 2];
-            for (int i = 0; i < _count; i++)
-            {
-                newItems[i] = items[i];
-            }
-
-            newItems[_count++] = item;
-            _items = newItems;
-        }
     }
 }
-
