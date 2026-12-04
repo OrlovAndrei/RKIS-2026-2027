@@ -1,13 +1,16 @@
 # TodoListApp
 
-Консольное приложение для управления списком задач, переписанное в объектно-ориентированном стиле.
+Консольное приложение для управления списком задач, построенное в объектно-ориентированном стиле с использованием паттерна «Команда» (Command).
 
 ## Структура проекта
 
 - `Profile` (`Profile.cs`) — хранит данные пользователя (`FirstName`, `LastName`, `BirthYear`) и формирует строку профиля через `GetInfo()`.
 - `TodoItem` (`TodoItem.cs`) — модель задачи (`Text`, `IsDone`, `LastUpdate`) с методами `MarkDone()`, `UpdateText()`, `GetShortInfo()`, `GetFullInfo()`.
 - `TodoList` (`TodoList.cs`) — управляет массивом задач (`Add()`, `Delete()`, `View()`, `GetItem()`, приватный `IncreaseArray()`).
-- `Program.cs` — точка входа и обработка консольных команд.
+- `ICommand` (`ICommand.cs`) — интерфейс команды с методом `Execute()`.
+- `Commands/` — реализации команд (`AddCommand`, `ViewCommand`, `ReadCommand`, `DoneCommand`, `DeleteCommand`, `UpdateCommand`, `ProfileCommand`, `HelpCommand`, `ExitCommand`, `InvalidCommand`).
+- `CommandParser` (`CommandParser.cs`) — статический класс с методом `Parse(string inputString, TodoList todoList, Profile profile)` для разбора команд, флагов и аргументов.
+- `Program.cs` — точка входа и главный цикл: чтение ввода, разбор через `CommandParser.Parse()` и выполнение `command.Execute()`.
 
 ## Функциональность
 
