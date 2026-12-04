@@ -51,6 +51,9 @@ namespace TodoListApp
                     case "view":
                         ViewTasks(todos, statuses, dates, taskCount, argument);
                         break;
+                    case "read":
+                        ReadTask(todos, statuses, dates, taskCount, argument);
+                        break;
                     case "done":
                         MarkTaskDone(ref statuses, ref dates, taskCount, argument);
                         break;
@@ -79,7 +82,8 @@ namespace TodoListApp
         static int ReadIntInput(string prompt)
         {
             Console.Write(prompt);
-            if (int.TryParse(Console.ReadLine(), out int result))
+            string input = Console.ReadLine();
+            if (input != null && int.TryParse(input, out int result))
                 return result;
             
             Console.WriteLine("Некорректный ввод. Попробуйте снова.");
@@ -89,14 +93,20 @@ namespace TodoListApp
         static void ShowHelp()
         {
             Console.WriteLine("Доступные команды:");
-            Console.WriteLine("  help                  - показать список команд.");
-            Console.WriteLine("  profile               - показать данные пользователя.");
-            Console.WriteLine("  add \"текст\"         - добавить задачу.");
-            Console.WriteLine("  view                  - показать все задачи.");
-            Console.WriteLine("  done <индекс>         - отметить задачу выполненной.");
-            Console.WriteLine("  delete <индекс>       - удалить задачу.");
-            Console.WriteLine("  update <индекс> \"текст\" - обновить текст задачи.");
-            Console.WriteLine("  exit                  - выйти из программы.");
+            Console.WriteLine("  help                         - показать список команд.");
+            Console.WriteLine("  profile                      - показать данные пользователя.");
+            Console.WriteLine("  add \"текст\"                  - добавить однострочную задачу.");
+            Console.WriteLine("  add --multiline (-m)         - добавить многострочную задачу (завершение: !end).");
+            Console.WriteLine("  view [флаги]                 - показать таблицу задач (по умолчанию только текст).");
+            Console.WriteLine("       --index, -i             - показать индекс задачи.");
+            Console.WriteLine("       --status, -s            - показать статус задачи.");
+            Console.WriteLine("       --update-date, -d       - показать дату последнего изменения.");
+            Console.WriteLine("       --all, -a               - показать все данные одновременно.");
+            Console.WriteLine("  read <индекс>                - показать полный текст задачи, статус и дату.");
+            Console.WriteLine("  done <индекс>                - отметить задачу выполненной.");
+            Console.WriteLine("  delete <индекс>              - удалить задачу.");
+            Console.WriteLine("  update <индекс> \"текст\"      - обновить текст задачи.");
+            Console.WriteLine("  exit                         - выйти из программы.");
         }
 
         static void ShowProfile(string firstName, string lastName, int years)
@@ -308,9 +318,29 @@ namespace TodoListApp
             }
         }
 
+        static void ReadTask(string[] todos, bool[] statuses, DateTime[] dates, int taskCount, string argument)
+        {
+            argument ??= string.Empty;
+            if (!int.TryParse(argument.Trim(), out int index) || index < 1 || index > taskCount)
+            {
+                Console.WriteLine("Укажите корректный индекс задачи: read <индекс>");
+                return;
+            }
+
+            int arrayIndex = index - 1;
+            string status = statuses[arrayIndex] ? "выполнена" : "не выполнена";
+            string text = todos[arrayIndex] ?? string.Empty;
+
+            Console.WriteLine($"Задача #{index}:");
+            Console.WriteLine(text);
+            Console.WriteLine($"Статус: {status}");
+            Console.WriteLine($"Дата последнего изменения: {dates[arrayIndex].ToString(DateFormat)}");
+        }
+
         static void MarkTaskDone(ref bool[] statuses, ref DateTime[] dates, int taskCount, string argument)
         {
-            if (!int.TryParse(argument, out int index) || index < 1 || index > taskCount)
+            argument ??= string.Empty;
+            if (!int.TryParse(argument.Trim(), out int index) || index < 1 || index > taskCount)
             {
                 Console.WriteLine("Укажите корректный индекс задачи.");
                 return;
@@ -324,7 +354,8 @@ namespace TodoListApp
 
         static void DeleteTask(ref string[] todos, ref bool[] statuses, ref DateTime[] dates, ref int taskCount, string argument)
         {
-            if (!int.TryParse(argument, out int index) || index < 1 || index > taskCount)
+            argument ??= string.Empty;
+            if (!int.TryParse(argument.Trim(), out int index) || index < 1 || index > taskCount)
             {
                 Console.WriteLine("Укажите корректный индекс задачи.");
                 return;
@@ -349,6 +380,7 @@ namespace TodoListApp
 
         static void UpdateTask(ref string[] todos, ref DateTime[] dates, int taskCount, string argument)
         {
+            argument ??= string.Empty;
             string[] updateArgs = argument.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
             if (updateArgs.Length < 2 || !int.TryParse(updateArgs[0], out int index) || index < 1 || index > taskCount)
