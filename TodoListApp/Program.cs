@@ -138,12 +138,42 @@ namespace TodoListApp
             count++;
             Console.WriteLine("Многострочная задача добавлена.");
         }
-        static void ViewTasks(string[] t, bool[] s, DateTime[] d, int c, bool si, bool ss, bool sd, bool sa) { Console.WriteLine("Метод view в разработке"); }
+                static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int count, bool showIndex, bool showStatus, bool showDate, bool showAll)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Список задач пуст.");
+                return;
+            }
+
+            if (showAll) { showIndex = true; showStatus = true; showDate = true; }
+            
+            // Если вообще нет флагов, показываем только текст (по заданию)
+            bool showTextOnly = !showIndex && !showStatus && !showDate;
+
+            if (showIndex) Console.Write($"{"IDX",-5} | ");
+            Console.Write($"{"ЗАДАЧА",-32} | ");
+            if (showStatus) Console.Write($"{"СТАТУС",-12} | ");
+            if (showDate) Console.Write($"{"ДАТА",-16} | ");
+            Console.WriteLine();
+
+            for (int i = 0; i < count; i++)
+            {
+                string taskText = todos[i].Replace("\n", " "); 
+                if (taskText.Length > MaxTextWidth) taskText = taskText.Substring(0, MaxTextWidth - 3) + "...";
+
+                if (showIndex) Console.Write($"{i,-5} | ");
+                Console.Write($"{taskText,-32} | ");
+                if (showStatus) Console.Write($"{(statuses[i] ? "сделано" : "не сделано"),-12} | ");
+                if (showDate) Console.Write($"{dates[i].ToString(DateFormat),-16} | ");
+                Console.WriteLine();
+            }
+        }
         static void ReadTask(int i, string[] t, bool[] s, DateTime[] d, int c) { Console.WriteLine("Метод read в разработке"); }
         static void DoneTask(int i, ref bool[] s, ref DateTime[] d, int c) { }
         static void DeleteTask(int i, ref string[] t, ref bool[] s, ref DateTime[] d, ref int c) { }
         static void UpdateTask(int i, string txt, ref string[] t, ref DateTime[] d, int c) { }
     }
-
+    
 
 }
