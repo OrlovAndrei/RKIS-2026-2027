@@ -14,9 +14,14 @@ Console.Write("Enter your surname: ");
 string lastName = Console.ReadLine() ?? "";
 
 Console.Write("Enter your birth year: ");
-string birthYearInput = Console.ReadLine() ?? "0";
+string? birthYearInput = Console.ReadLine();
 
-int birthYear = Convert.ToInt32(birthYearInput);
+if (!int.TryParse(birthYearInput, out int birthYear))
+{
+    birthYear = DateTime.Now.Year;
+    Console.WriteLine("Invalid year format. Defaulting to current year.");
+}
+
 int currentYear = DateTime.Now.Year;
 int userAge = currentYear - birthYear;
 
