@@ -1,109 +1,128 @@
-﻿Console.WriteLine("Application developed by: Nozdrin VV");
-Console.WriteLine("=============================================");
+﻿const int InitialCapacity = 2;
+const int GrowthFactor = 2;
+const string AuthorName = "Nozdrin VV";
+const string SeparatorLine = "=============================================";
+const string SubSeparatorLine = "---------------------------------------------";
 
+Console.WriteLine($"Application developed by: {AuthorName}");
+Console.WriteLine(SeparatorLine);
 
 Console.Write("Enter your name: ");
-string name = Console.ReadLine() ?? "";
+string firstName = Console.ReadLine() ?? "";
 
 Console.Write("Enter your surname: ");
-string surname = Console.ReadLine() ?? "";
+string lastName = Console.ReadLine() ?? "";
 
 Console.Write("Enter your birth year: ");
 string birthYearInput = Console.ReadLine() ?? "0";
 
-
-// converting birth year to int and calculating age
-
 int birthYear = Convert.ToInt32(birthYearInput);
 int currentYear = DateTime.Now.Year;
-int age = currentYear - birthYear;
+int userAge = currentYear - birthYear;
 
-
-Console.WriteLine("---------------------------------------------");
-Console.WriteLine($"User added: {name} {surname}, age - {age}");
-
+Console.WriteLine(SubSeparatorLine);
+Console.WriteLine($"User added: {firstName} {lastName}, age - {userAge}");
 Console.WriteLine("Welcome to TodoListApp! Type 'help' to see available commands.");
-Console.WriteLine("---------------------------------------------");
+Console.WriteLine(SubSeparatorLine);
 
-string[] todos = new string[2]; // count of tasks
-int taskCount = 0; // number of added tasks
+string[] todos = new string[InitialCapacity];
+int taskCount = 0;
 
-while (true) // loop for checking command
+while (true)
 {
     Console.Write("Enter command: ");
-    string command = Console.ReadLine()?.Trim() ?? "";
+    string input = Console.ReadLine()?.Trim() ?? "";
 
-    if (string.IsNullOrWhiteSpace(command)) continue;
+    if (string.IsNullOrWhiteSpace(input)) continue;
 
-
-    if (command.Equals("exit", StringComparison.OrdinalIgnoreCase))
+    if (input.Equals("exit", StringComparison.OrdinalIgnoreCase))
     {
         Console.WriteLine("Goodbye!");
         break;
     }
-    else if (command.Equals("help", StringComparison.OrdinalIgnoreCase))
+    else if (input.Equals("help", StringComparison.OrdinalIgnoreCase))
     {
-        Console.WriteLine("Available commands: ");
-        Console.WriteLine("help - Show all available commands with description");
-        Console.WriteLine("profile - Display user profile details");
-        Console.WriteLine("add - Add a new task");
-        Console.WriteLine("view - View all active tasks");
-        Console.WriteLine("exit - Exit the application");
+        ShowHelp();
     }
-    else if (command.Equals("profile", StringComparison.OrdinalIgnoreCase))
+    else if (input.Equals("profile", StringComparison.OrdinalIgnoreCase))
     {
-        Console.WriteLine($"User Profile: {name} {surname}, Born: {birthYear} (Age: {age})");
+        ShowProfile(firstName, lastName, birthYear, userAge);
     }
-    else if (command.StartsWith("add", StringComparison.OrdinalIgnoreCase))
+    else if (input.StartsWith("add", StringComparison.OrdinalIgnoreCase))
     {
-        // Split input into 2 parts 
-        string[] parts = command.Split(new[] { ' ' }, 2);
-
-        if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1]))
-        {
-            Console.WriteLine("Error: Task description cannot be empty. Use: add \"task\"");
-            continue;
-        }
-
-        string taskText = parts[1].Trim('"'); // remove quotes from string
-
-        // dynamic array logic
-
-        if (taskCount >= todos.Length)
-        {
-            Console.WriteLine($"[System] Array full ({todos.Length} items). Resizing x2...");
-
-            string[] newTodos = new string[todos.Length * 2];
-
-            for (int i = 0; i < todos.Length; i++)
-            {
-                newTodos[i] = todos[i];
-            }
-            todos = newTodos;
-        }
-        todos[taskCount] = taskText;
-        taskCount++;
-        Console.WriteLine($"Task added: {taskText}");
+        AddTask(input);
     }
-    else if (command.Equals("view", StringComparison.OrdinalIgnoreCase))
+    else if (input.Equals("view", StringComparison.OrdinalIgnoreCase))
     {
-        Console.WriteLine("Active Tasks");
-        bool hasTasks = false;
-
-        for (int i = 0; i < todos.Length; i++)
-        {
-            if (!string.IsNullOrEmpty(todos[i]))
-            {
-                Console.WriteLine($"{i + 1}. {todos[i]}");
-                hasTasks = true;
-            }
-        }
-        if (!hasTasks) Console.WriteLine("No tasks found");
+        ViewTasks();
     }
     else
     {
-        Console.WriteLine("Command not found or not development. Type another command");
+        Console.WriteLine("Command not found. Type 'help' to see available commands.");
+    }
+}
+
+void ShowHelp()
+{
+    Console.WriteLine("Available commands:");
+    Console.WriteLine("help - Show all available commands with description");
+    Console.WriteLine("profile - Display user profile details");
+    Console.WriteLine("add \"task\" - Add a new task");
+    Console.WriteLine("view - View all tasks");
+    Console.WriteLine("exit - Exit the application");
+}
+
+void ShowProfile(string name, string surname, int year, int age)
+{
+    Console.WriteLine($"User Profile: {name} {surname}, Born: {year} (Age: {age})");
+}
+
+void AddTask(string commandInput)
+{
+    string[] parts = commandInput.Split(new[] { ' ' }, 2);
+
+    if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1]))
+    {
+        Console.WriteLine("Error: Task description cannot be empty. Use: add \"task\"");
+        return;
     }
 
+    string taskText = parts[1].Trim('"');
 
+    if (taskCount >= todos.Length)
+    {
+        ExpandArrays();
+    }
+
+    todos[taskCount] = taskText;
+    taskCount++;
+    Console.WriteLine($"Task added: {taskText}");
+}
+
+void ViewTasks()
+{
+    Console.WriteLine("Tasks:");
+    if (taskCount == 0)
+    {
+        Console.WriteLine("No tasks found");
+        return;
+    }
+
+    for (int i = 0; i < taskCount; i++)
+    {
+        Console.WriteLine($"{i + 1}. {todos[i]}");
+    }
+}
+
+void ExpandArrays()
+{
+    int newSize = todos.Length * GrowthFactor;
+    Console.WriteLine($"[System] Array full ({todos.Length} items). Resizing to {newSize}...");
+
+    string[] newTodos = new string[newSize];
+    for (int i = 0; i < todos.Length; i++)
+    {
+        newTodos[i] = todos[i];
+    }
+    todos = newTodos;
 }
