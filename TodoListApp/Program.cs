@@ -104,28 +104,72 @@ void ShowProfile(string name, string surname, int year, int age)
 
 void AddTask(string commandInput)
 {
-    string[] parts = commandInput.Split(new[] { ' ' }, 2);
+    string[] parts = commandInput.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
 
     if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1]))
     {
-        Console.WriteLine("Error: Task description cannot be empty. Use: add \"task\"");
+        Console.WriteLine("Error: Task description cannot be empty. Use: add \"task\" or add --multiline (-m)");
         return;
     }
 
-    string taskText = parts[1].Trim('"');
+    string argument = parts[1].Trim();
 
+    if (argument.Equals("--multiline", StringComparison.OrdinalIgnoreCase) ||
+        argument.Equals("-m", StringComparison.OrdinalIgnoreCase))
+    {
+        Console.WriteLine("Enter task lines (type '!end' on a new line to finish):");
+        List<string> lines = new List<string>();
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+            if (line == null) continue;
+
+            if (line.Trim().Equals("!end", StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+            lines.Add(line);
+        }
+
+        if (lines.Count == 0)
+        {
+            Console.WriteLine("Error: Multiline task cannot be empty.");
+            return;
+        }
+
+        string fullText = string.Join("\n", lines);
+        SaveNewTask(fullText);
+        Console.WriteLine("Multiline task added.");
+    }
+    else
+    {
+        string taskText = argument.Trim('"');
+        if (string.IsNullOrWhiteSpace(taskText))
+        {
+            Console.WriteLine("Error: Task description cannot be empty.");
+            return;
+        }
+
+        SaveNewTask(taskText);
+        Console.WriteLine($"Task added: {taskText}");
+    }
+}
+
+void SaveNewTask(string text)
+{
     if (taskCount >= todos.Length)
     {
         ExpandArrays();
     }
 
-    todos[taskCount] = taskText;
+    todos[taskCount] = text;
     statuses[taskCount] = false;
     dates[taskCount] = DateTime.Now;
     taskCount++;
-
-    Console.WriteLine($"Task added: {taskText}");
 }
+
 
 void ViewTasks()
 {
