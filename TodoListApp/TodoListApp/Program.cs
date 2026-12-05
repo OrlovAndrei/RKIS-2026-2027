@@ -42,12 +42,6 @@ class Program
             if (parsedCommand != null)
                 parsedCommand.Execute();
 
-            // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
-            
-            else if (command == "delete" || command.StartsWith("delete "))
-                HandleDelete(command);
-            else if (command == "read" || command.StartsWith("read "))
-                HandleRead(command);
             else
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
         }
@@ -75,71 +69,5 @@ class Program
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
     }
 
-    // Обновляет текст задачи
-    
-
-    // Удаляет задачу по номеру
-    static void HandleDelete(string command)
-    {
-        string[] parts = command.Split(' ');
-
-        if (parts.Length < 2)
-        {
-            Console.WriteLine("Использование: delete <номер задачи>");
-            return;
-        }
-
-        int index = GetTaskIndex(parts[1]);
-
-        if (index == -1)
-        {
-            Console.WriteLine("Задача с таким номером не найдена.");
-            return;
-        }
-
-        TodoItem item = list.GetItem(index);
-
-        Console.WriteLine($"Задача удалена: {item.Text}");
-
-        // Сдвиг массива внутри TodoList.Delete
-        list.Delete(index);
-    }
-
-    // read <номер>: показывает задачу целиком (без обрезки)
-    static void HandleRead(string command)
-    {
-        string[] parts = command.Split(' ');
-
-        if (parts.Length < 2)
-        {
-            Console.WriteLine("Использование: read <номер задачи>");
-            return;
-        }
-
-        int index = GetTaskIndex(parts[1]);
-
-        if (index == -1)
-        {
-            Console.WriteLine("Задача с таким номером не найдена.");
-            return;
-        }
-
-        // Полное описание теперь собирает TodoItem
-        Console.WriteLine(list.GetItem(index).GetFullInfo());
-    }
-
-    // Общая логика для команд с номером задачи
-
-    static int GetTaskIndex(string text)
-    {
-        if (!int.TryParse(text, out int number)) 
-            return -1;
-
-        int index = number - 1; // на экране нумерация с 1, в массиве с 0
-
-        if (index < 0 || index >= list.Count)
-            return -1;
-
-        return index;
-    }
+   
 }
