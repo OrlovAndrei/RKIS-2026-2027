@@ -43,10 +43,6 @@ class Program
                 parsedCommand.Execute();
 
             // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
-           
-     
-            else if (command == "done" || command.StartsWith("done "))
-                HandleDone(command);
             else if (command == "update" || command.StartsWith("update "))
                 HandleUpdate(command);
             else if (command == "delete" || command.StartsWith("delete "))
@@ -78,33 +74,6 @@ class Program
         profile = new Profile(name, surname, year);
 
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-    }
-
- 
-    // Отмечает задачу выполненной: done <номер>
-    static void HandleDone(string command)
-    {
-        string[] parts = command.Split(' ');
-
-        if (parts.Length < 2)
-        {
-            Console.WriteLine("Использование: done <номер задачи>");
-            return;
-        }
-
-        int index = GetTaskIndex(parts[1]);
-
-        if (index == -1)
-        {
-            Console.WriteLine("Задача с таким номером не найдена.");
-            return;
-        }
-
-        // Задачу получаем из списка через GetItem, меняем только через её метод
-        TodoItem item = list.GetItem(index);
-        item.MarkDone();
-
-        Console.WriteLine($"Задача отмечена выполненной: {item.GetShortInfo()}");
     }
 
     // Обновляет текст задачи

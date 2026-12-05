@@ -42,7 +42,16 @@ class TodoList
     {
         return _items[index];
     }
+    // Переводит номер задачи с экрана (1..Count) в индекс массива (0..Count-1). Если номер вне диапазона, возвращает -1.
+    public int GetIndexByNumber(int number)
+    {
+        int index = number - 1;
 
+        if (index < 0 || index >= _count)
+            return -1;
+
+        return index;
+    }
     public void Delete(int index)
     {
         for (int i = index; i < _count - 1; i++)
@@ -52,6 +61,7 @@ class TodoList
         _items[_count - 1] = null;
         _count--;
     }
+
 
     // View - таблица
     public void View(bool showIndex, bool showDone, bool showDate)
