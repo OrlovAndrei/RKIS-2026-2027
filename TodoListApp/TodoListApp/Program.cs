@@ -43,8 +43,7 @@ class Program
                 parsedCommand.Execute();
 
             // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
-            else if (command == "view" || command.StartsWith("view "))
-                HandleView(command);
+           
      
             else if (command == "done" || command.StartsWith("done "))
                 HandleDone(command);
@@ -81,126 +80,7 @@ class Program
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
     }
 
-    // Показывает задачи. Флаги: --index/-i, --status/-s, --update-date/-d, --all/-a
-    static void HandleView(string command)
-    {
-        if (list.Count == 0)
-        {
-            Console.WriteLine("Список задач пуст.");
-            return;
-        }
-
-        bool showIndex = false;
-        bool showStatus = false;
-        bool showDate = false;
-
-        // parts[0] — слово view, дальше — флаги
-        string[] parts = command.Split(' ');
-
-        for (int i = 1; i < parts.Length; i++)
-        {
-            string flag = parts[i];
-
-            // Длинные флаги
-            if (flag == "--index")
-                showIndex = true;
-            else if (flag == "--status")
-                showStatus = true;
-            else if (flag == "--update-date")
-                showDate = true;
-            else if (flag == "--all")
-            {
-                showIndex = true;
-                showStatus = true;
-                showDate = true;
-            }
-            // Короткие флаги и их комбинации
-            else if (flag.StartsWith("-") && !flag.StartsWith("--") && flag.Length > 1)
-            {
-                foreach (char c in flag.Substring(1))
-                {
-                    if (c == 'i')
-                        showIndex = true;
-                    else if (c == 's')
-                        showStatus = true;
-                    else if (c == 'd')
-                        showDate = true;
-                    else if (c == 'a')
-                    {
-                        showIndex = true;
-                        showStatus = true;
-                        showDate = true;
-                    }
-                    else
-                        Console.WriteLine($"Неизвестный короткий флаг -{c} (проигнорирован)");
-                }
-            }
-            else
-            {
-                Console.WriteLine($"Неизвестный флаг: {flag} (проигнорирован)");
-            }
-        }
-
-        // Шапка и строки таблицы печатаются классом TodoList
-        list.View(showIndex, showStatus, showDate);
-    }
-
-    // Разбирает команду add и добавляет задачу во все три массива
-    static void HandleAdd(string command)
-    {
-        // parts[0] — слово add, parts[1] — весь остальной текст задачи
-        string[] parts = command.Split(' ', 2);
-        string taskText = parts.Length > 1 ? parts[1].Trim().Trim('"') : "";
-
-        if (taskText == "")
-        {
-            Console.WriteLine("Использование: add \"текст задачи\"");
-            return;
-        }
-
-        // Задача — объект (в конструкторе TodoItem)
-        TodoItem item = new TodoItem(taskText);
-
-        list.Add(item);
-
-        Console.WriteLine($"Задача добавлена: {taskText}");
-    }
-
-    // Многострочный режим
-    static void HandleAddMultiline()
-    {
-        Console.WriteLine("Многострочный режим: вводите строки задачи. Для завершения введите !end");
-
-        string result = "";
-
-        while (true)
-        {
-            Console.Write("> ");
-            string? line = Console.ReadLine();
-
-            if (line == null || line.Trim() == "!end")
-                break;
-
-            // Перед каждой новой строкой добавляем перевод строки \n
-            // (кроме самой первой — она идёт без разделителя).
-            if (result != "")
-                result += "\n";
-
-            result += line;
-        }
-
-        if (result == "")
-        {
-            Console.WriteLine("Задача не добавлена: текст пустой.");
-            return;
-        }
-
-        // Многострочный текст хранится в TodoItem
-        list.Add(new TodoItem(result));
-
-        Console.WriteLine($"Задача добавлена: {result}");
-    }
-
+ 
     // Отмечает задачу выполненной: done <номер>
     static void HandleDone(string command)
     {
