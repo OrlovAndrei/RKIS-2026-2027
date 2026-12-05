@@ -26,7 +26,10 @@ Console.WriteLine("Welcome to TodoListApp! Type 'help' to see available commands
 Console.WriteLine(SubSeparatorLine);
 
 string[] todos = new string[InitialCapacity];
+bool[] statuses = new bool[InitialCapacity];
+DateTime[] dates = new DateTime[InitialCapacity];
 int taskCount = 0;
+
 
 while (true)
 {
@@ -95,7 +98,10 @@ void AddTask(string commandInput)
     }
 
     todos[taskCount] = taskText;
+    statuses[taskCount] = false;
+    dates[taskCount] = DateTime.Now;
     taskCount++;
+
     Console.WriteLine($"Task added: {taskText}");
 }
 
@@ -110,19 +116,29 @@ void ViewTasks()
 
     for (int i = 0; i < taskCount; i++)
     {
-        Console.WriteLine($"{i + 1}. {todos[i]}");
+        string statusText = statuses[i] ? "сделано" : "не сделано";
+        string formattedDate = dates[i].ToString("dd.MM.yyyy HH:mm");
+        Console.WriteLine($"{i + 1} {todos[i]} {statusText} {formattedDate}");
     }
 }
 
 void ExpandArrays()
 {
     int newSize = todos.Length * GrowthFactor;
-    Console.WriteLine($"[System] Array full ({todos.Length} items). Resizing to {newSize}...");
+    Console.WriteLine($"[System] Arrays full ({todos.Length} items). Resizing to {newSize}...");
 
     string[] newTodos = new string[newSize];
-    for (int i = 0; i < todos.Length; i++)
+    bool[] newStatuses = new bool[newSize];
+    DateTime[] newDates = new DateTime[newSize];
+
+    for (int i = 0; i < taskCount; i++)
     {
         newTodos[i] = todos[i];
+        newStatuses[i] = statuses[i];
+        newDates[i] = dates[i];
     }
+
     todos = newTodos;
+    statuses = newStatuses;
+    dates = newDates;
 }
