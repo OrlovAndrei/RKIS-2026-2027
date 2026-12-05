@@ -1,5 +1,6 @@
 ﻿const int InitialCapacity = 2;
 const int GrowthFactor = 2;
+const int MaxPreviewLength = 30;
 const string AuthorName = "Nozdrin VV";
 const string SeparatorLine = "=============================================";
 const string SubSeparatorLine = "---------------------------------------------";
@@ -61,9 +62,10 @@ while (true)
     {
         AddTask(input);
     }
-    else if (input.Equals("view", StringComparison.OrdinalIgnoreCase))
+    else if (input.Equals("view", StringComparison.OrdinalIgnoreCase) ||
+             input.StartsWith("view ", StringComparison.OrdinalIgnoreCase))
     {
-        ViewTasks();
+        ViewTasks(input);
     }
     else if (input.StartsWith("done", StringComparison.OrdinalIgnoreCase))
     {
@@ -171,20 +173,92 @@ void SaveNewTask(string text)
 }
 
 
-void ViewTasks()
+void ViewTasks(string commandInput)
 {
-    Console.WriteLine("Tasks:");
     if (taskCount == 0)
     {
-        Console.WriteLine("No tasks found");
+        Console.WriteLine("No tasks found.");
         return;
     }
 
+    bool showIndex = false;
+    bool showStatus = false;
+    bool showDate = false;
+
+    string[] tokens = commandInput.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    for (int i = 1; i < tokens.Length; i++)
+    {
+        string flag = tokens[i].ToLower();
+        if (flag == "--all" || flag == "-a")
+        {
+            showIndex = showStatus = showDate = true;
+        }
+        else if (flag == "--index")
+        {
+            showIndex = true;
+        }
+        else if (flag == "--status")
+        {
+            showStatus = true;
+        }
+        else if (flag == "--update-date")
+        {
+            showDate = true;
+        }
+        else if (flag.StartsWith("-") && !flag.StartsWith("--") && flag.Length > 1)
+        {
+            foreach (char c in flag.Substring(1))
+            {
+                if (c == 'a') showIndex = showStatus = showDate = true;
+                else if (c == 'i') showIndex = true;
+                else if (c == 's') showStatus = true;
+                else if (c == 'd') showDate = true;
+                else
+                {
+                    Console.WriteLine($"Error: Unknown flag '-{c}'.");
+                    return;
+                }
+            }
+        }
+        else
+        {
+            Console.WriteLine($"Error: Unknown flag '{tokens[i]}'.");
+            return;
+        }
+    }
+
+
+    string header = "";
+    if (showIndex) header += "ID".PadRight(6) + " | ";
+    header += "Task".PadRight(MaxPreviewLength + 2);
+    if (showStatus) header += " | " + "Status".PadRight(14);
+    if (showDate) header += " | " + "Updated".PadRight(18);
+
+    Console.WriteLine(header);
+    Console.WriteLine(new string('-', header.Length));
+
+
     for (int i = 0; i < taskCount; i++)
     {
-        string statusText = statuses[i] ? "сделано" : "не сделано";
-        string formattedDate = dates[i].ToString("dd.MM.yyyy HH:mm");
-        Console.WriteLine($"{i + 1} {todos[i]} {statusText} {formattedDate}");
+        string singleLineText = (todos[i] ?? "").Replace("\n", " ").Replace("\r", "");
+        string previewText = singleLineText.Length > MaxPreviewLength
+            ? singleLineText.Substring(0, MaxPreviewLength - 3) + "..."
+            : singleLineText;
+
+        string row = "";
+        if (showIndex) row += (i + 1).ToString().PadRight(6) + " | ";
+        row += previewText.PadRight(MaxPreviewLength + 2);
+        if (showStatus)
+        {
+            string statusText = statuses[i] ? "выполнена" : "не выполнена";
+            row += " | " + statusText.PadRight(14);
+        }
+        if (showDate)
+        {
+            row += " | " + dates[i].ToString("dd.MM.yyyy HH:mm").PadRight(18);
+        }
+
+        Console.WriteLine(row);
     }
 }
 
