@@ -38,6 +38,13 @@ while (true)
 
     if (string.IsNullOrWhiteSpace(input)) continue;
 
+
+    else if (input.StartsWith("done", StringComparison.OrdinalIgnoreCase))
+    {
+        CompleteTask(input);
+    }
+
+
     if (input.Equals("exit", StringComparison.OrdinalIgnoreCase))
     {
         Console.WriteLine("Goodbye!");
@@ -72,6 +79,7 @@ void ShowHelp()
     Console.WriteLine("profile - Display user profile details");
     Console.WriteLine("add \"task\" - Add a new task");
     Console.WriteLine("view - View all tasks");
+    Console.WriteLine("done <idx> - Mark a task as completed");
     Console.WriteLine("exit - Exit the application");
 }
 
@@ -141,4 +149,26 @@ void ExpandArrays()
     todos = newTodos;
     statuses = newStatuses;
     dates = newDates;
+}
+
+void CompleteTask(string commandInput)
+{
+    string[] parts = commandInput.Split(new[] { ' ' }, 2);
+
+    if (parts.Length < 2 || !int.TryParse(parts[1], out int taskNumber))
+    {
+        Console.WriteLine("Error: Invalid index. Use: done <idx>");
+        return;
+    }
+
+    int index = taskNumber - 1;
+    if (index < 0 || index >= taskCount)
+    {
+        Console.WriteLine("Error: Task with this index does not exist.");
+        return;
+    }
+
+    statuses[index] = true;
+    dates[index] = DateTime.Now;
+    Console.WriteLine($"Task #{taskNumber} marked as done.");
 }
