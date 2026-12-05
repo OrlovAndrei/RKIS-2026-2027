@@ -1,11 +1,18 @@
 # TodoListApp
 
-Console application built with C# and modern top-level statements.
+Console application built with C# using Object-Oriented Programming (OOP) principles.
+
+## Project Architecture
+
+* `Program.cs` - entry point and command-line interface loop
+* `Profile.cs` - manages user profile data (`FirstName`, `LastName`, `BirthYear`) and age calculation
+* `TodoItem.cs` - represents a single task with text, completion status, last update timestamp, and formatting methods
+* `TodoList.cs` - encapsulates a dynamically resizing array of `TodoItem` objects and provides CRUD and table-view operations
 
 ## Available Commands
 
 * `help` - list of all available commands
-* `profile` - display user profile data
+* `profile` - display user profile data (`Name Surname, возраст N`)
 * `add "text"` - add a single-line task to the list
 * `add --multiline` / `add -m` - enter multi-line mode to add a task across multiple lines (finish input with `!end`)
 * `view [flags]` - display tasks in a formatted table (truncates text to 30 characters). Supported flags (can be combined, e.g., `-is`):
