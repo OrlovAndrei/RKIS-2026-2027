@@ -43,8 +43,7 @@ class Program
                 parsedCommand.Execute();
 
             // Команды, ещё не переведённые на объекты, обрабатывает старый диспетчер
-            else if (command == "update" || command.StartsWith("update "))
-                HandleUpdate(command);
+            
             else if (command == "delete" || command.StartsWith("delete "))
                 HandleDelete(command);
             else if (command == "read" || command.StartsWith("read "))
@@ -77,38 +76,7 @@ class Program
     }
 
     // Обновляет текст задачи
-    static void HandleUpdate(string command)
-    {
-        // parts[0] — update, parts[1] — номер, parts[2] — весь новый текст
-        string[] parts = command.Split(' ', 3);
-
-        if (parts.Length < 3)
-        {
-            Console.WriteLine("Использование: update <номер> \"новый текст\"");
-            return;
-        }
-
-        int index = GetTaskIndex(parts[1]);
-
-        if (index == -1)
-        {
-            Console.WriteLine("Задача с таким номером не найдена.");
-            return;
-        }
-
-        string newText = parts[2].Trim().Trim('"');
-
-        if (newText == "")
-        {
-            Console.WriteLine("Использование: update <номер> \"новый текст\"");
-            return;
-        }
-
-        TodoItem item = list.GetItem(index);
-        item.UpdateText(newText);
-
-        Console.WriteLine($"Задача обновлена: {item.Text}");
-    }
+    
 
     // Удаляет задачу по номеру
     static void HandleDelete(string command)

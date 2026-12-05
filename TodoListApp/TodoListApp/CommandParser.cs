@@ -2,7 +2,7 @@
 
 // CommandParser — статический класс-парсер команд (Лекция 7 «Наследование, интерфейсы»).
 // Превращает введённую строку в объект команды, реализующей ICommand.
-// Пока распознаёт help, profile, add, view и done: остальные команды вернут null, и их обработает старый диспетчер в Program (перенесём на следующих шагах).
+// Пока распознаёт help, profile, add, view, done и update: остальные команды вернут null, и их обработает старый диспетчер в Program (перенесём на следующих шагах).
 static class CommandParser
 {
     public static ICommand? Parse(string inputString, TodoList todoList, Profile profile)
@@ -28,6 +28,8 @@ static class CommandParser
 
         if (command == "done" || command.StartsWith("done "))
             return new DoneCommand(todoList) { Index = GetTaskNumber(command) };
+        if (command == "update" || command.StartsWith("update "))
+            return GetUpdateCommand(command, todoList);
 
         // Команда не распознана парсером — возвращаем null
         return null;
@@ -56,6 +58,27 @@ static class CommandParser
             return number;
 
         return -1;
+    }
+
+    // Разбирает команду update: номер задачи и новый текст
+    private static ICommand GetUpdateCommand(string command, TodoList todoList)
+    {
+        // parts[0] — слово update, parts[1] — номер, parts[2] — весь новый текст
+        string[] parts = command.Split(' ', 3);
+
+        UpdateCommand updateCommand = new UpdateCommand(todoList);
+
+        // Нет номера или текста — возвращаем команду с пустыми полями,
+        // а использование она сама покажет в Execute
+        if (parts.Length < 3)
+            return updateCommand;
+
+        if (int.TryParse(parts[1], out int number))
+            updateCommand.Index = number;
+
+        updateCommand.NewText = parts[2].Trim().Trim('"');
+
+        return updateCommand;
     }
 
     // Разбирает флаги команды view и собирает ViewCommand
