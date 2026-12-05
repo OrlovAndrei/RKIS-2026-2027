@@ -68,6 +68,11 @@ while (true)
     {
         DeleteTask(input);
     }
+    else if (input.StartsWith("update", StringComparison.OrdinalIgnoreCase))
+    {
+        UpdateTask(input);
+    }
+
     else
     {
         Console.WriteLine("Command not found. Type 'help' to see available commands.");
@@ -83,6 +88,7 @@ void ShowHelp()
     Console.WriteLine("view - View all tasks");
     Console.WriteLine("done <idx> - Mark a task as completed");
     Console.WriteLine("delete <idx> - Delete a task by index");
+    Console.WriteLine("update <idx> \"new_text\" - Update task text");
     Console.WriteLine("exit - Exit the application");
 }
 
@@ -206,4 +212,32 @@ void DeleteTask(string commandInput)
     dates[taskCount] = default;
 
     Console.WriteLine($"Task #{taskNumber} deleted.");
+}
+void UpdateTask(string commandInput)
+{
+    string[] parts = commandInput.Split(new[] { ' ' }, 3);
+
+    if (parts.Length < 3 || !int.TryParse(parts[1], out int taskNumber) || string.IsNullOrWhiteSpace(parts[2]))
+    {
+        Console.WriteLine("Error: Invalid format. Use: update <idx> \"new_text\"");
+        return;
+    }
+
+    int index = taskNumber - 1;
+    if (index < 0 || index >= taskCount)
+    {
+        Console.WriteLine("Error: Task with this index does not exist.");
+        return;
+    }
+
+    string newText = parts[2].Trim('"');
+    if (string.IsNullOrWhiteSpace(newText))
+    {
+        Console.WriteLine("Error: New task text cannot be empty.");
+        return;
+    }
+
+    todos[index] = newText;
+    dates[index] = DateTime.Now;
+    Console.WriteLine($"Task #{taskNumber} updated.");
 }
