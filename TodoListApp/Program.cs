@@ -39,12 +39,6 @@ while (true)
     if (string.IsNullOrWhiteSpace(input)) continue;
 
 
-    else if (input.StartsWith("done", StringComparison.OrdinalIgnoreCase))
-    {
-        CompleteTask(input);
-    }
-
-
     if (input.Equals("exit", StringComparison.OrdinalIgnoreCase))
     {
         Console.WriteLine("Goodbye!");
@@ -66,6 +60,14 @@ while (true)
     {
         ViewTasks();
     }
+    else if (input.StartsWith("done", StringComparison.OrdinalIgnoreCase))
+    {
+        CompleteTask(input);
+    }
+    else if (input.StartsWith("delete", StringComparison.OrdinalIgnoreCase))
+    {
+        DeleteTask(input);
+    }
     else
     {
         Console.WriteLine("Command not found. Type 'help' to see available commands.");
@@ -80,6 +82,7 @@ void ShowHelp()
     Console.WriteLine("add \"task\" - Add a new task");
     Console.WriteLine("view - View all tasks");
     Console.WriteLine("done <idx> - Mark a task as completed");
+    Console.WriteLine("delete <idx> - Delete a task by index");
     Console.WriteLine("exit - Exit the application");
 }
 
@@ -171,4 +174,36 @@ void CompleteTask(string commandInput)
     statuses[index] = true;
     dates[index] = DateTime.Now;
     Console.WriteLine($"Task #{taskNumber} marked as done.");
+}
+
+void DeleteTask(string commandInput)
+{
+    string[] parts = commandInput.Split(new[] { ' ' }, 2);
+
+    if (parts.Length < 2 || !int.TryParse(parts[1], out int taskNumber))
+    {
+        Console.WriteLine("Error: Invalid index. Use: delete <idx>");
+        return;
+    }
+
+    int index = taskNumber - 1;
+    if (index < 0 || index >= taskCount)
+    {
+        Console.WriteLine("Error: Task with this index does not exist.");
+        return;
+    }
+
+    for (int i = index; i < taskCount - 1; i++)
+    {
+        todos[i] = todos[i + 1];
+        statuses[i] = statuses[i + 1];
+        dates[i] = dates[i + 1];
+    }
+
+    taskCount--;
+    todos[taskCount] = null!;
+    statuses[taskCount] = false;
+    dates[taskCount] = default;
+
+    Console.WriteLine($"Task #{taskNumber} deleted.");
 }
