@@ -67,6 +67,11 @@ while (true)
     {
         ViewTasks(input);
     }
+    else if (input.StartsWith("read", StringComparison.OrdinalIgnoreCase))
+    {
+        ReadTask(input);
+    }
+
     else if (input.StartsWith("done", StringComparison.OrdinalIgnoreCase))
     {
         CompleteTask(input);
@@ -91,13 +96,17 @@ void ShowHelp()
     Console.WriteLine("Available commands:");
     Console.WriteLine("help - Show all available commands with description");
     Console.WriteLine("profile - Display user profile details");
-    Console.WriteLine("add \"task\" - Add a new task");
-    Console.WriteLine("view - View all tasks");
+    Console.WriteLine("add \"task\" - Add a single-line task");
+    Console.WriteLine("add --multiline (-m) - Add a multi-line task (finish with '!end')");
+    Console.WriteLine("view [flags] - View tasks in a table. Flags: -i (--index), -s (--status), -d (--update-date), -a (--all)");
+    Console.WriteLine("read <idx> - Show full details of a specific task");
     Console.WriteLine("done <idx> - Mark a task as completed");
     Console.WriteLine("delete <idx> - Delete a task by index");
     Console.WriteLine("update <idx> \"new_text\" - Update task text");
     Console.WriteLine("exit - Exit the application");
 }
+
+
 
 void ShowProfile(string name, string surname, int year, int age)
 {
@@ -364,3 +373,31 @@ void UpdateTask(string commandInput)
     dates[index] = DateTime.Now;
     Console.WriteLine($"Task #{taskNumber} updated.");
 }
+
+void ReadTask(string commandInput)
+{
+    string[] parts = commandInput.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+
+    if (parts.Length < 2 || !int.TryParse(parts[1], out int taskNumber))
+    {
+        Console.WriteLine("Error: Invalid index. Use: read <idx>");
+        return;
+    }
+
+    int index = taskNumber - 1;
+    if (index < 0 || index >= taskCount)
+    {
+        Console.WriteLine("Error: Task with this index does not exist.");
+        return;
+    }
+
+    string statusText = statuses[index] ? "выполнена" : "не выполнена";
+    Console.WriteLine(SubSeparatorLine);
+    Console.WriteLine($"Task #{taskNumber}");
+    Console.WriteLine($"Status: {statusText}");
+    Console.WriteLine($"Last updated: {dates[index]:dd.MM.yyyy HH:mm}");
+    Console.WriteLine("Text:");
+    Console.WriteLine(todos[index]);
+    Console.WriteLine(SubSeparatorLine);
+}
+
