@@ -35,13 +35,11 @@ class Program
 
             string command = input.Trim();
 
-            // Диспетчер
             // пробуем превратить строку в объект команды
             ICommand? parsedCommand = CommandParser.Parse(command, list, profile);
 
             if (parsedCommand != null)
                 parsedCommand.Execute();
-
             else
                 Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
         }
@@ -50,7 +48,6 @@ class Program
     }
 
     // Пользователь
-
     // Читает данные пользователя при старте и создаёт объект Profile
     static void ReadUserInfo()
     {
@@ -68,6 +65,4 @@ class Program
 
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
     }
-
-   
 }
