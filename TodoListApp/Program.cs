@@ -87,12 +87,7 @@ namespace TodoListApp
                     // если места не хватает — создаём массив в 2 раза длиннее
                     if (todosCount == todos.Length)
                     {
-                        string[] newTodos = new string[todos.Length * GrowthFactor];
-                        for (int i = 0; i < todos.Length; i++)
-                        {
-                            newTodos[i] = todos[i];
-                        }
-                        todos = newTodos;
+                        ExpandArrays();
                     }
 
                     todos[todosCount] = taskText;
@@ -118,6 +113,21 @@ namespace TodoListApp
                     Console.WriteLine("Неизвестная команда. Введите help.");
                 }
             }
+        }
+
+        // Расширение массива задач
+        static void ExpandArrays()
+        {
+            int newCapacity = todos.Length * GrowthFactor;
+
+            string[] newTodos = new string[newCapacity];
+
+            for (int i = 0; i < todos.Length; i++)
+            {
+                newTodos[i] = todos[i];
+            }
+
+            todos = newTodos;
         }
     }
 }
