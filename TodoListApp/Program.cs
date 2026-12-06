@@ -23,6 +23,8 @@ namespace TodoListApp
 
         // Массивы задач
         static string[] todos = new string[InitialCapacity];
+        static bool[] statuses = new bool[InitialCapacity];
+        static DateTime[] dates = new DateTime[InitialCapacity];
         static int todosCount = 0;
 
         static void Main(string[] args)
@@ -133,19 +135,25 @@ namespace TodoListApp
             }
         }
 
-        // Расширение массива задач
+        // Расширение всех массивов синхронно
         static void ExpandArrays()
         {
             int newCapacity = todos.Length * GrowthFactor;
 
             string[] newTodos = new string[newCapacity];
+            bool[] newStatuses = new bool[newCapacity];
+            DateTime[] newDates = new DateTime[newCapacity];
 
             for (int i = 0; i < todos.Length; i++)
             {
                 newTodos[i] = todos[i];
+                newStatuses[i] = statuses[i];
+                newDates[i] = dates[i];
             }
 
             todos = newTodos;
+            statuses = newStatuses;
+            dates = newDates;
         }
     }
 }
