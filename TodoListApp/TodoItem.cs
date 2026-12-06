@@ -6,35 +6,35 @@ namespace TodoList
     {
         // Приватные поля (требование инкапсуляции)
         private string _text;
-        private bool _isDone;
+        private TodoStatus _status; 
         private DateTime _lastUpdate;
 
         // Публичные свойства для доступа извне
         public string Text { get { return _text; } }
-        public bool IsDone { get { return _isDone; } }
         public DateTime LastUpdate { get { return _lastUpdate; } }
+        
+        public TodoStatus Status 
+        { 
+            get { return _status; } 
+            set { _status = value; } // Добавили set, чтобы TodoList мог менять статус
+        }
 
         // Конструктор
         public TodoItem(string text)
         {
             _text = text;
-            _isDone = false;
+            _status = TodoStatus.NotStarted; // По умолчанию "Не начато"
             _lastUpdate = DateTime.Now;
         }
 
-        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        public TodoItem(string text,TodoStatus status, DateTime lastUpdate)
         {
             _text = text;
-            _isDone = isDone;         
+            _status = status;        
             _lastUpdate = lastUpdate;
         }
 
         // Методы
-        public void MarkDone()
-        {
-            _isDone = true;
-            _lastUpdate = DateTime.Now;
-        }
 
         public void UpdateText(string newText)
         {
@@ -47,15 +47,33 @@ namespace TodoList
             // Заменяем переносы строк на пробелы, чтобы таблица не сломалась
             string cleanText = _text.Replace("\n", " ");
             string shortText = cleanText.Length > 30 ? cleanText.Substring(0, 30) + "..." : cleanText;
-            string status = _isDone ? "[V] Выполнено" : "[ ] Не выполнено";
-            return $"{shortText,-35} | {status} | {_lastUpdate:dd.MM.yyyy HH:mm}";
+            // Переводим статус на русский
+            string statusRu = _status switch
+            {
+              TodoStatus.NotStarted => "[ ] Не начато",
+              TodoStatus.InProgress => "[~] В процессе",
+              TodoStatus.Completed  => "[V] Выполнено",
+              TodoStatus.Postponed  => "[P] Отложено",
+              TodoStatus.Failed     => "[X] Провалено",
+              _ => "Неизвестно"
+            };
+            return $"{shortText,-35} | {statusRu} | {_lastUpdate:dd.MM.yyyy HH:mm}";
         }
 
         public string GetFullInfo()
         {
-            string status = _isDone ? "Выполнено" : "Не выполнено";
+             // Переводим статус на русский
+            string statusRu = _status switch
+            {
+              TodoStatus.NotStarted => "[ ] Не начато",
+              TodoStatus.InProgress => "[~] В процессе",
+              TodoStatus.Completed  => "[V] Выполнено",
+              TodoStatus.Postponed  => "[P] Отложено",
+              TodoStatus.Failed     => "[X] Провалено",
+              _ => "Неизвестно"
+            };
             return $"=== Полный текст задачи ===\n{_text}\n===========================\n" +
-                   $"Статус: {status}\n" +
+                   $"Статус: {statusRu}\n" +
                    $"Дата изменения: {_lastUpdate:dd.MM.yyyy HH:mm}";
         }
     }
