@@ -16,27 +16,32 @@ namespace TodoListApp
         const string CommandView = "view";
         const string CommandExit = "exit";
 
+        // Данные пользователя
+        static string firstName;
+        static string lastName;
+        static int birthYear;
+
+        // Массивы задач
+        static string[] todos = new string[InitialCapacity];
+        static int todosCount = 0;
+
         static void Main(string[] args)
         {
             Console.WriteLine("Работу выполнили Кудрявцев и Гапченко");
 
             Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine();
+            firstName = Console.ReadLine();
 
             Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine();
+            lastName = Console.ReadLine();
 
             Console.Write("Введите год рождения: ");
             string birthYearText = Console.ReadLine();
 
-            int birthYear = int.Parse(birthYearText);
+            birthYear = int.Parse(birthYearText);
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
-
-            // массив задач с небольшой начальной длиной
-            string[] todos = new string[InitialCapacity];
-            int todosCount = 0;
 
             Console.WriteLine("Введите команду (help — список команд):");
 
