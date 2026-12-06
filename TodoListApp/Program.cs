@@ -3,46 +3,43 @@ using System.IO;
 
 class Program
 {
-    static TodoList todoList = new TodoList();
-    static Profile? profile;
-
     static void Main()
     {
         PrintHeader();
 
         string dataDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
-        string profileFilePath = Path.Combine(dataDirPath, "profile.txt");
-        string todoFilePath = Path.Combine(dataDirPath, "todo.csv");
+        AppInfo.ProfileFilePath = Path.Combine(dataDirPath, "profile.txt");
+        AppInfo.TodoFilePath = Path.Combine(dataDirPath, "todo.csv");
 
         FileManager.EnsureDataDirectory(dataDirPath);
 
-        if (File.Exists(profileFilePath))
+        if (File.Exists(AppInfo.ProfileFilePath))
         {
-            profile = FileManager.LoadProfile(profileFilePath);
+            AppInfo.CurrentProfile = FileManager.LoadProfile(AppInfo.ProfileFilePath);
         }
         else
         {
-            File.WriteAllText(profileFilePath, "");
+            File.WriteAllText(AppInfo.ProfileFilePath, "");
         }
 
-        if (profile == null)
+        if (AppInfo.CurrentProfile == null)
         {
             RegisterUser();
-            FileManager.SaveProfile(profile, profileFilePath);
+            FileManager.SaveProfile(AppInfo.CurrentProfile, AppInfo.ProfileFilePath);
         }
         else
         {
-            Console.WriteLine($"С возвращением, {profile.GetInfo()}!");
+            Console.WriteLine($"С возвращением, {AppInfo.CurrentProfile.GetInfo()}!");
         }
 
-        if (File.Exists(todoFilePath))
+        if (File.Exists(AppInfo.TodoFilePath))
         {
-            todoList = FileManager.LoadTodos(todoFilePath);
+            AppInfo.Todos = FileManager.LoadTodos(AppInfo.TodoFilePath);
         }
         else
         {
-            todoList = new TodoList();
-            File.WriteAllText(todoFilePath, "");
+            AppInfo.Todos = new TodoList();
+            File.WriteAllText(AppInfo.TodoFilePath, "");
         }
 
         Console.WriteLine("\nВведите команду (для справки введите help):");
@@ -52,14 +49,46 @@ class Program
             Console.Write("> ");
             string? input = Console.ReadLine();
 
+            if (input == null)
+            {
+                break;
+            }
+
             if (string.IsNullOrWhiteSpace(input))
             {
                 continue;
             }
 
-            ICommand command = CommandParser.Parse(input, todoList, profile, todoFilePath, profileFilePath);
+            ICommand command = CommandParser.Parse(input);
             command.Execute();
+
+            if (IsUndoableSucceeded(command))
+            {
+                AppInfo.UndoStack.Push(command);
+                AppInfo.RedoStack.Clear();
+            }
         }
+    }
+
+    static bool IsUndoableSucceeded(ICommand command)
+    {
+        if (command is AddCommand addCommand)
+        {
+            return addCommand.Succeeded;
+        }
+        if (command is DeleteCommand deleteCommand)
+        {
+            return deleteCommand.Succeeded;
+        }
+        if (command is UpdateCommand updateCommand)
+        {
+            return updateCommand.Succeeded;
+        }
+        if (command is StatusCommand statusCommand)
+        {
+            return statusCommand.Succeeded;
+        }
+        return false;
     }
 
     static void PrintHeader()
@@ -89,7 +118,7 @@ class Program
             Console.WriteLine("Некорректный год рождения, попробуйте снова.");
         }
 
-        profile = new Profile(firstName, lastName, birthYear);
-        Console.WriteLine($"\nДобавлен пользователь {profile.GetInfo()}");
+        AppInfo.CurrentProfile = new Profile(firstName, lastName, birthYear);
+        Console.WriteLine($"\nДобавлен пользователь {AppInfo.CurrentProfile.GetInfo()}");
     }
 }
