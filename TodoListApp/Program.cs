@@ -61,12 +61,7 @@ namespace TodoListApp
 
                 if (command == CommandHelp)
                 {
-                    Console.WriteLine("Доступные команды:");
-                    Console.WriteLine("help — вывести список команд");
-                    Console.WriteLine("profile — вывести данные пользователя");
-                    Console.WriteLine("add \"текст задачи\" — добавить задачу");
-                    Console.WriteLine("view — вывести все задачи");
-                    Console.WriteLine("exit — завершить программу");
+                    ShowHelp();
                 }
                 else if (command == CommandProfile)
                 {
@@ -113,6 +108,16 @@ namespace TodoListApp
                     Console.WriteLine("Неизвестная команда. Введите help.");
                 }
             }
+        }
+
+        static void ShowHelp()
+        {
+            Console.WriteLine("Доступные команды:");
+            Console.WriteLine("help — вывести список команд");
+            Console.WriteLine("profile — вывести данные пользователя");
+            Console.WriteLine("add \"текст задачи\" — добавить задачу");
+            Console.WriteLine("view — вывести все задачи");
+            Console.WriteLine("exit — завершить программу");
         }
 
         // Расширение массива задач
