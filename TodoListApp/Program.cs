@@ -17,6 +17,7 @@ namespace TodoListApp
         const string CommandAdd = "add";
         const string CommandView = "view";
         const string CommandDone = "done";
+        const string CommandDelete = "delete";
         const string CommandExit = "exit";
 
         // Данные пользователя
@@ -84,6 +85,10 @@ namespace TodoListApp
                 {
                     MarkTaskDone(input);
                 }
+                else if (command == CommandDelete)
+                {
+                    DeleteTask(input);
+                }
                 else if (command == CommandExit)
                 {
                     break;
@@ -103,6 +108,7 @@ namespace TodoListApp
             Console.WriteLine("add \"текст задачи\" — добавить задачу");
             Console.WriteLine("view — вывести все задачи");
             Console.WriteLine("done <idx> — отметить задачу выполненной");
+            Console.WriteLine("delete <idx> — удалить задачу");
             Console.WriteLine("exit — завершить программу");
         }
 
@@ -149,6 +155,21 @@ namespace TodoListApp
 
             statuses[index] = true;
             dates[index] = DateTime.Now;
+        }
+
+        static void DeleteTask(string input)
+        {
+            int index = int.Parse(input.Split(CommandSeparator)[1]);
+
+            // сдвигаем элементы всех массивов после удаляемого влево на одну позицию
+            for (int i = index; i < todosCount - 1; i++)
+            {
+                todos[i] = todos[i + 1];
+                statuses[i] = statuses[i + 1];
+                dates[i] = dates[i + 1];
+            }
+
+            todosCount--;
         }
 
         // Расширение всех массивов синхронно
