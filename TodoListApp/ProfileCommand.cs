@@ -2,20 +2,25 @@ using System;
 
 class ProfileCommand : ICommand
 {
+    public bool Logout { get; set; }
+
     public void Execute()
     {
+        if (Logout)
+        {
+            AppInfo.CurrentProfileId = null;
+            AppInfo.ClearHistory();
+            Console.WriteLine("Вы вышли из профиля.");
+            return;
+        }
+
         if (AppInfo.CurrentProfile == null)
         {
-            Console.WriteLine("Пользователь не зарегистрирован.");
+            Console.WriteLine("Пользователь не авторизован.");
             return;
         }
 
         Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
-
-        if (!string.IsNullOrEmpty(AppInfo.ProfileFilePath))
-        {
-            FileManager.SaveProfile(AppInfo.CurrentProfile, AppInfo.ProfileFilePath);
-        }
     }
 
     public void Unexecute()
