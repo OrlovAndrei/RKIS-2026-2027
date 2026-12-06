@@ -2,26 +2,28 @@ using System;
 
 class UpdateCommand : ICommand
 {
-    public TodoList? TodoList { get; set; }
     public int Index { get; set; }
     public string? Text { get; set; }
-    public string? TodoFilePath { get; set; }
+    public bool Succeeded { get; private set; }
+
+    private string? oldText;
 
     public void Execute()
     {
-        if (TodoList == null)
-        {
-            return;
-        }
+        Succeeded = false;
 
-        TodoItem? item = TodoList.GetItem(Index);
+        TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null && !string.IsNullOrWhiteSpace(Text))
         {
+            oldText = item.Text;
             item.UpdateText(Text);
-            if (!string.IsNullOrEmpty(TodoFilePath))
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
             {
-                FileManager.SaveTodos(TodoList, TodoFilePath);
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
             }
+
+            Succeeded = true;
             Console.WriteLine($"Задача {Index + 1} успешно обновлена!");
         }
         else
@@ -29,5 +31,20 @@ class UpdateCommand : ICommand
             Console.WriteLine("Неверный формат или номер задачи. Используйте: update <номер> \"новый текст\"");
         }
     }
-}
 
+    public void Unexecute()
+    {
+        TodoItem? item = AppInfo.Todos.GetItem(Index);
+        if (item != null && oldText != null)
+        {
+            item.UpdateText(oldText);
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
+            {
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+            }
+
+            Console.WriteLine($"Отменено изменение задачи {Index + 1}.");
+        }
+    }
+}

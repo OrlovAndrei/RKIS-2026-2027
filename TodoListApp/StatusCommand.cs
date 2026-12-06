@@ -2,31 +2,49 @@ using System;
 
 class StatusCommand : ICommand
 {
-    public TodoList? TodoList { get; set; }
     public int Index { get; set; }
     public TodoStatus Status { get; set; }
-    public string? TodoFilePath { get; set; }
+    public bool Succeeded { get; private set; }
+
+    private TodoStatus oldStatus;
 
     public void Execute()
     {
-        if (TodoList == null)
-        {
-            return;
-        }
+        Succeeded = false;
 
-        if (TodoList.SetStatus(Index, Status))
+        TodoItem? item = AppInfo.Todos.GetItem(Index);
+        if (item != null)
         {
-            if (!string.IsNullOrEmpty(TodoFilePath))
+            oldStatus = item.Status;
+            AppInfo.Todos.SetStatus(Index, Status);
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
             {
-                FileManager.SaveTodos(TodoList, TodoFilePath);
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
             }
 
-            TodoItem item = TodoList[Index];
+            Succeeded = true;
             Console.WriteLine($"Статус задачи \"{item.GetShortText()}\" изменён на \"{item.GetStatusText()}\".");
         }
         else
         {
             Console.WriteLine("Неверный номер задачи. Используйте: status <номер> <статус>");
+        }
+    }
+
+    public void Unexecute()
+    {
+        TodoItem? item = AppInfo.Todos.GetItem(Index);
+        if (item != null)
+        {
+            AppInfo.Todos.SetStatus(Index, oldStatus);
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
+            {
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+            }
+
+            Console.WriteLine($"Отменено изменение статуса задачи \"{item.GetShortText()}\" на \"{item.GetStatusText()}\".");
         }
     }
 }
