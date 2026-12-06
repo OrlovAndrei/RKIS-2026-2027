@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -12,53 +13,67 @@ static class FileManager
         }
     }
 
-    public static void SaveProfile(Profile? profile, string filePath)
+    public static void SaveProfiles(List<Profile> profiles, string filePath)
     {
-        if (profile == null)
-        {
-            return;
-        }
-
         string? dir = Path.GetDirectoryName(filePath);
         if (!string.IsNullOrEmpty(dir))
         {
             EnsureDataDirectory(dir);
         }
 
-        if (!File.Exists(filePath))
-        {
-            File.WriteAllText(filePath, "");
-        }
+        string[] lines = new string[profiles.Count + 1];
+        lines[0] = "Id;Login;Password;FirstName;LastName;BirthYear";
 
-        string[] lines =
+        for (int i = 0; i < profiles.Count; i++)
         {
-            profile.FirstName,
-            profile.LastName,
-            profile.BirthYear.ToString()
-        };
+            Profile profile = profiles[i];
+            string login = EscapeCsv(profile.Login);
+            string password = EscapeCsv(profile.Password);
+            string firstName = EscapeCsv(profile.FirstName);
+            string lastName = EscapeCsv(profile.LastName);
+            lines[i + 1] = $"{profile.Id};{login};{password};{firstName};{lastName};{profile.BirthYear}";
+        }
 
         File.WriteAllLines(filePath, lines);
     }
 
-    public static Profile? LoadProfile(string filePath)
+    public static List<Profile> LoadProfiles(string filePath)
     {
+        List<Profile> profiles = new List<Profile>();
+
         if (!File.Exists(filePath))
         {
-            return null;
+            return profiles;
         }
 
         string[] lines = File.ReadAllLines(filePath);
-        if (lines.Length < 3)
+        foreach (string line in lines)
         {
-            return null;
+            if (string.IsNullOrWhiteSpace(line) || line.StartsWith("Id;"))
+            {
+                continue;
+            }
+
+            string[] parts = ParseCsvLine(line, 6);
+            if (!Guid.TryParse(parts[0], out Guid id))
+            {
+                continue;
+            }
+
+            if (!int.TryParse(parts[5], out int birthYear))
+            {
+                continue;
+            }
+
+            string login = UnescapeCsv(parts[1]);
+            string password = UnescapeCsv(parts[2]);
+            string firstName = UnescapeCsv(parts[3]);
+            string lastName = UnescapeCsv(parts[4]);
+
+            profiles.Add(new Profile(id, login, password, firstName, lastName, birthYear));
         }
 
-        if (int.TryParse(lines[2], out int birthYear))
-        {
-            return new Profile(lines[0], lines[1], birthYear);
-        }
-
-        return null;
+        return profiles;
     }
 
     public static void SaveTodos(TodoList todos, string filePath)
@@ -90,13 +105,13 @@ static class FileManager
         File.WriteAllLines(filePath, lines);
     }
 
-    public static TodoList LoadTodos(string filePath)
+    public static List<TodoItem> LoadTodoItems(string filePath)
     {
-        TodoList todos = new TodoList();
+        List<TodoItem> items = new List<TodoItem>();
 
         if (!File.Exists(filePath))
         {
-            return todos;
+            return items;
         }
 
         string[] lines = File.ReadAllLines(filePath);
@@ -107,7 +122,7 @@ static class FileManager
                 continue;
             }
 
-            string[] parts = ParseCsvLine(line);
+            string[] parts = ParseCsvLine(line, 4);
             if (parts.Length < 4 || string.IsNullOrEmpty(parts[3]))
             {
                 continue;
@@ -127,10 +142,15 @@ static class FileManager
                 ? parsedDate
                 : DateTime.Now;
 
-            todos.Add(new TodoItem(text, status, lastUpdate));
+            items.Add(new TodoItem(text, status, lastUpdate));
         }
 
-        return todos;
+        return items;
+    }
+
+    public static TodoList LoadTodos(string filePath)
+    {
+        return new TodoList(LoadTodoItems(filePath));
     }
 
     private static string EscapeCsv(string text)
@@ -149,9 +169,14 @@ static class FileManager
         return value.Replace("\\n", "\n").Replace("\"\"", "\"");
     }
 
-    private static string[] ParseCsvLine(string line)
+    private static string[] ParseCsvLine(string line, int columnCount)
     {
-        string[] parts = { "", "", "", "" };
+        string[] parts = new string[columnCount];
+        for (int i = 0; i < columnCount; i++)
+        {
+            parts[i] = "";
+        }
+
         bool inQuotes = false;
         int partIndex = 0;
         StringBuilder current = new StringBuilder();
@@ -165,7 +190,7 @@ static class FileManager
                 inQuotes = !inQuotes;
                 current.Append(c);
             }
-            else if (c == ';' && !inQuotes && partIndex < 3)
+            else if (c == ';' && !inQuotes && partIndex < columnCount - 1)
             {
                 parts[partIndex] = current.ToString();
                 partIndex++;
