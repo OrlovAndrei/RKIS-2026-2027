@@ -6,7 +6,7 @@ namespace TodoListApp
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Работу выполнили Фамилия1 и Фамилия2");
+            Console.WriteLine("Работу выполнили: Кудрявцев и Гапченко");
 
             Console.Write("Введите имя: ");
             string firstName = Console.ReadLine();
