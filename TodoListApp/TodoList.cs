@@ -1,119 +1,66 @@
 using System;
+using System.Collections;      // Нужно для IEnumerable
+using System.Collections.Generic; // Нужно для List<T>
 
 namespace TodoList
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        // Приватный массив и счетчик
-        private TodoItem[] _items;
-        private int _count;
+        private List<TodoItem> _items;
 
         public TodoList()
         {
-            _items = new TodoItem[2]; // Начальный размер для теста IncreaseArray
-            _count = 0;
+            _items = new List<TodoItem>();
+            
         }
-        public int Count => _count; // свойство для получения количества задач
+        public int Count => _items.Count; // свойство для получения количества задач
         
         public void Add(TodoItem item)
         {
-            if (_count >= _items.Length)
-            {
-                _items = IncreaseArray(_items, item);
-            }
-            _items[_count] = item;
-            _count++;
+            _items.Add(item);
         }
-
+        
         public void Delete(int index)
         {
-            if (index < 0 || index >= _count)
+            if (index < 0 || index >= _items.Count)
             {
                 Console.WriteLine("Ошибка: Неверный индекс задачи.");
                 return;
             }
-            for (int i = index; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
-            _items[_count - 1] = null!;
-            _count--;
+            _items.RemoveAt(index);
         }
 
-        public TodoItem? GetItem(int index)
+        // Индексатор
+        public TodoItem this[int index]
         {
-            // Проверка: если индекс меньше 0 или больше/равен количеству задач
-            if (index < 0 || index >= _count)
+            get
             {
-                return null; // Возвращаем null, если задачи нет
+                if (index < 0 || index >= _items.Count)
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                return _items[index];
             }
-            return _items[index];
         }
-
-        public void View(bool showIndex, bool showDone, bool showDate)
+        
+        public void SetStatus(int index, TodoStatus status)
         {
-            if (_count == 0)
-            {
-                Console.WriteLine("Список задач пуст.");
-                return;
-            }
+            if (index < 0 || index >= _items.Count)
+                throw new ArgumentOutOfRangeException(nameof(index));
             
-            // Формируем заголовок таблицы
-            string header = "";
-            if (showIndex) header += "| " + "№".PadRight(3) + " ";
-            header += "| " + "Текст задачи".PadRight(33) + " ";
-            if (showDone) header += "| " + "Статус".PadRight(17) + " ";
-            if (showDate) header += "| " + "Дата изменения".PadRight(16) + " ";
-            header += "|";
-
-            string separator = new string('-', header.Length);
-            Console.WriteLine(separator);
-            Console.WriteLine(header);
-            Console.WriteLine(separator);
-
-            // выводим строки
-            for (int i = 0; i < _count; i++)
-            {
-                string row = "";
-                
-                if (showIndex) 
-                    row += "| " + (i + 1).ToString().PadRight(3) + " ";
-
-                // Заменяем перенос строки на пробел, чтобы не ломать таблицу
-                string displayText = _items[i].Text.Replace("\n", " ");
-                if (displayText.Length > 30) 
-                    displayText = displayText.Substring(0, 30) + "...";
-                
-                row += "| " + displayText.PadRight(33) + " ";
-
-                if (showDone) 
-                {
-                    string status = _items[i].IsDone ? "[V] Выполнено" : "[ ] Не выполнено";
-                    row += "| " + status.PadRight(17) + " ";
-                }
-                
-                if (showDate) 
-                {
-                    row += "| " + _items[i].LastUpdate.ToString("dd.MM.yyyy HH:mm").PadRight(16) + " ";
-                }
-                
-                row += "|";
-                Console.WriteLine(row);
-            }
-            Console.WriteLine(separator);
+            _items[index].Status = status;
+            _items[index].LastUpdate = DateTime.Now;
         }
         
-        // метод для увеличения массива
-        private TodoItem[] IncreaseArray(TodoItem[] items, TodoItem item)
+         public IEnumerator<TodoItem> GetEnumerator()
         {
-            TodoItem[] newItems = new TodoItem[items.Length * 2];
-            for (int i = 0; i < items.Length; i++)
+            foreach (var item in _items)
             {
-                newItems[i] = items[i];
+                yield return item;
             }
-            Console.WriteLine($"[Массив расширен до {newItems.Length} элементов]");
-            return newItems;
         }
-        
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }   
     }
 }
