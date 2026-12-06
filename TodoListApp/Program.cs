@@ -69,25 +69,7 @@ namespace TodoListApp
                 }
                 else if (command == CommandAdd)
                 {
-                    // из add "текст" извлекаем текст между кавычками
-                    string[] parts = input.Split(QuoteChar);
-                    if (parts.Length < 2 || parts[1] == "")
-                    {
-                        Console.WriteLine("Ошибка. Формат: add \"текст задачи\"");
-                        continue;
-                    }
-
-                    string taskText = parts[1];
-
-                    // если места не хватает — создаём массив в 2 раза длиннее
-                    if (todosCount == todos.Length)
-                    {
-                        ExpandArrays();
-                    }
-
-                    todos[todosCount] = taskText;
-                    todosCount++;
-                    Console.WriteLine("Задача добавлена.");
+                    AddTask(input);
                 }
                 else if (command == CommandView)
                 {
@@ -123,6 +105,27 @@ namespace TodoListApp
         static void ShowProfile()
         {
             Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        }
+
+        static void AddTask(string input)
+        {
+            // из add "текст" извлекаем текст между кавычками
+            string[] parts = input.Split(QuoteChar);
+            if (parts.Length < 2 || parts[1] == "")
+            {
+                Console.WriteLine("Ошибка. Формат: add \"текст задачи\"");
+                return;
+            }
+
+            string taskText = parts[1];
+
+            // если места не хватает — создаём массивы в 2 раза длиннее
+            if (todosCount == todos.Length)
+                ExpandArrays();
+
+            todos[todosCount] = taskText;
+            todosCount++;
+            Console.WriteLine("Задача добавлена.");
         }
 
         // Расширение массива задач
