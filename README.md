@@ -140,6 +140,19 @@
    * В `CommandParser.cs` метод `Parse()` теперь принимает только строку ввода, добавлен разбор команд `undo` и `redo`.
    * В `Program.cs` добавлена запись выполненных команд в `UndoStack` и очистка `RedoStack`, а в `HelpCommand.cs` обновлена справка.
 
+### Занятие 11:
+
+1. Добавили поддержку нескольких профилей пользователей:
+   * В класс `Profile` (`Profile.cs`) добавлены свойства `Id` (`Guid`), `Login` и `Password`.
+   * В `FileManager.cs` профили теперь сохраняются и загружаются в файл `profile.csv` (`Id;Login;Password;FirstName;LastName;BirthYear`), а задачи каждого пользователя — в отдельный файл `todos_<Id>.csv`.
+2. Обновили хранение состояния в `AppInfo`:
+   * Добавлены список профилей `Profiles`, идентификатор текущего пользователя `CurrentProfileId` и словарь задач `TodosByUser` (`Dictionary<Guid, List<TodoItem>>`).
+   * Добавлен метод `ClearHistory()` для очистки стеков `UndoStack` и `RedoStack` при смене пользователя.
+3. Обновили сценарий запуска и выход из профиля:
+   * В `Program.cs` при запуске и после выхода спрашивается `Войти в существующий профиль? [y/n]`, выполняется вход по логину и паролю или регистрация нового профиля с генерацией `Guid.NewGuid()`.
+   * Команды `add`, `update`, `delete`, `status`, `view`, `read` работают только с задачами активного профиля `CurrentProfileId`.
+   * В `ProfileCommand.cs`, `CommandParser.cs` и `HelpCommand.cs` добавлен флаг `profile --out` (`-o`) для выхода из профиля со сбросом `CurrentProfileId` и истории `Undo`/`Redo`.
+
 # RKIS-2026-2027
 
 [**Таблица с баллами**](https://docs.google.com/spreadsheets/d/1GvZhXuI4iQ64We3WBa1ldcjXab0o4kIvY8auF_z9FrM/edit?usp=sharing)
