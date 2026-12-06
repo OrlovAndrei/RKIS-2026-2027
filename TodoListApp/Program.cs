@@ -9,6 +9,8 @@ namespace TodoListApp
         const int GrowthFactor = 2;
         const char CommandSeparator = ' ';
         const char QuoteChar = '"';
+        const string StatusDoneText = "сделано";
+        const string StatusNotDoneText = "не сделано";
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -128,12 +130,10 @@ namespace TodoListApp
 
         static void ViewTasks()
         {
-            for (int i = 0; i < todos.Length; i++)
+            for (int i = 0; i < todosCount; i++)
             {
-                if (todos[i] != null && todos[i] != "")
-                {
-                    Console.WriteLine($"{i} {todos[i]}");
-                }
+                string statusText = statuses[i] ? StatusDoneText : StatusNotDoneText;
+                Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i]}");
             }
         }
 
