@@ -126,3 +126,17 @@
    * В `HelpCommand.cs` обновили справку с описанием команды `status`.
 4. Обновили `FileManager.cs`:
    * Сохранение и загрузка статусов в `todo.csv` теперь работают через `status.ToString()` и `Enum.Parse<TodoStatus>()`.
+
+### Занятие 10:
+
+1. Создали статический класс `AppInfo` (`AppInfo.cs`):
+   * Хранит общие данные программы: список задач `Todos`, профиль `CurrentProfile`, пути к файлам, а также стеки `UndoStack` и `RedoStack` (`Stack<ICommand>`).
+2. Добавили поддержку отмены и возврата действий (`Undo`/`Redo`):
+   * В интерфейс `ICommand` добавлен метод `Unexecute()`.
+   * В `TodoList` добавлен метод `Insert()` для восстановления удалённых задач на прежнее место.
+   * В командах `AddCommand`, `DeleteCommand`, `UpdateCommand` и `StatusCommand` реализован `Unexecute()` с сохранением изменений в файл.
+   * Добавлены классы команд `UndoCommand` и `RedoCommand`.
+3. Упростили архитектуру команд:
+   * Все команды теперь берут данные напрямую из `AppInfo` без передачи `TodoList`, `Profile` и путей к файлам через свойства.
+   * В `CommandParser.cs` метод `Parse()` теперь принимает только строку ввода, добавлен разбор команд `undo` и `redo`.
+   * В `Program.cs` добавлена запись выполненных команд в `UndoStack` и очистка `RedoStack`, а в `HelpCommand.cs` обновлена справка.
