@@ -4,9 +4,21 @@ namespace TodoListApp
 {
     internal class Program
     {
+        // Константы вместо «магических» значений
+        const int InitialCapacity = 2;
+        const int GrowthFactor = 2;
+        const char CommandSeparator = ' ';
+        const char QuoteChar = '"';
+
+        const string CommandHelp = "help";
+        const string CommandProfile = "profile";
+        const string CommandAdd = "add";
+        const string CommandView = "view";
+        const string CommandExit = "exit";
+
         static void Main(string[] args)
         {
-            Console.WriteLine("Работу выполнили Фамилия1 и Фамилия2");
+            Console.WriteLine("Работу выполнили Кудрявцев и Гапченко");
 
             Console.Write("Введите имя: ");
             string firstName = Console.ReadLine();
@@ -23,7 +35,7 @@ namespace TodoListApp
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
             // массив задач с небольшой начальной длиной
-            string[] todos = new string[2];
+            string[] todos = new string[InitialCapacity];
             int todosCount = 0;
 
             Console.WriteLine("Введите команду (help — список команд):");
@@ -40,9 +52,9 @@ namespace TodoListApp
                 if (input == "")
                     continue;
 
-                string command = input.Split(' ')[0];
+                string command = input.Split(CommandSeparator)[0];
 
-                if (command == "help")
+                if (command == CommandHelp)
                 {
                     Console.WriteLine("Доступные команды:");
                     Console.WriteLine("help — вывести список команд");
@@ -51,14 +63,14 @@ namespace TodoListApp
                     Console.WriteLine("view — вывести все задачи");
                     Console.WriteLine("exit — завершить программу");
                 }
-                else if (command == "profile")
+                else if (command == CommandProfile)
                 {
                     Console.WriteLine($"{firstName} {lastName}, {birthYear}");
                 }
-                else if (command == "add")
+                else if (command == CommandAdd)
                 {
                     // из add "текст" извлекаем текст между кавычками
-                    string[] parts = input.Split('"');
+                    string[] parts = input.Split(QuoteChar);
                     if (parts.Length < 2 || parts[1] == "")
                     {
                         Console.WriteLine("Ошибка. Формат: add \"текст задачи\"");
@@ -70,7 +82,7 @@ namespace TodoListApp
                     // если места не хватает — создаём массив в 2 раза длиннее
                     if (todosCount == todos.Length)
                     {
-                        string[] newTodos = new string[todos.Length * 2];
+                        string[] newTodos = new string[todos.Length * GrowthFactor];
                         for (int i = 0; i < todos.Length; i++)
                         {
                             newTodos[i] = todos[i];
@@ -82,7 +94,7 @@ namespace TodoListApp
                     todosCount++;
                     Console.WriteLine("Задача добавлена.");
                 }
-                else if (command == "view")
+                else if (command == CommandView)
                 {
                     for (int i = 0; i < todos.Length; i++)
                     {
@@ -92,7 +104,7 @@ namespace TodoListApp
                         }
                     }
                 }
-                else if (command == "exit")
+                else if (command == CommandExit)
                 {
                     break;
                 }
