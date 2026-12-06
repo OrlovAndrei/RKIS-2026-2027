@@ -2,7 +2,7 @@ using System;
 
 static class CommandParser
 {
-    public static ICommand Parse(string inputString, TodoList todoList, Profile? profile, string todoFilePath, string profileFilePath)
+    public static ICommand Parse(string inputString)
     {
         string input = inputString.Trim();
 
@@ -12,7 +12,15 @@ static class CommandParser
         }
         else if (input == "profile")
         {
-            return new ProfileCommand { Profile = profile, ProfileFilePath = profileFilePath };
+            return new ProfileCommand();
+        }
+        else if (input == "undo")
+        {
+            return new UndoCommand();
+        }
+        else if (input == "redo")
+        {
+            return new RedoCommand();
         }
         else if (input == "exit")
         {
@@ -20,33 +28,33 @@ static class CommandParser
         }
         else if (input.StartsWith("add"))
         {
-            return ParseAdd(input, todoList, todoFilePath);
+            return ParseAdd(input);
         }
         else if (input == "view" || input.StartsWith("view "))
         {
-            return ParseView(input, todoList);
+            return ParseView(input);
         }
         else if (input == "status" || input.StartsWith("status "))
         {
-            return ParseStatus(input, todoList, todoFilePath);
+            return ParseStatus(input);
         }
         else if (input.StartsWith("delete"))
         {
-            return ParseDelete(input, todoList, todoFilePath);
+            return ParseDelete(input);
         }
         else if (input.StartsWith("update"))
         {
-            return ParseUpdate(input, todoList, todoFilePath);
+            return ParseUpdate(input);
         }
         else if (input.StartsWith("read"))
         {
-            return ParseRead(input, todoList);
+            return ParseRead(input);
         }
 
         return new UnknownCommand("Неизвестная команда. Введите help для списка команд.");
     }
 
-    private static ICommand ParseAdd(string input, TodoList todoList, string todoFilePath)
+    private static ICommand ParseAdd(string input)
     {
         string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
@@ -54,9 +62,7 @@ static class CommandParser
         {
             return new AddCommand
             {
-                TodoList = todoList,
-                IsMultiline = true,
-                TodoFilePath = todoFilePath
+                IsMultiline = true
             };
         }
 
@@ -65,17 +71,15 @@ static class CommandParser
         {
             return new AddCommand
             {
-                TodoList = todoList,
                 Text = task,
-                IsMultiline = false,
-                TodoFilePath = todoFilePath
+                IsMultiline = false
             };
         }
 
         return new UnknownCommand("Неверный формат. Используйте: add \"текст задачи\" или add --multiline");
     }
 
-    private static ICommand ParseView(string input, TodoList todoList)
+    private static ICommand ParseView(string input)
     {
         bool showIndex = false;
         bool showStatus = false;
@@ -141,14 +145,13 @@ static class CommandParser
 
         return new ViewCommand
         {
-            TodoList = todoList,
             ShowIndex = showIndex,
             ShowStatus = showStatus,
             ShowDate = showDate
         };
     }
 
-    private static ICommand ParseStatus(string input, TodoList todoList, string todoFilePath)
+    private static ICommand ParseStatus(string input)
     {
         string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 3 &&
@@ -158,33 +161,29 @@ static class CommandParser
         {
             return new StatusCommand
             {
-                TodoList = todoList,
                 Index = number - 1,
-                Status = status,
-                TodoFilePath = todoFilePath
+                Status = status
             };
         }
 
         return new UnknownCommand("Неверный формат или статус. Используйте: status <номер> <notstarted|inprogress|completed|postponed|failed>");
     }
 
-    private static ICommand ParseDelete(string input, TodoList todoList, string todoFilePath)
+    private static ICommand ParseDelete(string input)
     {
         string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 2 && int.TryParse(parts[1], out int number))
         {
             return new DeleteCommand
             {
-                TodoList = todoList,
-                Index = number - 1,
-                TodoFilePath = todoFilePath
+                Index = number - 1
             };
         }
 
         return new UnknownCommand("Неверный номер задачи. Используйте: delete <номер>");
     }
 
-    private static ICommand ParseUpdate(string input, TodoList todoList, string todoFilePath)
+    private static ICommand ParseUpdate(string input)
     {
         string[] quoteParts = input.Split('"');
         if (quoteParts.Length >= 2 && !string.IsNullOrWhiteSpace(quoteParts[1]))
@@ -194,10 +193,8 @@ static class CommandParser
             {
                 return new UpdateCommand
                 {
-                    TodoList = todoList,
                     Index = number - 1,
-                    Text = quoteParts[1],
-                    TodoFilePath = todoFilePath
+                    Text = quoteParts[1]
                 };
             }
         }
@@ -205,14 +202,13 @@ static class CommandParser
         return new UnknownCommand("Неверный формат или номер задачи. Используйте: update <номер> \"новый текст\"");
     }
 
-    private static ICommand ParseRead(string input, TodoList todoList)
+    private static ICommand ParseRead(string input)
     {
         string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length >= 2 && int.TryParse(parts[1], out int number))
         {
             return new ReadCommand
             {
-                TodoList = todoList,
                 Index = number - 1
             };
         }
@@ -230,4 +226,3 @@ static class CommandParser
         return null;
     }
 }
-
