@@ -120,6 +120,8 @@ namespace TodoListApp
                 ExpandArrays();
 
             todos[todosCount] = taskText;
+            statuses[todosCount] = false;
+            dates[todosCount] = DateTime.Now;
             todosCount++;
             Console.WriteLine("Задача добавлена.");
         }
