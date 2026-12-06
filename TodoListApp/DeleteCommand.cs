@@ -11,6 +11,11 @@ class DeleteCommand : ICommand
     {
         Succeeded = false;
 
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null && AppInfo.Todos.Delete(Index))
         {
@@ -32,6 +37,11 @@ class DeleteCommand : ICommand
 
     public void Unexecute()
     {
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         if (deletedItem != null)
         {
             AppInfo.Todos.Insert(Index, deletedItem);

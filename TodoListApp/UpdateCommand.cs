@@ -12,6 +12,11 @@ class UpdateCommand : ICommand
     {
         Succeeded = false;
 
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null && !string.IsNullOrWhiteSpace(Text))
         {
@@ -34,6 +39,11 @@ class UpdateCommand : ICommand
 
     public void Unexecute()
     {
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null && oldText != null)
         {

@@ -6,6 +6,11 @@ class ReadCommand : ICommand
 
     public void Execute()
     {
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null)
         {

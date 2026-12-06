@@ -12,6 +12,11 @@ class StatusCommand : ICommand
     {
         Succeeded = false;
 
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null)
         {
@@ -34,6 +39,11 @@ class StatusCommand : ICommand
 
     public void Unexecute()
     {
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null)
         {

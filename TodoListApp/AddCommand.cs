@@ -14,6 +14,11 @@ class AddCommand : ICommand
     {
         Succeeded = false;
 
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         if (addedItem == null)
         {
             string? task = Text;
@@ -46,6 +51,11 @@ class AddCommand : ICommand
 
     public void Unexecute()
     {
+        if (AppInfo.CurrentProfileId == null)
+        {
+            return;
+        }
+
         if (addedItem != null && addedIndex >= 0 && addedIndex < AppInfo.Todos.Count)
         {
             AppInfo.Todos.Delete(addedIndex);
