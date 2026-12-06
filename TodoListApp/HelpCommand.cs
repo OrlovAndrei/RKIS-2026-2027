@@ -19,7 +19,12 @@ class HelpCommand : ICommand
         Console.WriteLine("  delete <номер> - удалить задачу");
         Console.WriteLine("  update <номер> \"текст\" - изменить задачу");
         Console.WriteLine("  read <номер> - показать полный текст задачи, статус и дату изменения");
+        Console.WriteLine("  undo - отменить последнюю команду");
+        Console.WriteLine("  redo - вернуть отменённую команду");
         Console.WriteLine("  exit - завершить работу программы");
     }
-}
 
+    public void Unexecute()
+    {
+    }
+}

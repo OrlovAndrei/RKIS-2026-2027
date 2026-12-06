@@ -2,23 +2,23 @@ using System;
 
 class ProfileCommand : ICommand
 {
-    public Profile? Profile { get; set; }
-    public string? ProfileFilePath { get; set; }
-
     public void Execute()
     {
-        if (Profile == null)
+        if (AppInfo.CurrentProfile == null)
         {
             Console.WriteLine("Пользователь не зарегистрирован.");
             return;
         }
 
-        Console.WriteLine(Profile.GetInfo());
+        Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
 
-        if (!string.IsNullOrEmpty(ProfileFilePath))
+        if (!string.IsNullOrEmpty(AppInfo.ProfileFilePath))
         {
-            FileManager.SaveProfile(Profile, ProfileFilePath);
+            FileManager.SaveProfile(AppInfo.CurrentProfile, AppInfo.ProfileFilePath);
         }
     }
-}
 
+    public void Unexecute()
+    {
+    }
+}

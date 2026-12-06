@@ -13,5 +13,8 @@ class UnknownCommand : ICommand
     {
         Console.WriteLine(Message);
     }
-}
 
+    public void Unexecute()
+    {
+    }
+}

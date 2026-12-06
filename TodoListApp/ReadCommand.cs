@@ -2,17 +2,11 @@ using System;
 
 class ReadCommand : ICommand
 {
-    public TodoList? TodoList { get; set; }
     public int Index { get; set; }
 
     public void Execute()
     {
-        if (TodoList == null)
-        {
-            return;
-        }
-
-        TodoItem? item = TodoList.GetItem(Index);
+        TodoItem? item = AppInfo.Todos.GetItem(Index);
         if (item != null)
         {
             Console.WriteLine($"Задача {Index + 1}:");
@@ -23,5 +17,8 @@ class ReadCommand : ICommand
             Console.WriteLine("Неверный номер задачи. Используйте: read <номер>");
         }
     }
-}
 
+    public void Unexecute()
+    {
+    }
+}
