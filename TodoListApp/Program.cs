@@ -1,107 +1,106 @@
-﻿        using System;
+﻿using System;
 
-        namespace TodoListApp
+namespace TodoListApp
+{
+    internal class Program
+    {
+        static void Main(string[] args)
         {
-            internal class Program
+            Console.WriteLine("Работу выполнили Фамилия1 и Фамилия2");
+
+            Console.Write("Введите имя: ");
+            string firstName = Console.ReadLine();
+
+            Console.Write("Введите фамилию: ");
+            string lastName = Console.ReadLine();
+
+            Console.Write("Введите год рождения: ");
+            string birthYearText = Console.ReadLine();
+
+            int birthYear = int.Parse(birthYearText);
+            int age = DateTime.Now.Year - birthYear;
+
+            Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+
+            // массив задач с небольшой начальной длиной
+            string[] todos = new string[2];
+            int todosCount = 0;
+
+            Console.WriteLine("Введите команду (help — список команд):");
+
+            while (true)
             {
-                static void Main(string[] args)
+                Console.Write("> ");
+                string input = Console.ReadLine();
+
+                if (input == null)
+                    break;
+
+                input = input.Trim();
+                if (input == "")
+                    continue;
+
+                string command = input.Split(' ')[0];
+
+                if (command == "help")
                 {
-                    // Вывод измененного текста из шага 7
-                    Console.WriteLine("Работу выполнили: Кудрявцев и Гапченко");
-                    Console.WriteLine(); // Пустая строка для красоты
-
-                    // Запрос имени
-                    Console.Write("Введите ваше имя: ");
-                    string firstName = Console.ReadLine() ?? string.Empty;
-
-                    // Запрос фамилии
-                    Console.Write("Введите вашу фамилию: ");
-                    string lastName = Console.ReadLine() ?? string.Empty;
-
-                    // Запрос года рождения
-                    Console.Write("Введите год рождения: ");
-                    string yearInput = Console.ReadLine() ?? string.Empty;
-
-                    // Преобразование года рождения в целое число и вычисление возраста
-                    if (int.TryParse(yearInput, out int birthYear))
+                    Console.WriteLine("Доступные команды:");
+                    Console.WriteLine("help — вывести список команд");
+                    Console.WriteLine("profile — вывести данные пользователя");
+                    Console.WriteLine("add \"текст задачи\" — добавить задачу");
+                    Console.WriteLine("view — вывести все задачи");
+                    Console.WriteLine("exit — завершить программу");
+                }
+                else if (command == "profile")
+                {
+                    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+                }
+                else if (command == "add")
+                {
+                    // из add "текст" извлекаем текст между кавычками
+                    string[] parts = input.Split('"');
+                    if (parts.Length < 2 || parts[1] == "")
                     {
-                        int currentYear = DateTime.Now.Year; // Текущий год
-                        int age = currentYear - birthYear;   // Вычисление возраста
+                        Console.WriteLine("Ошибка. Формат: add \"текст задачи\"");
+                        continue;
+                    }
 
-                        // Вывод итогового сообщения
-                        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
-                        string[] todos = new string[2];
-                        
-                        while (true)
+                    string taskText = parts[1];
+
+                    // если места не хватает — создаём массив в 2 раза длиннее
+                    if (todosCount == todos.Length)
+                    {
+                        string[] newTodos = new string[todos.Length * 2];
+                        for (int i = 0; i < todos.Length; i++)
                         {
-                            Console.Write("> ");
-                            string input = Console.ReadLine() ?? string.Empty;
-                            string command = input.Split(' ')[0];
+                            newTodos[i] = todos[i];
+                        }
+                        todos = newTodos;
+                    }
 
-                            if (command == "exit")
-                            {
-                                break;
-                            }
-                            else if (command == "help")
-                            {
-                                Console.WriteLine("help - список команд");
-                                Console.WriteLine("profile - данные пользователя");
-                                Console.WriteLine("add \"текст задачи\" - добавить задачу");
-                                Console.WriteLine("view - показать все задачи");
-                                Console.WriteLine("exit - выход");
-                            }
-                            else if (command == "profile")
-                            {
-                                Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
-                            }
-                            else if (command == "add")
-                            {
-                                string[] parts = input.Split('"');
-                                string task = parts[1];
-
-                                int freeIndex = -1;
-                                for (int i = 0; i < todos.Length; i++)
-                                {
-                                    if (todos[i] == null)
-                                    {
-                                        freeIndex = i;
-                                        break;
-                                    }
-                                }
-
-                                if (freeIndex == -1)
-                                {
-                                    string[] newTodos = new string[todos.Length * 2];
-                                    for (int i = 0; i < todos.Length; i++)
-                                    {
-                                        newTodos[i] = todos[i];
-                                    }
-                                    freeIndex = todos.Length;
-                                    todos = newTodos;
-                                }
-
-                                todos[freeIndex] = task;
-                            }
-                            else if (command == "view")
-                            {
-                                for (int i = 0; i < todos.Length; i++)
-                                {
-                                    if (todos[i] != null)
-                                    {
-                                        Console.WriteLine(todos[i]);
-                                    }
-                                }   
-                            }
+                    todos[todosCount] = taskText;
+                    todosCount++;
+                    Console.WriteLine("Задача добавлена.");
+                }
+                else if (command == "view")
+                {
+                    for (int i = 0; i < todos.Length; i++)
+                    {
+                        if (todos[i] != null && todos[i] != "")
+                        {
+                            Console.WriteLine($"{i} {todos[i]}");
                         }
                     }
-                    else
-                    {
-                        Console.WriteLine("Ошибка: год рождения должен быть числом.");
-                    }
-
-                    // Чтобы консоль не закрывалась сразу
-                    Console.WriteLine("Нажмите любую клавишу для выхода...");
-                    Console.ReadKey();
+                }
+                else if (command == "exit")
+                {
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Неизвестная команда. Введите help.");
                 }
             }
         }
+    }
+}
