@@ -13,6 +13,11 @@ class TodoList : IEnumerable<TodoItem>
         items = new List<TodoItem>();
     }
 
+    public TodoList(List<TodoItem> existingItems)
+    {
+        items = existingItems;
+    }
+
     public TodoItem this[int index]
     {
         get
