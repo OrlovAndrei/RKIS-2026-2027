@@ -30,6 +30,19 @@ class TodoList : IEnumerable<TodoItem>
         items.Add(item);
     }
 
+    public void Insert(int index, TodoItem item)
+    {
+        if (index < 0)
+        {
+            index = 0;
+        }
+        if (index > items.Count)
+        {
+            index = items.Count;
+        }
+        items.Insert(index, item);
+    }
+
     public bool Delete(int index)
     {
         if (index < 0 || index >= items.Count)
