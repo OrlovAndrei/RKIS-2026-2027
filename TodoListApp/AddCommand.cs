@@ -3,37 +3,60 @@ using System.Text;
 
 class AddCommand : ICommand
 {
-    public TodoList? TodoList { get; set; }
     public string? Text { get; set; }
     public bool IsMultiline { get; set; }
-    public string? TodoFilePath { get; set; }
+    public bool Succeeded { get; private set; }
+
+    private TodoItem? addedItem;
+    private int addedIndex = -1;
 
     public void Execute()
     {
-        if (TodoList == null)
+        Succeeded = false;
+
+        if (addedItem == null)
         {
-            return;
+            string? task = Text;
+
+            if (IsMultiline)
+            {
+                task = ReadMultilineText();
+            }
+
+            if (string.IsNullOrWhiteSpace(task))
+            {
+                Console.WriteLine("Неверный формат. Используйте: add \"текст задачи\" или add --multiline");
+                return;
+            }
+
+            addedItem = new TodoItem(task);
         }
 
-        string? task = Text;
+        AppInfo.Todos.Add(addedItem);
+        addedIndex = AppInfo.Todos.Count - 1;
 
-        if (IsMultiline)
+        if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
         {
-            task = ReadMultilineText();
+            FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
         }
 
-        if (string.IsNullOrWhiteSpace(task))
-        {
-            Console.WriteLine("Неверный формат. Используйте: add \"текст задачи\" или add --multiline");
-            return;
-        }
-
-        TodoList.Add(new TodoItem(task));
-        if (!string.IsNullOrEmpty(TodoFilePath))
-        {
-            FileManager.SaveTodos(TodoList, TodoFilePath);
-        }
+        Succeeded = true;
         Console.WriteLine("Задача успешно добавлена!");
+    }
+
+    public void Unexecute()
+    {
+        if (addedItem != null && addedIndex >= 0 && addedIndex < AppInfo.Todos.Count)
+        {
+            AppInfo.Todos.Delete(addedIndex);
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
+            {
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+            }
+
+            Console.WriteLine($"Отменено добавление задачи \"{addedItem.GetShortText()}\".");
+        }
     }
 
     private string ReadMultilineText()
@@ -61,4 +84,3 @@ class AddCommand : ICommand
         return sb.ToString();
     }
 }
-

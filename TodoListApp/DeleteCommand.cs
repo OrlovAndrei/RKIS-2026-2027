@@ -2,24 +2,26 @@ using System;
 
 class DeleteCommand : ICommand
 {
-    public TodoList? TodoList { get; set; }
     public int Index { get; set; }
-    public string? TodoFilePath { get; set; }
+    public bool Succeeded { get; private set; }
+
+    private TodoItem? deletedItem;
 
     public void Execute()
     {
-        if (TodoList == null)
-        {
-            return;
-        }
+        Succeeded = false;
 
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item != null && TodoList.Delete(Index))
+        TodoItem? item = AppInfo.Todos.GetItem(Index);
+        if (item != null && AppInfo.Todos.Delete(Index))
         {
-            if (!string.IsNullOrEmpty(TodoFilePath))
+            deletedItem = item;
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
             {
-                FileManager.SaveTodos(TodoList, TodoFilePath);
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
             }
+
+            Succeeded = true;
             Console.WriteLine($"Задача \"{item.GetShortText()}\" успешно удалена!");
         }
         else
@@ -27,5 +29,19 @@ class DeleteCommand : ICommand
             Console.WriteLine("Неверный номер задачи. Используйте: delete <номер>");
         }
     }
-}
 
+    public void Unexecute()
+    {
+        if (deletedItem != null)
+        {
+            AppInfo.Todos.Insert(Index, deletedItem);
+
+            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
+            {
+                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+            }
+
+            Console.WriteLine($"Возвращена удалённая задача \"{deletedItem.GetShortText()}\".");
+        }
+    }
+}
