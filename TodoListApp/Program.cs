@@ -65,7 +65,7 @@ namespace TodoListApp
                 }
                 else if (command == CommandProfile)
                 {
-                    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+                    ShowProfile();
                 }
                 else if (command == CommandAdd)
                 {
@@ -118,6 +118,11 @@ namespace TodoListApp
             Console.WriteLine("add \"текст задачи\" — добавить задачу");
             Console.WriteLine("view — вывести все задачи");
             Console.WriteLine("exit — завершить программу");
+        }
+
+        static void ShowProfile()
+        {
+            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
         }
 
         // Расширение массива задач
