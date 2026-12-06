@@ -7,10 +7,20 @@ namespace TodoList
     public static class FileManager
     {
         // 1. Проверка и создание папки
-        public static void EnsureDataDirectory(string dirPath)
-        {
+    public static void EnsureDataDirectory(string dirPath)
+    {
+       try
+       {
+          if (!Directory.Exists(dirPath))
+          {
             Directory.CreateDirectory(dirPath);
+          }
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Ошибка] Не удалось создать папку {dirPath}. Причина: {ex.Message}");
+        }
+    }
 
         // 2. Сохранение профиля
         public static void SaveProfile(Profile profile, string filePath)
