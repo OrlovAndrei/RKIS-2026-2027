@@ -7,6 +7,7 @@ class HelpCommand : ICommand
         Console.WriteLine("Список команд:");
         Console.WriteLine("  help - показать список доступных команд");
         Console.WriteLine("  profile - вывести данные пользователя");
+        Console.WriteLine("  profile --out (-o) - выйти из текущего профиля");
         Console.WriteLine("  add \"текст\" - добавить новую задачу");
         Console.WriteLine("  add --multiline (-m) - добавить многострочную задачу, ввод завершается строкой !end");
         Console.WriteLine("  view [флаги] - показать задачи в виде таблицы");

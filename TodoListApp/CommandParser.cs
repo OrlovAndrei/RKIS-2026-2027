@@ -10,9 +10,9 @@ static class CommandParser
         {
             return new HelpCommand();
         }
-        else if (input == "profile")
+        else if (input == "profile" || input.StartsWith("profile "))
         {
-            return new ProfileCommand();
+            return ParseProfile(input);
         }
         else if (input == "undo")
         {
@@ -52,6 +52,23 @@ static class CommandParser
         }
 
         return new UnknownCommand("Неизвестная команда. Введите help для списка команд.");
+    }
+
+    private static ICommand ParseProfile(string input)
+    {
+        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length == 1)
+        {
+            return new ProfileCommand { Logout = false };
+        }
+
+        if (parts.Length == 2 && (parts[1] == "--out" || parts[1] == "-o"))
+        {
+            return new ProfileCommand { Logout = true };
+        }
+
+        return new UnknownCommand("Неверный флаг для profile. Используйте: profile или profile --out (-o)");
     }
 
     private static ICommand ParseAdd(string input)
