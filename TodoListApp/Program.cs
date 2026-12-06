@@ -73,13 +73,7 @@ namespace TodoListApp
                 }
                 else if (command == CommandView)
                 {
-                    for (int i = 0; i < todos.Length; i++)
-                    {
-                        if (todos[i] != null && todos[i] != "")
-                        {
-                            Console.WriteLine($"{i} {todos[i]}");
-                        }
-                    }
+                    ViewTasks();
                 }
                 else if (command == CommandExit)
                 {
@@ -126,6 +120,17 @@ namespace TodoListApp
             todos[todosCount] = taskText;
             todosCount++;
             Console.WriteLine("Задача добавлена.");
+        }
+
+        static void ViewTasks()
+        {
+            for (int i = 0; i < todos.Length; i++)
+            {
+                if (todos[i] != null && todos[i] != "")
+                {
+                    Console.WriteLine($"{i} {todos[i]}");
+                }
+            }
         }
 
         // Расширение массива задач
