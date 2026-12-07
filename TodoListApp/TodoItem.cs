@@ -23,6 +23,14 @@ namespace TodoListApp
             LastUpdate = DateTime.Now;
         }
 
+        // Конструктор для восстановления задачи из файла
+        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        {
+            Text = text;
+            IsDone = isDone;
+            LastUpdate = lastUpdate;
+        }
+
         // Отмечает задачу выполненной и обновляет дату
         public void MarkDone()
         {

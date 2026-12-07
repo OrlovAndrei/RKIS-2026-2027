@@ -20,6 +20,12 @@ namespace TodoListApp
         private TodoItem[] _items = new TodoItem[InitialCapacity];
         private int _count = 0;
 
+        // Количество задач в списке
+        public int Count
+        {
+            get { return _count; }
+        }
+
         // Добавляет задачу в список
         public void Add(TodoItem item)
         {
