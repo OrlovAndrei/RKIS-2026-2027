@@ -63,15 +63,20 @@ namespace TodoListApp
             Console.WriteLine("Работу выполнили Кудрявцев и Гапченко");
 
             Console.Write("Введите имя: ");
-            firstName = Console.ReadLine();
+            firstName = Console.ReadLine() ?? "";
 
             Console.Write("Введите фамилию: ");
-            lastName = Console.ReadLine();
+            lastName = Console.ReadLine() ?? "";
 
             Console.Write("Введите год рождения: ");
             string birthYearText = Console.ReadLine();
 
-            birthYear = int.Parse(birthYearText);
+            if (!int.TryParse(birthYearText, out birthYear))
+            {
+                Console.WriteLine("Ошибка. Год рождения должен быть числом.");
+                return;
+            }
+
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
