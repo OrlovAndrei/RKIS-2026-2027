@@ -6,12 +6,8 @@ namespace TodoListApp
     internal class Program
     {
         // Константы вместо «магических» значений
-        const int InitialCapacity = 2;
-        const int GrowthFactor = 2;
         const char CommandSeparator = ' ';
         const char QuoteChar = '"';
-        const string StatusDoneText = "сделано";
-        const string StatusNotDoneText = "не сделано";
         const string LongFlagPrefix = "--";
         const string ShortFlagPrefix = "-";
         const string MultilinePrompt = "> ";
@@ -19,8 +15,6 @@ namespace TodoListApp
         const char NewLineChar = '\n';
         const string FlagMultiline = "--multiline";
         const char FlagMultilineShort = 'm';
-        const int MaxTextLength = 30;
-        const string TextTruncationSuffix = "...";
         const string FlagIndex = "--index";
         const char FlagIndexShort = 'i';
         const string FlagStatus = "--status";
@@ -29,13 +23,6 @@ namespace TodoListApp
         const char FlagUpdateDateShort = 'd';
         const string FlagAll = "--all";
         const char FlagAllShort = 'a';
-        const string IndexHeader = "Индекс";
-        const string TextHeader = "Задача";
-        const string StatusHeader = "Статус";
-        const string DateHeader = "Дата изменения";
-        const string ColumnSeparator = " | ";
-        const string ReadStatusDoneText = "выполнена";
-        const string ReadStatusNotDoneText = "не выполнена";
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -52,12 +39,6 @@ namespace TodoListApp
 
         // Список задач
         static TodoList todoList = new TodoList();
-
-        // Массивы задач
-        static string[] todos = new string[InitialCapacity];
-        static bool[] statuses = new bool[InitialCapacity];
-        static DateTime[] dates = new DateTime[InitialCapacity];
-        static int todosCount = 0;
 
         static void Main(string[] args)
         {
@@ -284,19 +265,6 @@ namespace TodoListApp
             return text.ToString();
         }
 
-        // Заменяет переводы строк пробелами и обрезает текст до MaxTextLength символов
-        static string ShortenText(string text)
-        {
-            if (text == null)
-                return "";
-
-            string singleLine = text.Replace(NewLineChar, ' ');
-            if (singleLine.Length > MaxTextLength)
-                return singleLine.Substring(0, MaxTextLength) + TextTruncationSuffix;
-
-            return singleLine;
-        }
-
         // Берёт индекс из команды (второе слово), проверяет, что это число и что такая задача есть
         static bool TryGetIndex(string input, out int index)
         {
@@ -324,27 +292,6 @@ namespace TodoListApp
                 return;
 
             Console.WriteLine(todoList.GetItem(index).GetFullInfo());
-        }
-
-        // Расширение всех массивов синхронно
-        static void ExpandArrays()
-        {
-            int newCapacity = todos.Length * GrowthFactor;
-
-            string[] newTodos = new string[newCapacity];
-            bool[] newStatuses = new bool[newCapacity];
-            DateTime[] newDates = new DateTime[newCapacity];
-
-            for (int i = 0; i < todos.Length; i++)
-            {
-                newTodos[i] = todos[i];
-                newStatuses[i] = statuses[i];
-                newDates[i] = dates[i];
-            }
-
-            todos = newTodos;
-            statuses = newStatuses;
-            dates = newDates;
         }
     }
 }
