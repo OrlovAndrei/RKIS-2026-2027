@@ -18,9 +18,7 @@ namespace TodoListApp
                 return;
             }
 
-            TodoItem item = TodoList[Index];
-
-            item.SetStatus(TodoStatus.Completed);
+            TodoList.SetStatus(Index, TodoStatus.Completed);
             FileManager.SaveTodos(TodoList, TodoFilePath);
         }
     }

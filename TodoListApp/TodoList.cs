@@ -44,6 +44,15 @@ namespace TodoListApp
             _items.RemoveAt(index);
         }
 
+        // Изменяет статус задачи по индексу
+        public void SetStatus(int index, TodoStatus status)
+        {
+            if (index < 0 || index >= _items.Count)
+                return;
+
+            _items[index].SetStatus(status);
+        }
+
         // Выводит задачи в виде таблицы, набор колонок зависит от флагов
         public void View(bool showIndex, bool showStatus, bool showDate)
         {
