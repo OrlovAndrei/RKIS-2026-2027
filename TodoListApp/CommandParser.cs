@@ -1,0 +1,211 @@
+using System;
+
+public static class CommandParser
+{
+    private const int SplitLimit = 2;
+    private const int IndexOffset = 1;
+
+    private const string CmdHelp = "help";
+    private const string CmdProfile = "profile";
+    private const string CmdAdd = "add";
+    private const string CmdView = "view";
+    private const string CmdRead = "read";
+    private const string CmdDone = "done";
+    private const string CmdDelete = "delete";
+    private const string CmdUpdate = "update";
+    private const string CmdExit = "exit";
+
+    private const string FlagMultiline = "--multiline";
+    private const string FlagMultilineAlt = "--multi-line";
+    private const string FlagMultilineShort = "-m";
+
+    private const string FlagIndex = "--index";
+    private const string FlagStatus = "--status";
+    private const string FlagUpdateDate = "--update-date";
+    private const string FlagAll = "--all";
+
+    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    {
+        if (string.IsNullOrWhiteSpace(inputString))
+        {
+            return new MessageCommand();
+        }
+
+        string[] parts = inputString.Trim().Split(' ', SplitLimit, StringSplitOptions.RemoveEmptyEntries);
+        string action = parts[0].ToLower();
+        string arguments = parts.Length > 1 ? parts[1].Trim() : string.Empty;
+
+        switch (action)
+        {
+            case CmdHelp:
+                return new HelpCommand();
+
+            case CmdProfile:
+                return new ProfileCommand { Profile = profile };
+
+            case CmdAdd:
+                return ParseAdd(arguments, todoList);
+
+            case CmdView:
+                return ParseView(arguments, todoList);
+
+            case CmdRead:
+                if (!TryParseIndex(arguments, out int readIdx, out string readErr))
+                    return new MessageCommand { Message = readErr };
+                return new ReadCommand { TodoList = todoList, Index = readIdx };
+
+            case CmdDone:
+                if (!TryParseIndex(arguments, out int doneIdx, out string doneErr))
+                    return new MessageCommand { Message = doneErr };
+                return new DoneCommand { TodoList = todoList, Index = doneIdx };
+
+            case CmdDelete:
+                if (!TryParseIndex(arguments, out int delIdx, out string delErr))
+                    return new MessageCommand { Message = delErr };
+                return new DeleteCommand { TodoList = todoList, Index = delIdx };
+
+            case CmdUpdate:
+                return ParseUpdate(arguments, todoList);
+
+            case CmdExit:
+                return new ExitCommand();
+
+            default:
+                return new MessageCommand { Message = $"Неизвестная команда. Введите {CmdHelp}." };
+        }
+    }
+
+    private static ICommand ParseAdd(string arguments, TodoList todoList)
+    {
+        string normalized = arguments.Trim().ToLower();
+        bool isMultiline = normalized == FlagMultiline ||
+                           normalized == FlagMultilineAlt ||
+                           normalized == FlagMultilineShort;
+
+        return new AddCommand
+        {
+            TodoList = todoList,
+            IsMultiline = isMultiline,
+            Text = isMultiline ? string.Empty : ExtractTaskText(arguments)
+        };
+    }
+
+    private static ICommand ParseView(string arguments, TodoList todoList)
+    {
+        bool showIndex = false;
+        bool showDone = false;
+        bool showDate = false;
+
+        if (!string.IsNullOrWhiteSpace(arguments))
+        {
+            string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string rawToken in tokens)
+            {
+                string token = rawToken.ToLower();
+
+                if (token.StartsWith("--"))
+                {
+                    switch (token)
+                    {
+                        case FlagIndex:
+                            showIndex = true;
+                            break;
+                        case FlagStatus:
+                            showDone = true;
+                            break;
+                        case FlagUpdateDate:
+                            showDate = true;
+                            break;
+                        case FlagAll:
+                            showIndex = true;
+                            showDone = true;
+                            showDate = true;
+                            break;
+                        default:
+                            return new MessageCommand { Message = $"Неизвестный флаг: {rawToken}" };
+                    }
+                }
+                else if (token.StartsWith("-") && token.Length > 1)
+                {
+                    for (int i = 1; i < token.Length; i++)
+                    {
+                        switch (token[i])
+                        {
+                            case 'i':
+                                showIndex = true;
+                                break;
+                            case 's':
+                                showDone = true;
+                                break;
+                            case 'd':
+                                showDate = true;
+                                break;
+                            case 'a':
+                                showIndex = true;
+                                showDone = true;
+                                showDate = true;
+                                break;
+                            default:
+                                return new MessageCommand { Message = $"Неизвестный флаг: -{token[i]}" };
+                        }
+                    }
+                }
+                else
+                {
+                    return new MessageCommand { Message = $"Некорректный параметр: {rawToken}" };
+                }
+            }
+        }
+
+        return new ViewCommand
+        {
+            TodoList = todoList,
+            ShowIndex = showIndex,
+            ShowDone = showDone,
+            ShowDate = showDate
+        };
+    }
+
+    private static ICommand ParseUpdate(string arguments, TodoList todoList)
+    {
+        string[] parts = arguments.Split(' ', SplitLimit, StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length < SplitLimit)
+        {
+            return new MessageCommand { Message = $"Неверный формат. Используйте: {CmdUpdate} <idx> \"новый текст\"" };
+        }
+
+        if (!TryParseIndex(parts[0], out int index, out string error))
+        {
+            return new MessageCommand { Message = error };
+        }
+
+        return new UpdateCommand
+        {
+            TodoList = todoList,
+            Index = index,
+            NewText = ExtractTaskText(parts[1])
+        };
+    }
+
+    private static bool TryParseIndex(string? rawIndex, out int arrayIndex, out string errorMessage)
+    {
+        arrayIndex = -1;
+        errorMessage = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(rawIndex) || !int.TryParse(rawIndex.Trim(), out int userIndex))
+        {
+            errorMessage = "Укажите корректный номер задачи.";
+            return false;
+        }
+
+        arrayIndex = userIndex - IndexOffset;
+        return true;
+    }
+
+    private static string ExtractTaskText(string? rawText)
+    {
+        return (rawText ?? string.Empty).Trim().Trim('"').Trim();
+    }
+}
