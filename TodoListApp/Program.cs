@@ -224,7 +224,8 @@ namespace TodoListApp
 
         static void MarkTaskDone(string input)
         {
-            int index = int.Parse(input.Split(CommandSeparator)[1]);
+            if (!TryGetIndex(input, out int index))
+                return;
 
             statuses[index] = true;
             dates[index] = DateTime.Now;
@@ -232,7 +233,8 @@ namespace TodoListApp
 
         static void DeleteTask(string input)
         {
-            int index = int.Parse(input.Split(CommandSeparator)[1]);
+            if (!TryGetIndex(input, out int index))
+                return;
 
             // сдвигаем элементы всех массивов после удаляемого влево на одну позицию
             for (int i = index; i < todosCount - 1; i++)
@@ -247,8 +249,15 @@ namespace TodoListApp
 
         static void UpdateTask(string input)
         {
-            int index = int.Parse(input.Split(CommandSeparator)[1]);
-            string newText = input.Split(QuoteChar)[1];
+            if (!TryGetIndex(input, out int index))
+                return;
+
+            string newText = ExtractQuotedText(input);
+            if (newText == null)
+            {
+                Console.WriteLine("Ошибка. Формат: update <idx> \"новый текст\"");
+                return;
+            }
 
             todos[index] = newText;
             dates[index] = DateTime.Now;
@@ -319,6 +328,27 @@ namespace TodoListApp
                 return singleLine.Substring(0, MaxTextLength) + TextTruncationSuffix;
 
             return singleLine;
+        }
+
+        // Берёт индекс из команды (второе слово), проверяет, что это число и что такая задача есть
+        static bool TryGetIndex(string input, out int index)
+        {
+            index = -1;
+            string[] parts = input.Split(CommandSeparator);
+
+            if (parts.Length < 2 || !int.TryParse(parts[1], out index))
+            {
+                Console.WriteLine("Ошибка. Укажите индекс задачи числом.");
+                return false;
+            }
+
+            if (index < 0 || index >= todosCount)
+            {
+                Console.WriteLine("Ошибка. Задачи с таким индексом нет.");
+                return false;
+            }
+
+            return true;
         }
 
         // Расширение всех массивов синхронно
