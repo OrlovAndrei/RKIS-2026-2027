@@ -19,6 +19,16 @@ namespace TodoListApp
         const char NewLineChar = '\n';
         const string FlagMultiline = "--multiline";
         const char FlagMultilineShort = 'm';
+        const int MaxTextLength = 30;
+        const string TextTruncationSuffix = "...";
+        const string FlagIndex = "--index";
+        const char FlagIndexShort = 'i';
+        const string FlagStatus = "--status";
+        const char FlagStatusShort = 's';
+        const string FlagUpdateDate = "--update-date";
+        const char FlagUpdateDateShort = 'd';
+        const string FlagAll = "--all";
+        const char FlagAllShort = 'a';
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -88,7 +98,7 @@ namespace TodoListApp
                 }
                 else if (command == CommandView)
                 {
-                    ViewTasks();
+                    ViewTasks(input);
                 }
                 else if (command == CommandDone)
                 {
@@ -160,12 +170,29 @@ namespace TodoListApp
             Console.WriteLine("Задача добавлена.");
         }
 
-        static void ViewTasks()
+        static void ViewTasks(string input)
         {
+            bool showAll = HasFlag(input, FlagAll, FlagAllShort);
+            bool showIndex = showAll || HasFlag(input, FlagIndex, FlagIndexShort);
+            bool showStatus = showAll || HasFlag(input, FlagStatus, FlagStatusShort);
+            bool showDate = showAll || HasFlag(input, FlagUpdateDate, FlagUpdateDateShort);
+
             for (int i = 0; i < todosCount; i++)
             {
-                string statusText = statuses[i] ? StatusDoneText : StatusNotDoneText;
-                Console.WriteLine($"{i} {todos[i]} {statusText} {dates[i]}");
+                string line = "";
+
+                if (showIndex)
+                    line += i + " ";
+
+                line += ShortenText(todos[i]);
+
+                if (showStatus)
+                    line += " " + (statuses[i] ? StatusDoneText : StatusNotDoneText);
+
+                if (showDate)
+                    line += " " + dates[i];
+
+                Console.WriteLine(line);
             }
         }
 
@@ -253,6 +280,19 @@ namespace TodoListApp
             }
 
             return text.ToString();
+        }
+
+        // Заменяет переводы строк пробелами и обрезает текст до MaxTextLength символов
+        static string ShortenText(string text)
+        {
+            if (text == null)
+                return "";
+
+            string singleLine = text.Replace(NewLineChar, ' ');
+            if (singleLine.Length > MaxTextLength)
+                return singleLine.Substring(0, MaxTextLength) + TextTruncationSuffix;
+
+            return singleLine;
         }
 
         // Расширение всех массивов синхронно
