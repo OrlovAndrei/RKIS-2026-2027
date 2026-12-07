@@ -1,10 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 
 // Класс задачи: хранит данные и умеет сам их менять и описывать
 class TodoItem
 {
     // Максимальная длина текста задачи в кратком выводе
-    private const int MaxShortTextLength = 30;
+    public const int MaxShortTextLength = 30;
 
     public string Text { get; private set; }
     public bool IsDone { get; private set; }
@@ -31,7 +32,7 @@ class TodoItem
         LastUpdate = DateTime.Now;
     }
 
-    // Только текст в одну строку, обрезанный до 30 символов (нужен для view с флагами)
+    // Только текст в одну строку, обрезанный до 30 символов
     public string GetShortText()
     {
         if (string.IsNullOrEmpty(Text))
@@ -68,15 +69,137 @@ class TodoItem
     }
 }
 
+// Список задач на основе обычного массива, который сам увеличивается при переполнении
+class TodoList
+{
+    private TodoItem[] items = new TodoItem[2];
+    private int count = 0;
+
+    // Сколько задач сейчас в списке (а не размер массива)
+    public int Count
+    {
+        get { return count; }
+    }
+
+    // Добавляет задачу; если массив заполнен — увеличивает его
+    public void Add(TodoItem item)
+    {
+        if (count == items.Length)
+        {
+            items = IncreaseArray(items, item);
+        }
+        else
+        {
+            items[count] = item;
+        }
+
+        count++;
+    }
+
+    // Удаляет задачу по индексу (с 0), сдвигая остальные влево
+    public void Delete(int index)
+    {
+        if (index < 0 || index >= count)
+            throw new ArgumentOutOfRangeException(nameof(index));
+
+        for (int i = index; i < count - 1; i++)
+            items[i] = items[i + 1];
+
+        items[count - 1] = null!;
+        count--;
+    }
+
+    // Возвращает задачу по индексу (с 0)
+    public TodoItem GetItem(int index)
+    {
+        if (index < 0 || index >= count)
+            throw new ArgumentOutOfRangeException(nameof(index));
+
+        return items[index];
+    }
+
+    // Выводит задачи таблицей; колонки зависят от флагов (колонка "Задача" есть всегда)
+    public void View(bool showIndex, bool showDone, bool showDate)
+    {
+        if (count == 0)
+        {
+            Console.WriteLine("Список задач пуст.");
+            return;
+        }
+
+        const int indexWidth = 4;
+        const int textWidth = TodoItem.MaxShortTextLength;
+        const int statusWidth = 12; // длина "Не выполнено"
+        const int dateWidth = 19;   // длина "dd.MM.yyyy HH:mm:ss"
+
+        // Заголовок
+        List<string> header = new List<string>();
+        if (showIndex) header.Add("№".PadRight(indexWidth));
+        header.Add("Задача".PadRight(textWidth));
+        if (showDone) header.Add("Статус".PadRight(statusWidth));
+        if (showDate) header.Add("Дата".PadRight(dateWidth));
+
+        string headerLine = string.Join(" | ", header);
+        Console.WriteLine(headerLine);
+        Console.WriteLine(new string('-', headerLine.Length));
+
+        // Строки
+        for (int i = 0; i < count; i++)
+        {
+            TodoItem item = items[i];
+            List<string> row = new List<string>();
+
+            if (showIndex) row.Add((i + 1).ToString().PadRight(indexWidth));
+            row.Add(item.GetShortText().PadRight(textWidth));
+            if (showDone) row.Add(item.GetStatusText().PadRight(statusWidth));
+            if (showDate) row.Add(item.GetDateText().PadRight(dateWidth));
+
+            Console.WriteLine(string.Join(" | ", row));
+        }
+    }
+
+    // Создаёт массив вдвое больше, копирует в него задачи и кладёт новую задачу следом.
+    // Возвращает новый массив. Используется только внутри класса.
+    private TodoItem[] IncreaseArray(TodoItem[] items, TodoItem item)
+    {
+        TodoItem[] bigger = new TodoItem[items.Length * 2];
+
+        for (int i = 0; i < items.Length; i++)
+            bigger[i] = items[i];
+
+        bigger[items.Length] = item;
+        return bigger;
+    }
+}
+
+// Данные пользователя
+class Profile
+{
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public int BirthYear { get; set; }
+
+    public Profile(string firstName, string lastName, int birthYear)
+    {
+        FirstName = firstName;
+        LastName = lastName;
+        BirthYear = birthYear;
+    }
+
+    // "Имя Фамилия, возраст N"
+    public string GetInfo()
+    {
+        int age = DateTime.Now.Year - BirthYear;
+        return $"{FirstName} {LastName}, возраст {age}";
+    }
+}
+
 class Program
 {
-    static string name = "";
-    static string lastName = "";
-    static int yearOfBirth;
     static int year = DateTime.Now.Year;
 
-    // Все задачи хранятся в одном списке объектов TodoItem
-    static List<TodoItem> todos = new List<TodoItem>();
+    static Profile profile = new Profile("", "", 0);
+    static TodoList todoList = new TodoList();
 
     static void Main()
     {
@@ -89,15 +212,15 @@ class Program
     static void RegisterUser()
     {
         Console.Write("Введите свое имя: ");
-        name = Console.ReadLine() ?? "";
+        string firstName = Console.ReadLine() ?? "";
 
         Console.Write("Введите свою фамилию: ");
-        lastName = Console.ReadLine() ?? "";
+        string lastName = Console.ReadLine() ?? "";
 
-        yearOfBirth = ReadYearOfBirth();
+        int birthYear = ReadYearOfBirth();
 
-        int age = year - yearOfBirth;
-        Console.WriteLine($"Добавлен пользователь с именем: {name} {lastName}\nВ возрасте: {age}");
+        profile = new Profile(firstName, lastName, birthYear);
+        Console.WriteLine($"Добавлен пользователь: {profile.GetInfo()}");
     }
 
     static int ReadYearOfBirth()
@@ -135,7 +258,7 @@ class Program
                     break;
 
                 case "profile":
-                    PrintProfile();
+                    Console.WriteLine(profile.GetInfo());
                     break;
 
                 case "view":
@@ -176,10 +299,10 @@ class Program
     static void PrintHelp()
     {
         Console.WriteLine("help — выводит это сообщение.");
-        Console.WriteLine("profile — выводит данные пользователя в формате: <Имя> <Фамилия>, <Год рождения>.");
+        Console.WriteLine("profile — выводит данные пользователя в формате: <Имя> <Фамилия>, возраст <N>.");
         Console.WriteLine("add \"текст задачи\" — добавляет новую задачу (текст обязательно в кавычках).");
         Console.WriteLine("add --multiline (-m) — многострочный режим: вводите строки, завершение — !end. Все строки сохраняются как одна задача.");
-        Console.WriteLine("view — выводит только тексты задач (обрезаются до 30 символов).");
+        Console.WriteLine("view — выводит таблицу только с текстами задач (обрезаются до 30 символов).");
         Console.WriteLine("view [флаги] — флаги можно комбинировать (view -i -s, view -is, view --all):");
         Console.WriteLine("    --index, -i        показывать индекс задачи");
         Console.WriteLine("    --status, -s       показывать статус задачи");
@@ -190,11 +313,6 @@ class Program
         Console.WriteLine("delete <index> — удаление задачи.");
         Console.WriteLine("read <index> — выводит полный текст задачи, статус и дату последнего изменения.");
         Console.WriteLine("exit - завершает цикл и останавливает выполнение программы.");
-    }
-
-    static void PrintProfile()
-    {
-        Console.WriteLine($"{name} {lastName}, {yearOfBirth}");
     }
 
     // ---------- add ----------
@@ -259,11 +377,11 @@ class Program
         SaveTask(string.Join("\n", lines));
     }
 
-    // Общая логика добавления: создаём объект TodoItem и кладём его в список
+    // Общая логика добавления: создаём TodoItem и кладём его в TodoList
     static void SaveTask(string task)
     {
         TodoItem item = new TodoItem(task);
-        todos.Add(item);
+        todoList.Add(item);
         Console.WriteLine($"Добавлено: {item.GetShortText()}");
     }
 
@@ -274,32 +392,7 @@ class Program
         if (!TryParseViewFlags(flagsArg, out bool showIndex, out bool showStatus, out bool showDate))
             return;
 
-        if (todos.Count == 0)
-        {
-            Console.WriteLine("Список задач пуст.");
-            return;
-        }
-
-        for (int i = 0; i < todos.Count; i++)
-        {
-            TodoItem item = todos[i];
-
-            // Собираем строку из тех частей, которые запросил пользователь
-            string line = "";
-
-            if (showIndex)
-                line += $"[{i + 1}] ";
-
-            line += item.GetShortText();
-
-            if (showStatus)
-                line += $" | {item.GetStatusText()}";
-
-            if (showDate)
-                line += $" | {item.GetDateText()}";
-
-            Console.WriteLine(line);
-        }
+        todoList.View(showIndex, showStatus, showDate);
     }
 
     // Разбор флагов команды view. Без флагов — все false (выводится только текст)
@@ -397,7 +490,7 @@ class Program
         if (!TryGetIndex(arg, out int index))
             return;
 
-        todos[index].MarkDone();
+        todoList.GetItem(index).MarkDone();
     }
 
     // Выводит одну задачу целиком через GetFullInfo()
@@ -406,7 +499,7 @@ class Program
         if (!TryGetIndex(arg, out int index))
             return;
 
-        Console.WriteLine($"[{index + 1}] {todos[index].GetFullInfo()}");
+        Console.WriteLine($"[{index + 1}] {todoList.GetItem(index).GetFullInfo()}");
     }
 
     static void DeleteTask(string arg)
@@ -414,8 +507,7 @@ class Program
         if (!TryGetIndex(arg, out int index))
             return;
 
-        // RemoveAt удаляет элемент и сдвигает все оставшиеся влево
-        todos.RemoveAt(index);
+        todoList.Delete(index);
     }
 
     static void UpdateTask(string arg)
@@ -431,20 +523,20 @@ class Program
         if (!TryGetIndex(parts[0], out int index))
             return;
 
-        todos[index].UpdateText(parts[1].Trim());
+        todoList.GetItem(index).UpdateText(parts[1].Trim());
     }
 
     // Переводит введённый номер (с 1) в индекс списка (с 0) через TryParse
     static bool TryGetIndex(string? input, out int index)
     {
-        if (int.TryParse(input, out int number) && number >= 1 && number <= todos.Count)
+        if (int.TryParse(input, out int number) && number >= 1 && number <= todoList.Count)
         {
             index = number - 1;
             return true;
         }
 
         index = -1;
-        Console.WriteLine($"Ошибка: введите номер задачи от 1 до {todos.Count}.");
+        Console.WriteLine($"Ошибка: введите номер задачи от 1 до {todoList.Count}.");
         return false;
     }
 }
