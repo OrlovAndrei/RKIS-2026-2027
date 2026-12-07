@@ -27,6 +27,15 @@ class TodoItem
         _lastUpdate = DateTime.Now;
     }
 
+    // Второй конструктор — восстановления задачи из файла (Лекция 8).
+    // При загрузке сохранённого списка из todo.csv мы знаем все три поля, поэтому подставляем их сразу, а не создаём задачу заново
+    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    {
+        _text = text;
+        _isDone = isDone;
+        _lastUpdate = lastUpdate;
+    }
+
     // Методы
 
     // Отмечает задачу выполненной и обновляет дату
