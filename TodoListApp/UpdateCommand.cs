@@ -13,12 +13,13 @@ namespace TodoListApp
 
         public void Execute()
         {
-            TodoItem item = TodoList.GetItem(Index);
-            if (item == null)
+            if (Index < 0 || Index >= TodoList.Count)
             {
                 Console.WriteLine(TaskNotFoundMessage);
                 return;
             }
+
+            TodoItem item = TodoList[Index];
 
             item.UpdateText(Text);
             FileManager.SaveTodos(TodoList, TodoFilePath);

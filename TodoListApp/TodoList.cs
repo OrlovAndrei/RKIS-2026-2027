@@ -24,6 +24,12 @@ namespace TodoListApp
             get { return _items.Count; }
         }
 
+        // Индексатор: доступ к задаче по индексу
+        public TodoItem this[int index]
+        {
+            get { return _items[index]; }
+        }
+
         // Добавляет задачу в список
         public void Add(TodoItem item)
         {
@@ -37,15 +43,6 @@ namespace TodoListApp
                 return;
 
             _items.RemoveAt(index);
-        }
-
-        // Возвращает задачу по индексу или null, если такой задачи нет
-        public TodoItem GetItem(int index)
-        {
-            if (index < 0 || index >= _items.Count)
-                return null;
-
-            return _items[index];
         }
 
         // Выводит задачи в виде таблицы, набор колонок зависит от флагов

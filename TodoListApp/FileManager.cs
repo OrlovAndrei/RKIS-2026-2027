@@ -57,7 +57,7 @@ namespace TodoListApp
 
             for (int i = 0; i < todos.Count; i++)
             {
-                TodoItem item = todos.GetItem(i);
+                TodoItem item = todos[i];
                 string isDoneText = item.IsDone ? TrueText : FalseText;
                 string dateText = item.LastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
 
