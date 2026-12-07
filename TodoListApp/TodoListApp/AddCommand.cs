@@ -1,11 +1,11 @@
 ﻿using System;
 
-// AddCommand — команда add (Лекция 7 «Наследование, интерфейсы»).
+// AddCommand — команда add
 // Реализует интерфейс ICommand и добавляет задачу в список.
 // Флаг --multiline оформлен как свойство bool, текст задачи — как свойство string.
 class AddCommand : ICommand
 {
-    private const string EndMarker = "!end"; // признак конца многострочного ввода
+    private const string EndMarker = "!end";
 
     // Список задач, с которым работает команда
     public TodoList TodoList { get; }
@@ -43,7 +43,7 @@ class AddCommand : ICommand
 
         Console.WriteLine($"Задача добавлена: {Text}");
    
-        // После изменения списка сохраняем задачи в файл (Лекция 8)
+        // После изменения списка сохраняем задачи в файл
         FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
     }
 
@@ -62,8 +62,6 @@ class AddCommand : ICommand
             if (line == null || line.Trim() == EndMarker)
                 break;
 
-            // Перед каждой новой строкой добавляем перевод строки \n
-            // (кроме самой первой — она идёт без разделителя).
             if (result != "")
                 result += "\n";
 
@@ -80,5 +78,8 @@ class AddCommand : ICommand
         TodoList.Add(new TodoItem(result));
 
         Console.WriteLine($"Задача добавлена: {result}");
+
+        // После изменения списка сохраняем задачи в файл
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
     }
 }
