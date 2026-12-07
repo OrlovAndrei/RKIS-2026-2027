@@ -51,4 +51,56 @@ static class FileManager
     {
         return "\"" + text.Replace("\"", "\"\"").Replace("\n", "\\n") + "\"";
     }
+
+    // Загружает задачи из CSV-файла и собирает из них новый TodoList (Лекция 8).
+    // Формат строки: Index;Text;IsDone;LastUpdate
+    public static TodoList LoadTodos(string filePath)
+    {
+        TodoList todos = new TodoList();
+
+        // Перед чтением проверяем, что файл существует
+        if (!File.Exists(filePath))
+            return todos;
+
+        string[] lines = File.ReadAllLines(filePath);
+
+        foreach (string line in lines)
+        {
+            // Пустые строки пропускаем (например, в только что созданном файле)
+            if (line == "")
+                continue;
+
+            string[] parts = line.Split(';');
+
+            if (parts.Length < 4)
+                continue; // битая строка — пропускаем
+
+            // Статус и дата всегда последние два столбца
+            int last = parts.Length - 1;
+            string dateText = parts[last];
+            string doneText = parts[last - 1];
+
+            // parts[0] — индекс, он не нужен: задачи добавляются по порядку.
+            // Текст может содержать ';' — склеиваем средние части обратно
+            string escapedText = parts[1];
+            for (int i = 2; i <= last - 2; i++)
+                escapedText = escapedText + ";" + parts[i];
+
+            bool isDone = bool.Parse(doneText);
+            DateTime lastUpdate = DateTime.Parse(dateText);
+            string text = UnescapeCsv(escapedText);
+
+            // Восстановление через второй конструктор TodoItem
+            todos.Add(new TodoItem(text, isDone, lastUpdate));
+        }
+
+        return todos;
+    }
+
+    // Обратное преобразование текста задачи из CSV:
+    // снимает обрамляющие кавычки, возвращает переносы и удвоенные кавычки
+    private static string UnescapeCsv(string text)
+    {
+        return text.Trim('"').Replace("\\n", "\n").Replace("\"\"", "\"");
+    }
 }

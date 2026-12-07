@@ -25,6 +25,13 @@ class Program
         if (!File.Exists(FileManager.TodoFilePath))
             File.WriteAllText(FileManager.TodoFilePath, "");
 
+        // Загружаем сохранённые задачи (Лекция 8).
+        // Если файл пустой или его нет — останется пустой список
+        list = FileManager.LoadTodos(FileManager.TodoFilePath);
+
+        if (list.Count > 0)
+            Console.WriteLine($"Загружено задач из файла: {list.Count}");
+
         Console.WriteLine("Работу выполнили Талаева и Хрустель");
         Console.WriteLine();
 
