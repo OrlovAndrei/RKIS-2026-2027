@@ -8,20 +8,6 @@ namespace TodoAppList
     {
         static short MAX_FLAGS = 10;
         
-        static void CmdHelp()
-        {
-            Console.WriteLine("Доступные команды:");
-            Console.WriteLine("add \"Текст задачи\" - добавить новую задачу (-m,--multiline) -- многострочный ввод");
-            Console.WriteLine("delete Номер задачи - удалить задачу");
-            Console.WriteLine("done Номер задачи - пометить задачу как выполненную");
-            Console.WriteLine("update Номер задачи \"Новый текст\" - обновить текст задачи");
-            Console.WriteLine("read Номер задачи - получить полный текст задачи");
-            Console.WriteLine("view - посмотреть текущие задачи (-i,--index)--выводить номера задач,(-s,--status)--выводить статус задач");
-            Console.WriteLine("(-u,--update-date)--выводить дату посл. изменения,(-a,--all)--выводить всю доп. информацию");
-            Console.WriteLine("profile - получить данные пользователя");
-            Console.WriteLine("help - помощь");
-            Console.WriteLine("exit - выход");
-        }
         
         static void Main(string[] args)
         
@@ -40,6 +26,7 @@ namespace TodoAppList
             Console.WriteLine($"Новый пользователь {firstName} {lastName}, его возраст {age} лет.");
 
             Profile profile = new Profile(firstName,lastName,birthYear);
+            TodoList TaskLisk = new TodoList();
 
             while (true)
             {
@@ -125,7 +112,7 @@ namespace TodoAppList
                         bool showIndex = flags.Contains("i") || flags.Contains("a");
                         bool showDone = flags.Contains("s") || flags.Contains("a");
                         bool showDate = flags.Contains("u") || flags.Contains("a");
-                        TodoList.View(showIndex,showDone,showDate);
+                        TaskLisk.View(showIndex,showDone,showDate);
                         break;
                     case "profile":
                         Console.WriteLine(profile.GetInfo());
@@ -187,7 +174,7 @@ namespace TodoAppList
                             Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
                             continue;
                         }
-                        TodoList.Delete(task_number - 1);
+                        TaskLisk.Delete(task_number - 1);
                         break;
 
                     case "update":
@@ -231,7 +218,7 @@ namespace TodoAppList
                             Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
                             continue;
                         }
-                        TodoItem item = TodoList.GetItem(task_number-1);
+                        TodoItem item = TaskLisk.GetItem(task_number-1);
                         if (item != null)
                         {
                             item.MarkDone();
@@ -250,7 +237,7 @@ namespace TodoAppList
                             Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
                             continue;
                         }
-                        TodoItem item_read = TodoList.GetItem(task_number-1);
+                        TodoItem item_read = TaskLisk.GetItem(task_number-1);
                         if (item_read != null)
                         {
                             Console.WriteLine(item_read.GetFullInfo());
