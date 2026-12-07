@@ -1,5 +1,72 @@
 ﻿using System;
-using System.Collections.Generic;
+
+// Класс задачи: хранит данные и умеет сам их менять и описывать
+class TodoItem
+{
+    // Максимальная длина текста задачи в кратком выводе
+    private const int MaxShortTextLength = 30;
+
+    public string Text { get; private set; }
+    public bool IsDone { get; private set; }
+    public DateTime LastUpdate { get; private set; }
+
+    public TodoItem(string text)
+    {
+        Text = text;
+        IsDone = false;
+        LastUpdate = DateTime.Now;
+    }
+
+    // Отмечает задачу выполненной и обновляет дату
+    public void MarkDone()
+    {
+        IsDone = true;
+        LastUpdate = DateTime.Now;
+    }
+
+    // Изменяет текст и обновляет дату
+    public void UpdateText(string newText)
+    {
+        Text = newText;
+        LastUpdate = DateTime.Now;
+    }
+
+    // Только текст в одну строку, обрезанный до 30 символов (нужен для view с флагами)
+    public string GetShortText()
+    {
+        if (string.IsNullOrEmpty(Text))
+            return "";
+
+        string singleLine = Text.Replace("\r\n", " ").Replace("\n", " ");
+
+        if (singleLine.Length > MaxShortTextLength)
+            return singleLine.Substring(0, MaxShortTextLength - 3) + "...";
+
+        return singleLine;
+    }
+
+    public string GetStatusText()
+    {
+        return IsDone ? "Выполнено" : "Не выполнено";
+    }
+
+    public string GetDateText()
+    {
+        return LastUpdate.ToString("dd.MM.yyyy HH:mm:ss");
+    }
+
+    // Краткая информация: текст (до 30 символов), статус, дата
+    public string GetShortInfo()
+    {
+        return $"{GetShortText()} | {GetStatusText()} | {GetDateText()}";
+    }
+
+    // Полное описание: полный текст, статус, дата
+    public string GetFullInfo()
+    {
+        return $"{Text}\nСтатус: {GetStatusText()}\nДата последнего изменения: {GetDateText()}";
+    }
+}
 
 class Program
 {
@@ -8,12 +75,8 @@ class Program
     static int yearOfBirth;
     static int year = DateTime.Now.Year;
 
-    // Максимальная длина текста задачи при выводе в view
-    const int MaxViewTextLength = 30;
-
-    static List<string> todos = new List<string>();    // тексты задач
-    static List<bool> statuses = new List<bool>();     // статусы выполнения
-    static List<string> dates = new List<string>();    // даты создания/обновления
+    // Все задачи хранятся в одном списке объектов TodoItem
+    static List<TodoItem> todos = new List<TodoItem>();
 
     static void Main()
     {
@@ -102,6 +165,7 @@ class Program
                 case string s when s.StartsWith("read "):
                     ReadTask(s.Substring(5).Trim());
                     break;
+
                 default:
                     Console.WriteLine("Неизвестная команда, введите help для вывода списка команд");
                     break;
@@ -192,17 +256,15 @@ class Program
             return;
         }
 
-        // Склеиваем строки через перенос — для хранения это обычная одна строка, индексы/статусы/даты не ломаются
         SaveTask(string.Join("\n", lines));
     }
 
-    // Общая логика добавления: текст + статус + дата в три списка
+    // Общая логика добавления: создаём объект TodoItem и кладём его в список
     static void SaveTask(string task)
     {
-        todos.Add(task);
-        statuses.Add(false);
-        dates.Add(GetTimestamp());
-        Console.WriteLine($"Добавлено: {FormatForView(task)}");
+        TodoItem item = new TodoItem(task);
+        todos.Add(item);
+        Console.WriteLine($"Добавлено: {item.GetShortText()}");
     }
 
     // ---------- view ----------
@@ -220,19 +282,21 @@ class Program
 
         for (int i = 0; i < todos.Count; i++)
         {
+            TodoItem item = todos[i];
+
             // Собираем строку из тех частей, которые запросил пользователь
             string line = "";
 
             if (showIndex)
                 line += $"[{i + 1}] ";
 
-            line += FormatForView(todos[i]);
+            line += item.GetShortText();
 
             if (showStatus)
-                line += $" | {(statuses[i] ? "Выполнено" : "Не выполнено")}";
+                line += $" | {item.GetStatusText()}";
 
             if (showDate)
-                line += $" | {dates[i]}";
+                line += $" | {item.GetDateText()}";
 
             Console.WriteLine(line);
         }
@@ -294,8 +358,6 @@ class Program
     }
 
     // Включает нужные переключатели по букве флага. Возвращает false, если буква неизвестна.
-    // Переключатели только выставляются в true, поэтому повторы (-i -i) и сочетания вроде
-    // "--all --index" или "-ai" ничего не дублируют: --all просто включает всё сразу.
     static bool ApplyShortFlag(char flag, ref bool showIndex, ref bool showStatus, ref bool showDate)
     {
         switch (flag)
@@ -328,40 +390,23 @@ class Program
         Console.WriteLine($"Ошибка: неизвестный флаг \"{token}\". Доступные: --index (-i), --status (-s), --update-date (-d), --all (-a). Короткие флаги можно склеивать: -is, -ids.");
     }
 
-    // Превращает текст в одну строку (переносы -> пробел) и обрезает до 30 символов
-    static string FormatForView(string? text)
-    {
-        if (string.IsNullOrEmpty(text))
-            return "";
-
-        string singleLine = text.Replace("\r\n", " ").Replace("\n", " ");
-
-        if (singleLine.Length > MaxViewTextLength)
-            return singleLine.Substring(0, MaxViewTextLength - 3) + "...";
-
-        return singleLine;
-    }
-
-    // ---------- done / delete / update / read / update----------
+    // ---------- done / read / delete / update ----------
 
     static void DoneTask(string arg)
     {
         if (!TryGetIndex(arg, out int index))
             return;
 
-        statuses[index] = true;
+        todos[index].MarkDone();
     }
 
-    // Выводит одну задачу целиком: полный текст (с переносами строк), статус и дату
+    // Выводит одну задачу целиком через GetFullInfo()
     static void ReadTask(string arg)
     {
-        // Индекс проверяем тем же TryGetIndex, что и в done/delete/update
         if (!TryGetIndex(arg, out int index))
             return;
 
-        Console.WriteLine($"[{index + 1}] {todos[index]}");
-        Console.WriteLine($"Статус: {(statuses[index] ? "Выполнено" : "Не выполнено")}");
-        Console.WriteLine($"Дата: {dates[index]}");
+        Console.WriteLine($"[{index + 1}] {todos[index].GetFullInfo()}");
     }
 
     static void DeleteTask(string arg)
@@ -369,10 +414,8 @@ class Program
         if (!TryGetIndex(arg, out int index))
             return;
 
-        // .RemoveAt — метод, который удаляет эл-т и сдвигает все оставшиеся эл-ы влево
+        // RemoveAt удаляет элемент и сдвигает все оставшиеся влево
         todos.RemoveAt(index);
-        statuses.RemoveAt(index);
-        dates.RemoveAt(index);
     }
 
     static void UpdateTask(string arg)
@@ -388,8 +431,7 @@ class Program
         if (!TryGetIndex(parts[0], out int index))
             return;
 
-        todos[index] = parts[1].Trim();
-        dates[index] = GetTimestamp();
+        todos[index].UpdateText(parts[1].Trim());
     }
 
     // Переводит введённый номер (с 1) в индекс списка (с 0) через TryParse
@@ -404,10 +446,5 @@ class Program
         index = -1;
         Console.WriteLine($"Ошибка: введите номер задачи от 1 до {todos.Count}.");
         return false;
-    }
-
-    static string GetTimestamp()
-    {
-        return DateTime.Now.ToString("dd.MM.yyyy HH:mm:ss");
     }
 }
