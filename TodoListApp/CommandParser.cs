@@ -24,7 +24,12 @@ public static class CommandParser
     private const string FlagUpdateDate = "--update-date";
     private const string FlagAll = "--all";
 
-    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    public static ICommand Parse(
+        string inputString,
+        TodoList todoList,
+        Profile profile,
+        string todoFilePath = "",
+        string profileFilePath = "")
     {
         if (string.IsNullOrWhiteSpace(inputString))
         {
@@ -41,10 +46,10 @@ public static class CommandParser
                 return new HelpCommand();
 
             case CmdProfile:
-                return new ProfileCommand { Profile = profile };
+                return ParseProfile(arguments, profile, profileFilePath);
 
             case CmdAdd:
-                return ParseAdd(arguments, todoList);
+                return ParseAdd(arguments, todoList, todoFilePath);
 
             case CmdView:
                 return ParseView(arguments, todoList);
@@ -57,15 +62,25 @@ public static class CommandParser
             case CmdDone:
                 if (!TryParseIndex(arguments, out int doneIdx, out string doneErr))
                     return new MessageCommand { Message = doneErr };
-                return new DoneCommand { TodoList = todoList, Index = doneIdx };
+                return new DoneCommand
+                {
+                    TodoList = todoList,
+                    TodoFilePath = todoFilePath,
+                    Index = doneIdx
+                };
 
             case CmdDelete:
                 if (!TryParseIndex(arguments, out int delIdx, out string delErr))
                     return new MessageCommand { Message = delErr };
-                return new DeleteCommand { TodoList = todoList, Index = delIdx };
+                return new DeleteCommand
+                {
+                    TodoList = todoList,
+                    TodoFilePath = todoFilePath,
+                    Index = delIdx
+                };
 
             case CmdUpdate:
-                return ParseUpdate(arguments, todoList);
+                return ParseUpdate(arguments, todoList, todoFilePath);
 
             case CmdExit:
                 return new ExitCommand();
@@ -75,7 +90,37 @@ public static class CommandParser
         }
     }
 
-    private static ICommand ParseAdd(string arguments, TodoList todoList)
+    private static ICommand ParseProfile(string arguments, Profile profile, string profileFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(arguments))
+        {
+            return new ProfileCommand
+            {
+                Profile = profile,
+                ProfileFilePath = profileFilePath
+            };
+        }
+
+        string[] tokens = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (tokens.Length != 3 || !int.TryParse(tokens[2], out int birthYear))
+        {
+            return new MessageCommand
+            {
+                Message = "Используйте: profile или profile <Имя> <Фамилия> <ГодРождения>"
+            };
+        }
+
+        return new ProfileCommand
+        {
+            Profile = profile,
+            ProfileFilePath = profileFilePath,
+            NewFirstName = tokens[0],
+            NewLastName = tokens[1],
+            NewBirthYear = birthYear
+        };
+    }
+
+    private static ICommand ParseAdd(string arguments, TodoList todoList, string todoFilePath)
     {
         string normalized = arguments.Trim().ToLower();
         bool isMultiline = normalized == FlagMultiline ||
@@ -85,6 +130,7 @@ public static class CommandParser
         return new AddCommand
         {
             TodoList = todoList,
+            TodoFilePath = todoFilePath,
             IsMultiline = isMultiline,
             Text = isMultiline ? string.Empty : ExtractTaskText(arguments)
         };
@@ -167,7 +213,7 @@ public static class CommandParser
         };
     }
 
-    private static ICommand ParseUpdate(string arguments, TodoList todoList)
+    private static ICommand ParseUpdate(string arguments, TodoList todoList, string todoFilePath)
     {
         string[] parts = arguments.Split(' ', SplitLimit, StringSplitOptions.RemoveEmptyEntries);
 
@@ -184,6 +230,7 @@ public static class CommandParser
         return new UpdateCommand
         {
             TodoList = todoList,
+            TodoFilePath = todoFilePath,
             Index = index,
             NewText = ExtractTaskText(parts[1])
         };

@@ -5,6 +5,7 @@ public class DoneCommand : ICommand
     private const int IndexOffset = 1;
 
     public TodoList TodoList { get; set; } = null!;
+    public string TodoFilePath { get; set; } = string.Empty;
     public int Index { get; set; }
 
     public void Execute()
@@ -17,6 +18,8 @@ public class DoneCommand : ICommand
         }
 
         item.MarkDone();
+        FileManager.SaveTodos(TodoList, TodoFilePath);
+
         Console.WriteLine($"Задача {Index + IndexOffset} отмечена как выполненная.");
     }
 }

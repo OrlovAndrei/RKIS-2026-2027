@@ -22,3 +22,5 @@
 классы TodoItem, TodoList, Profile
 
 список поддерживаемых команд (add, view, read, done, update, delete, profile) с примерами флагов (--all, --index, --status, --update-date, --multiline)
+
+добавлено автоматическое сохраниение профиля в profile.txt и задач в csv-формате в todo.csv

@@ -1,14 +1,46 @@
 ﻿using System;
+using System.IO;
 
 internal class Program
 {
     private const string AuthorsMessage = "Работу выполнили Козлов и Голубев";
+    private const string DataDirectoryName = "data";
+    private const string ProfileFileName = "profile.txt";
+    private const string TodoFileName = "todo.csv";
 
     private static void Main()
     {
         Console.WriteLine(AuthorsMessage);
-        Profile profile = RegisterUser();
-        TodoList todoList = new TodoList();
+
+        string dataDirPath = Path.Combine(AppContext.BaseDirectory, DataDirectoryName);
+        string profileFilePath = Path.Combine(dataDirPath, ProfileFileName);
+        string todoFilePath = Path.Combine(dataDirPath, TodoFileName);
+
+        FileManager.EnsureDataDirectory(dataDirPath);
+
+        Profile profile;
+        if (File.Exists(profileFilePath))
+        {
+            profile = FileManager.LoadProfile(profileFilePath);
+            Console.WriteLine($"Загружен пользователь: {profile.GetInfo()}");
+        }
+        else
+        {
+            profile = RegisterUser();
+            FileManager.SaveProfile(profile, profileFilePath);
+        }
+
+        TodoList todoList;
+        if (File.Exists(todoFilePath))
+        {
+            todoList = FileManager.LoadTodos(todoFilePath);
+            Console.WriteLine($"Загружено задач: {todoList.Count}");
+        }
+        else
+        {
+            todoList = new TodoList();
+            FileManager.SaveTodos(todoList, todoFilePath);
+        }
 
         Console.WriteLine("Введите help, чтобы увидеть список команд.");
 
@@ -22,7 +54,7 @@ internal class Program
                 break;
             }
 
-            ICommand command = CommandParser.Parse(input, todoList, profile);
+            ICommand command = CommandParser.Parse(input, todoList, profile, todoFilePath, profileFilePath);
             command.Execute();
         }
     }

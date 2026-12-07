@@ -5,6 +5,7 @@ public class UpdateCommand : ICommand
     private const int IndexOffset = 1;
 
     public TodoList TodoList { get; set; } = null!;
+    public string TodoFilePath { get; set; } = string.Empty;
     public int Index { get; set; }
     public string NewText { get; set; } = string.Empty;
 
@@ -24,6 +25,8 @@ public class UpdateCommand : ICommand
         }
 
         item.UpdateText(NewText);
+        FileManager.SaveTodos(TodoList, TodoFilePath);
+
         Console.WriteLine($"Задача {Index + IndexOffset} обновлена.");
     }
 }

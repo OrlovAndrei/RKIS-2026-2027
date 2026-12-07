@@ -6,6 +6,7 @@ public class AddCommand : ICommand
     private const string MultilineEndMarker = "!end";
 
     public TodoList TodoList { get; set; } = null!;
+    public string TodoFilePath { get; set; } = string.Empty;
     public string Text { get; set; } = string.Empty;
     public bool IsMultiline { get; set; }
 
@@ -21,6 +22,8 @@ public class AddCommand : ICommand
 
         TodoItem newItem = new TodoItem(taskText);
         TodoList.Add(newItem);
+        FileManager.SaveTodos(TodoList, TodoFilePath);
+
         Console.WriteLine("Задача добавлена.");
     }
 
