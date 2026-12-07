@@ -17,7 +17,7 @@ namespace TodoListApp
             Console.WriteLine("    --update-date, -d — показать дату последнего изменения");
             Console.WriteLine("    --all, -a — показать все данные");
             Console.WriteLine("read <idx> — вывести полный текст задачи, статус и дату изменения");
-            Console.WriteLine("done <idx> — отметить задачу выполненной");
+            Console.WriteLine("status <idx> <статус> — изменить статус задачи: notstarted, inprogress, completed, postponed, failed");
             Console.WriteLine("delete <idx> — удалить задачу");
             Console.WriteLine("update <idx> \"новый текст\" — изменить текст задачи");
             Console.WriteLine("exit — завершить программу");

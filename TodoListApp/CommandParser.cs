@@ -13,7 +13,6 @@ namespace TodoListApp
         private const string CommandProfile = "profile";
         private const string CommandAdd = "add";
         private const string CommandView = "view";
-        private const string CommandDone = "done";
         private const string CommandDelete = "delete";
         private const string CommandUpdate = "update";
         private const string CommandRead = "read";
@@ -53,9 +52,6 @@ namespace TodoListApp
 
             if (command == CommandView)
                 return ParseView(inputString, todoList);
-
-            if (command == CommandDone)
-                return ParseDone(inputString, todoList, todoFilePath);
 
             if (command == CommandDelete)
                 return ParseDelete(inputString, todoList, todoFilePath);
@@ -105,14 +101,6 @@ namespace TodoListApp
                 ShowStatus = showAll || HasFlag(inputString, FlagStatus, FlagStatusShort),
                 ShowDate = showAll || HasFlag(inputString, FlagUpdateDate, FlagUpdateDateShort)
             };
-        }
-
-        private static ICommand ParseDone(string inputString, TodoList todoList, string todoFilePath)
-        {
-            if (!TryParseIndex(inputString, out int index))
-                return new ErrorCommand { Message = IndexErrorMessage };
-
-            return new DoneCommand { TodoList = todoList, TodoFilePath = todoFilePath, Index = index };
         }
 
         private static ICommand ParseDelete(string inputString, TodoList todoList, string todoFilePath)
