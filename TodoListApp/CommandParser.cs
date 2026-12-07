@@ -1,3 +1,5 @@
+using System;
+
 namespace TodoListApp
 {
     internal static class CommandParser
@@ -15,6 +17,7 @@ namespace TodoListApp
         private const string CommandDelete = "delete";
         private const string CommandUpdate = "update";
         private const string CommandRead = "read";
+        private const string CommandStatus = "status";
         private const string CommandExit = "exit";
 
         private const string FlagMultiline = "--multiline";
@@ -32,6 +35,7 @@ namespace TodoListApp
         private const string AddFormatMessage = "Ошибка. Формат: add \"текст задачи\"";
         private const string UpdateFormatMessage = "Ошибка. Формат: update <idx> \"новый текст\"";
         private const string IndexErrorMessage = "Ошибка. Укажите индекс задачи числом.";
+        private const string StatusFormatMessage = "Ошибка. Формат: status <idx> <статус>. Статусы: notstarted, inprogress, completed, postponed, failed";
 
         // Определяет команду по введённой строке и создаёт соответствующий объект
         public static ICommand Parse(string inputString, TodoList todoList, Profile profile, string todoFilePath)
@@ -61,6 +65,9 @@ namespace TodoListApp
 
             if (command == CommandRead)
                 return ParseRead(inputString, todoList);
+
+            if (command == CommandStatus)
+                return ParseStatus(inputString, todoList, todoFilePath);
 
             if (command == CommandExit)
                 return new ExitCommand();
@@ -134,6 +141,19 @@ namespace TodoListApp
                 return new ErrorCommand { Message = IndexErrorMessage };
 
             return new ReadCommand { TodoList = todoList, Index = index };
+        }
+
+        private static ICommand ParseStatus(string inputString, TodoList todoList, string todoFilePath)
+        {
+            // формат: status <idx> <статус>
+            if (!TryParseIndex(inputString, out int index))
+                return new ErrorCommand { Message = IndexErrorMessage };
+
+            string[] parts = inputString.Split(CommandSeparator);
+            if (parts.Length < 3 || !Enum.TryParse(parts[2], true, out TodoStatus status) || !Enum.IsDefined(typeof(TodoStatus), status))
+                return new ErrorCommand { Message = StatusFormatMessage };
+
+            return new StatusCommand { TodoList = todoList, TodoFilePath = todoFilePath, Index = index, Status = status };
         }
 
         // Возвращает текст между кавычками или null, если его нет
