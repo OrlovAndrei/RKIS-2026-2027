@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 
 namespace TodoListApp
@@ -48,9 +48,7 @@ namespace TodoListApp
         const string CommandExit = "exit";
 
         // Данные пользователя
-        static string firstName;
-        static string lastName;
-        static int birthYear;
+        static Profile profile;
 
         // Массивы задач
         static string[] todos = new string[InitialCapacity];
@@ -63,19 +61,21 @@ namespace TodoListApp
             Console.WriteLine("Работу выполнили Кудрявцев и Гапченко");
 
             Console.Write("Введите имя: ");
-            firstName = Console.ReadLine() ?? "";
+            string firstName = Console.ReadLine() ?? "";
 
             Console.Write("Введите фамилию: ");
-            lastName = Console.ReadLine() ?? "";
+            string lastName = Console.ReadLine() ?? "";
 
             Console.Write("Введите год рождения: ");
             string birthYearText = Console.ReadLine();
 
-            if (!int.TryParse(birthYearText, out birthYear))
+            if (!int.TryParse(birthYearText, out int birthYear))
             {
                 Console.WriteLine("Ошибка. Год рождения должен быть числом.");
                 return;
             }
+
+            profile = new Profile(firstName, lastName, birthYear);
 
             int age = DateTime.Now.Year - birthYear;
 
@@ -161,7 +161,7 @@ namespace TodoListApp
 
         static void ShowProfile()
         {
-            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+            Console.WriteLine(profile.GetInfo());
         }
 
         static void AddTask(string input)
