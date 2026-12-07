@@ -4,7 +4,7 @@
 
 class Program
 {
-    // Поля класса 
+    // Поля класса
 
     // Данные пользователя — объект класса Profile
     static Profile profile = new Profile("", "", 0);
@@ -13,9 +13,18 @@ class Program
     static TodoList list = new TodoList();
 
     // Точка входа
-
     static void Main()
     {
+        // Готовим папку и файлы данных (Лекция 8 «Работа с файлами»).
+        // Папку создаём, если её нет; файлы создаём пустыми, если их нет.
+        FileManager.EnsureDataDirectory(FileManager.DataDirPath);
+
+        if (!File.Exists(FileManager.ProfileFilePath))
+            File.WriteAllText(FileManager.ProfileFilePath, "");
+
+        if (!File.Exists(FileManager.TodoFilePath))
+            File.WriteAllText(FileManager.TodoFilePath, "");
+
         Console.WriteLine("Работу выполнили Талаева и Хрустель");
         Console.WriteLine();
 
@@ -35,7 +44,7 @@ class Program
 
             string command = input.Trim();
 
-            // пробуем превратить строку в объект команды
+            // Пробуем превратить строку в объект команды и выполняем её
             ICommand? parsedCommand = CommandParser.Parse(command, list, profile);
 
             if (parsedCommand != null)
@@ -47,7 +56,6 @@ class Program
         Console.WriteLine("Программа завершена. До свидания!");
     }
 
-    // Пользователь
     // Читает данные пользователя при старте и создаёт объект Profile
     static void ReadUserInfo()
     {
