@@ -1,9 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    internal class TodoList
+    internal class TodoList : IEnumerable<TodoItem>
     {
         private const int MaxTextLength = 30;
         private const string TextTruncationSuffix = "...";
@@ -87,6 +88,17 @@ namespace TodoListApp
                 Console.WriteLine(line);
             }
         }
+
+        // Итератор: позволяет перебирать задачи через foreach
+        public IEnumerator<TodoItem> GetEnumerator()
+        {
+            for (int i = 0; i < _items.Count; i++)
+            {
+                yield return _items[i];
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
         // Заменяет переводы строк пробелами и обрезает текст до MaxTextLength символов
         private static string ShortenText(string text)

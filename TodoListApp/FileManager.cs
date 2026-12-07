@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
@@ -53,15 +54,16 @@ namespace TodoListApp
             if (!File.Exists(filePath))
                 File.WriteAllText(filePath, "");
 
-            string[] lines = new string[todos.Count];
+            List<string> lines = new List<string>();
+            int index = 0;
 
-            for (int i = 0; i < todos.Count; i++)
+            foreach (TodoItem item in todos)
             {
-                TodoItem item = todos[i];
                 string isDoneText = item.IsDone ? TrueText : FalseText;
                 string dateText = item.LastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
 
-                lines[i] = i + CsvSeparator.ToString() + EscapeCsv(item.Text) + CsvSeparator + isDoneText + CsvSeparator + dateText;
+                lines.Add(index + CsvSeparator.ToString() + EscapeCsv(item.Text) + CsvSeparator + isDoneText + CsvSeparator + dateText);
+                index++;
             }
 
             File.WriteAllLines(filePath, lines);
