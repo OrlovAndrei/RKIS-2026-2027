@@ -29,6 +29,11 @@ namespace TodoListApp
         const char FlagUpdateDateShort = 'd';
         const string FlagAll = "--all";
         const char FlagAllShort = 'a';
+        const string IndexHeader = "Индекс";
+        const string TextHeader = "Задача";
+        const string StatusHeader = "Статус";
+        const string DateHeader = "Дата изменения";
+        const string ColumnSeparator = " | ";
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -177,20 +182,41 @@ namespace TodoListApp
             bool showStatus = showAll || HasFlag(input, FlagStatus, FlagStatusShort);
             bool showDate = showAll || HasFlag(input, FlagUpdateDate, FlagUpdateDateShort);
 
+            // строки таблицы: первая — заголовки
+            string[][] rows = new string[todosCount + 1][];
+            rows[0] = new string[] { IndexHeader, TextHeader, StatusHeader, DateHeader };
+
             for (int i = 0; i < todosCount; i++)
+            {
+                string statusText = statuses[i] ? StatusDoneText : StatusNotDoneText;
+                rows[i + 1] = new string[] { i.ToString(), ShortenText(todos[i]), statusText, dates[i].ToString() };
+            }
+
+            // какие колонки показывать: индекс, текст, статус, дата
+            bool[] visibleColumns = { showIndex, true, showStatus, showDate };
+
+            // ширина каждой колонки — по самой длинной ячейке
+            int[] widths = new int[visibleColumns.Length];
+            foreach (string[] row in rows)
+            {
+                for (int column = 0; column < row.Length; column++)
+                    widths[column] = Math.Max(widths[column], row[column].Length);
+            }
+
+            foreach (string[] row in rows)
             {
                 string line = "";
 
-                if (showIndex)
-                    line += i + " ";
+                for (int column = 0; column < row.Length; column++)
+                {
+                    if (!visibleColumns[column])
+                        continue;
 
-                line += ShortenText(todos[i]);
+                    if (line != "")
+                        line += ColumnSeparator;
 
-                if (showStatus)
-                    line += " " + (statuses[i] ? StatusDoneText : StatusNotDoneText);
-
-                if (showDate)
-                    line += " " + dates[i];
+                    line += row[column].PadRight(widths[column]);
+                }
 
                 Console.WriteLine(line);
             }
