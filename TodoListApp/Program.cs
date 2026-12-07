@@ -1,9 +1,15 @@
 using System;
+using System.IO;
 
 namespace TodoListApp
 {
     internal class Program
     {
+        // Имена папки и файлов с данными
+        const string DataDirectoryName = "data";
+        const string ProfileFileName = "profile.txt";
+        const string TodoFileName = "todo.csv";
+
         // Данные пользователя
         static Profile profile;
 
@@ -14,26 +20,46 @@ namespace TodoListApp
         {
             Console.WriteLine("Работу выполнили Кудрявцев и Гапченко");
 
-            Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine() ?? "";
+            // папка и файлы с данными
+            string dataDirPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, DataDirectoryName);
+            string profileFilePath = Path.Combine(dataDirPath, ProfileFileName);
+            string todoFilePath = Path.Combine(dataDirPath, TodoFileName);
 
-            Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine() ?? "";
+            FileManager.EnsureDataDirectory(dataDirPath);
 
-            Console.Write("Введите год рождения: ");
-            string birthYearText = Console.ReadLine();
+            if (!File.Exists(profileFilePath))
+                File.WriteAllText(profileFilePath, "");
 
-            if (!int.TryParse(birthYearText, out int birthYear))
+            if (!File.Exists(todoFilePath))
+                File.WriteAllText(todoFilePath, "");
+
+            // если данные пользователя уже сохранены — загружаем, иначе запрашиваем
+            profile = FileManager.LoadProfile(profileFilePath);
+
+            if (profile == null)
             {
-                Console.WriteLine("Ошибка. Год рождения должен быть числом.");
-                return;
+                Console.Write("Введите имя: ");
+                string firstName = Console.ReadLine() ?? "";
+
+                Console.Write("Введите фамилию: ");
+                string lastName = Console.ReadLine() ?? "";
+
+                Console.Write("Введите год рождения: ");
+                string birthYearText = Console.ReadLine();
+
+                if (!int.TryParse(birthYearText, out int birthYear))
+                {
+                    Console.WriteLine("Ошибка. Год рождения должен быть числом.");
+                    return;
+                }
+
+                profile = new Profile(firstName, lastName, birthYear);
+                FileManager.SaveProfile(profile, profileFilePath);
+
+                int age = DateTime.Now.Year - birthYear;
+
+                Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
             }
-
-            profile = new Profile(firstName, lastName, birthYear);
-
-            int age = DateTime.Now.Year - birthYear;
-
-            Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
             Console.WriteLine("Введите команду (help — список команд):");
 
