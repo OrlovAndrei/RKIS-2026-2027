@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 
 namespace TodoListApp
 {
@@ -11,6 +12,11 @@ namespace TodoListApp
         const char QuoteChar = '"';
         const string StatusDoneText = "сделано";
         const string StatusNotDoneText = "не сделано";
+        const string LongFlagPrefix = "--";
+        const string ShortFlagPrefix = "-";
+        const string MultilinePrompt = "> ";
+        const string MultilineEndMarker = "!end";
+        const char NewLineChar = '\n';
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -192,6 +198,50 @@ namespace TodoListApp
                 return null;
 
             return parts[1];
+        }
+
+        // Проверяет, есть ли в команде флаг: длинный (--flag) или короткий (-f, в том числе в комбинации -if)
+        static bool HasFlag(string commandText, string longFlag, char shortFlag)
+        {
+            string[] parts = commandText.Split(CommandSeparator);
+
+            // parts[0] — название команды, флаги идут после него
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string part = parts[i];
+
+                if (part == longFlag)
+                    return true;
+
+                if (part.StartsWith(ShortFlagPrefix) && !part.StartsWith(LongFlagPrefix) && part.Contains(shortFlag))
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Читает строки до !end и объединяет их в один текст через \n
+        static string ReadMultilineText()
+        {
+            StringBuilder text = new StringBuilder();
+            bool isFirstLine = true;
+
+            while (true)
+            {
+                Console.Write(MultilinePrompt);
+                string line = Console.ReadLine();
+
+                if (line == null || line == MultilineEndMarker)
+                    break;
+
+                if (!isFirstLine)
+                    text.Append(NewLineChar);
+
+                text.Append(line);
+                isFirstLine = false;
+            }
+
+            return text.ToString();
         }
 
         // Расширение всех массивов синхронно
