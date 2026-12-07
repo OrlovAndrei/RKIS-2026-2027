@@ -125,15 +125,12 @@ namespace TodoListApp
 
         static void AddTask(string input)
         {
-            // из add "текст" извлекаем текст между кавычками
-            string[] parts = input.Split(QuoteChar);
-            if (parts.Length < 2 || parts[1] == "")
+            string taskText = ExtractQuotedText(input);
+            if (taskText == null)
             {
                 Console.WriteLine("Ошибка. Формат: add \"текст задачи\"");
                 return;
             }
-
-            string taskText = parts[1];
 
             // если места не хватает — создаём массивы в 2 раза длиннее
             if (todosCount == todos.Length)
@@ -185,6 +182,16 @@ namespace TodoListApp
 
             todos[index] = newText;
             dates[index] = DateTime.Now;
+        }
+
+        // Возвращает текст между кавычками или null, если его нет
+        static string ExtractQuotedText(string input)
+        {
+            string[] parts = input.Split(QuoteChar);
+            if (parts.Length < 2 || parts[1] == "")
+                return null;
+
+            return parts[1];
         }
 
         // Расширение всех массивов синхронно
