@@ -79,48 +79,8 @@ namespace TodoListApp
                 if (input == "")
                     continue;
 
-                string command = input.Split(CommandSeparator)[0];
-
-                if (command == CommandHelp)
-                {
-                    ShowHelp();
-                }
-                else if (command == CommandProfile)
-                {
-                    ShowProfile();
-                }
-                else if (command == CommandAdd)
-                {
-                    AddTask(input);
-                }
-                else if (command == CommandView)
-                {
-                    ViewTasks(input);
-                }
-                else if (command == CommandDone)
-                {
-                    MarkTaskDone(input);
-                }
-                else if (command == CommandDelete)
-                {
-                    DeleteTask(input);
-                }
-                else if (command == CommandUpdate)
-                {
-                    UpdateTask(input);
-                }
-                else if (command == CommandRead)
-                {
-                    ReadTask(input);
-                }
-                else if (command == CommandExit)
-                {
-                    break;
-                }
-                else
-                {
-                    Console.WriteLine("Неизвестная команда. Введите help.");
-                }
+                ICommand command = CommandParser.Parse(input, todoList, profile);
+                command.Execute();
             }
         }
 
