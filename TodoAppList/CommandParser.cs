@@ -6,7 +6,7 @@ namespace TodoAppList;
 
 public static class CommandParser
 {
-    public static ICommand Parse(string inputString, TodoList todolist, Profile profile)
+    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
     {
         int MAX_FLAGS = 10;
 
@@ -90,9 +90,10 @@ public static class CommandParser
                 bool showIndex = flags.Contains("i") || flags.Contains("a");
                 bool showDone = flags.Contains("s") || flags.Contains("a");
                 bool showDate = flags.Contains("u") || flags.Contains("a");
-                TaskLisk.View(showIndex,showDone,showDate);
-                break;
+                return new ViewCommand(showIndex,showDone,showDate,todoList);
+                
             case "profile":
+                return new ProfileCommand(profile);
                 Console.WriteLine(profile.GetInfo());
                 break;
 
@@ -116,30 +117,28 @@ public static class CommandParser
                     if (sb.ToString().Trim() == "")
                     {
                         Console.WriteLine("Текст задачи не должен быть пустым.");
-                        continue;
+                        return null;
                     }
-                    TodoList.Add(new TodoItem(sb.ToString()));
-                    continue;
+                    return new AddCommand(sb.ToString(),true,todoList);
+    
                 }
-
                 if ((parsed_command.Length  - flags_amount) == 1)
                 {
                     Console.WriteLine("Нет аргументов. Введите help для подробностей.");
-                    continue;
+                    return null;
                 }
                 string[] splited_text = string.Join(" ",parsed_command[(1+flags_amount)..]).Split('"');
                 if (splited_text.Length != 3)
                 {
                     Console.WriteLine("Неверный синтаксис, введите help");
-                    continue;
+                    return null;
                 }
                 if (splited_text[1] == "")
                 {
                     Console.WriteLine("Текст задачи не может быть пустым!");
-                    continue;
+                    return null;
                 }
-                TodoList.Add(new TodoItem(splited_text[1]));
-                break;
+                return new AddCommand(splited_text[1],false,todoList);
             case "delete":
                 if ((parsed_command.Length  - flags_amount) == 1)
                 {

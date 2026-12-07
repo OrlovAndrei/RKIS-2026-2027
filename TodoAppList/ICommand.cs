@@ -4,5 +4,5 @@ namespace TodoAppList;
 
 public interface ICommand
 {
-
+    void Execute();
 }
