@@ -9,8 +9,6 @@ namespace TodoListApp
         private const int MaxTextLength = 30;
         private const string TextTruncationSuffix = "...";
         private const char NewLineChar = '\n';
-        private const string StatusDoneText = "сделано";
-        private const string StatusNotDoneText = "не сделано";
         private const string IndexHeader = "Индекс";
         private const string TextHeader = "Задача";
         private const string StatusHeader = "Статус";
@@ -47,7 +45,7 @@ namespace TodoListApp
         }
 
         // Выводит задачи в виде таблицы, набор колонок зависит от флагов
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public void View(bool showIndex, bool showStatus, bool showDate)
         {
             // строки таблицы: первая — заголовки
             string[][] rows = new string[_items.Count + 1][];
@@ -55,12 +53,12 @@ namespace TodoListApp
 
             for (int i = 0; i < _items.Count; i++)
             {
-                string statusText = _items[i].IsDone ? StatusDoneText : StatusNotDoneText;
+                string statusText = _items[i].Status.ToString();
                 rows[i + 1] = new string[] { i.ToString(), ShortenText(_items[i].Text), statusText, _items[i].LastUpdate.ToString() };
             }
 
             // какие колонки показывать: индекс, текст, статус, дата
-            bool[] visibleColumns = { showIndex, true, showDone, showDate };
+            bool[] visibleColumns = { showIndex, true, showStatus, showDate };
 
             // ширина каждой колонки — по самой длинной ячейке
             int[] widths = new int[visibleColumns.Length];

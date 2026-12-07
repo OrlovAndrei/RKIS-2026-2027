@@ -7,34 +7,30 @@ namespace TodoListApp
         private const int MaxTextLength = 30;
         private const string TextTruncationSuffix = "...";
         private const char NewLineChar = '\n';
-        private const string ShortStatusDoneText = "сделано";
-        private const string ShortStatusNotDoneText = "не сделано";
-        private const string FullStatusDoneText = "выполнена";
-        private const string FullStatusNotDoneText = "не выполнена";
 
         public string Text { get; private set; }
-        public bool IsDone { get; private set; }
+        public TodoStatus Status { get; private set; }
         public DateTime LastUpdate { get; private set; }
 
         public TodoItem(string text)
         {
             Text = text;
-            IsDone = false;
+            Status = TodoStatus.NotStarted;
             LastUpdate = DateTime.Now;
         }
 
         // Конструктор для восстановления задачи из файла
-        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
         {
             Text = text;
-            IsDone = isDone;
+            Status = status;
             LastUpdate = lastUpdate;
         }
 
-        // Отмечает задачу выполненной и обновляет дату
-        public void MarkDone()
+        // Изменяет статус задачи и обновляет дату
+        public void SetStatus(TodoStatus status)
         {
-            IsDone = true;
+            Status = status;
             LastUpdate = DateTime.Now;
         }
 
@@ -52,15 +48,13 @@ namespace TodoListApp
             if (shortText.Length > MaxTextLength)
                 shortText = shortText.Substring(0, MaxTextLength) + TextTruncationSuffix;
 
-            string statusText = IsDone ? ShortStatusDoneText : ShortStatusNotDoneText;
-            return $"{shortText} {statusText} {LastUpdate}";
+            return $"{shortText} {Status} {LastUpdate}";
         }
 
         // Полное описание: весь текст, статус, дата последнего изменения
         public string GetFullInfo()
         {
-            string statusText = IsDone ? FullStatusDoneText : FullStatusNotDoneText;
-            return $"{Text}\nСтатус: {statusText}\nДата последнего изменения: {LastUpdate}";
+            return $"{Text}\nСтатус: {Status}\nДата последнего изменения: {LastUpdate}";
         }
     }
 }

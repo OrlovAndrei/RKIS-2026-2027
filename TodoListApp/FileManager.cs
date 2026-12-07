@@ -13,8 +13,6 @@ namespace TodoListApp
         private const string NewLine = "\n";
         private const string EscapedNewLine = "\\n";
         private const string DateFormat = "yyyy-MM-dd'T'HH:mm:ss";
-        private const string TrueText = "true";
-        private const string FalseText = "false";
 
         // Проверяет существование папки с данными, если её нет — создаёт
         public static void EnsureDataDirectory(string dirPath)
@@ -47,7 +45,7 @@ namespace TodoListApp
             return new Profile(lines[0], lines[1], birthYear);
         }
 
-        // Сохраняет задачи в CSV: Index;Text;IsDone;LastUpdate
+        // Сохраняет задачи в CSV: Index;Text;Status;LastUpdate
         public static void SaveTodos(TodoList todos, string filePath)
         {
             // если файла нет — создаём его
@@ -59,10 +57,10 @@ namespace TodoListApp
 
             foreach (TodoItem item in todos)
             {
-                string isDoneText = item.IsDone ? TrueText : FalseText;
+                string statusText = item.Status.ToString();
                 string dateText = item.LastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
 
-                lines.Add(index + CsvSeparator.ToString() + EscapeCsv(item.Text) + CsvSeparator + isDoneText + CsvSeparator + dateText);
+                lines.Add(index + CsvSeparator.ToString() + EscapeCsv(item.Text) + CsvSeparator + statusText + CsvSeparator + dateText);
                 index++;
             }
 
@@ -92,16 +90,16 @@ namespace TodoListApp
                     continue;
 
                 string textPart = line.Substring(firstSeparator + 1, middleSeparator - firstSeparator - 1);
-                string isDonePart = line.Substring(middleSeparator + 1, lastSeparator - middleSeparator - 1);
+                string statusPart = line.Substring(middleSeparator + 1, lastSeparator - middleSeparator - 1);
                 string datePart = line.Substring(lastSeparator + 1);
 
-                if (!bool.TryParse(isDonePart, out bool isDone))
+                if (!Enum.TryParse(statusPart, out TodoStatus status))
                     continue;
 
                 if (!DateTime.TryParseExact(datePart, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime lastUpdate))
                     continue;
 
-                todos.Add(new TodoItem(UnescapeCsv(textPart), isDone, lastUpdate));
+                todos.Add(new TodoItem(UnescapeCsv(textPart), status, lastUpdate));
             }
 
             return todos;
