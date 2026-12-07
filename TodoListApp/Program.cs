@@ -14,7 +14,7 @@ namespace TodoListApp
         static Profile profile;
 
         // Список задач
-        static TodoList todoList = new TodoList();
+        static TodoList todoList;
 
         static void Main(string[] args)
         {
@@ -35,6 +35,7 @@ namespace TodoListApp
 
             // если данные пользователя уже сохранены — загружаем, иначе запрашиваем
             profile = FileManager.LoadProfile(profileFilePath);
+            todoList = FileManager.LoadTodos(todoFilePath);
 
             if (profile == null)
             {
