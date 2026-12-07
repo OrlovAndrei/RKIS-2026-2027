@@ -3,19 +3,11 @@ using System.Collections.Generic;
 
 internal class Program
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
     private const int SplitLimit = 2;
     private const int IndexOffset = 1;
-    private const int MaxPreviewLength = 30;
 
     private const string AuthorsMessage = "Работу выполнили Козлов и Голубев";
-    private const string StatusDone = "сделано";
-    private const string StatusNotDone = "не сделано";
-    private const string DateFormat = "dd.MM.yyyy HH:mm";
-    private const string Ellipsis = "...";
     private const string MultilineEndMarker = "!end";
-    private const string ColumnSeparator = " | ";
 
     private const string CmdHelp = "help";
     private const string CmdProfile = "profile";
@@ -36,14 +28,8 @@ internal class Program
     private const string FlagUpdateDate = "--update-date";
     private const string FlagAll = "--all";
 
-    private static string userName = string.Empty;
-    private static string userSurname = string.Empty;
-    private static int userBirthYear;
-
-    private static string[] todos = new string[InitialCapacity];
-    private static bool[] statuses = new bool[InitialCapacity];
-    private static DateTime[] dates = new DateTime[InitialCapacity];
-    private static int todoCount = 0;
+    private static Profile userProfile = null!;
+    private static TodoList todoList = new TodoList();
 
     private static void Main()
     {
@@ -76,19 +62,20 @@ internal class Program
     private static void RegisterUser()
     {
         Console.Write("Введите имя: ");
-        userName = (Console.ReadLine() ?? string.Empty).Trim();
+        string firstName = (Console.ReadLine() ?? string.Empty).Trim();
 
         Console.Write("Введите фамилию: ");
-        userSurname = (Console.ReadLine() ?? string.Empty).Trim();
+        string lastName = (Console.ReadLine() ?? string.Empty).Trim();
 
         Console.Write("Введите год рождения: ");
-        while (!int.TryParse(Console.ReadLine(), out userBirthYear))
+        int birthYear;
+        while (!int.TryParse(Console.ReadLine(), out birthYear))
         {
             Console.Write("Некорректный год. Введите целое число: ");
         }
 
-        int age = DateTime.Now.Year - userBirthYear;
-        Console.WriteLine($"Добавлен пользователь {userName} {userSurname}, возраст - {age}");
+        userProfile = new Profile(firstName, lastName, birthYear);
+        Console.WriteLine($"Добавлен пользователь {userProfile.GetInfo()}");
     }
 
     private static bool ProcessCommand(string input)
@@ -169,7 +156,7 @@ internal class Program
 
     private static void ShowProfile()
     {
-        Console.WriteLine($"{userName} {userSurname}, {userBirthYear}");
+        Console.WriteLine(userProfile.GetInfo());
     }
 
     private static void AddTask(string arguments)
@@ -194,12 +181,8 @@ internal class Program
             return;
         }
 
-        ExpandArraysIfNeeded();
-
-        todos[todoCount] = taskText;
-        statuses[todoCount] = false;
-        dates[todoCount] = DateTime.Now;
-        todoCount++;
+        TodoItem newItem = new TodoItem(taskText);
+        todoList.Add(newItem);
 
         Console.WriteLine("Задача добавлена.");
     }
@@ -227,38 +210,12 @@ internal class Program
 
     private static void ViewTasks(string arguments)
     {
-        if (!TryParseViewFlags(arguments, out bool showIndex, out bool showStatus, out bool showDate))
+        if (!TryParseViewFlags(arguments, out bool showIndex, out bool showDone, out bool showDate))
         {
             return;
         }
 
-        if (todoCount == 0)
-        {
-            Console.WriteLine("Список задач пуст.");
-            return;
-        }
-
-        List<string> headers = new List<string>();
-        List<string[]> rows = new List<string[]>();
-
-        if (showIndex) headers.Add("Индекс");
-        headers.Add("Задача");
-        if (showStatus) headers.Add("Статус");
-        if (showDate) headers.Add("Дата изменения");
-
-        for (int i = 0; i < todoCount; i++)
-        {
-            List<string> cells = new List<string>();
-
-            if (showIndex) cells.Add((i + IndexOffset).ToString());
-            cells.Add(FormatTaskPreview(todos[i]));
-            if (showStatus) cells.Add(statuses[i] ? StatusDone : StatusNotDone);
-            if (showDate) cells.Add(dates[i].ToString(DateFormat));
-
-            rows.Add(cells.ToArray());
-        }
-
-        PrintTable(headers.ToArray(), rows);
+        todoList.View(showIndex, showDone, showDate);
     }
 
     private static bool TryParseViewFlags(
@@ -341,63 +298,6 @@ internal class Program
         return true;
     }
 
-    private static string FormatTaskPreview(string? taskText)
-    {
-        string singleLine = (taskText ?? string.Empty)
-            .Replace("\r\n", " ")
-            .Replace("\n", " ");
-
-        if (singleLine.Length > MaxPreviewLength)
-        {
-            return singleLine.Substring(0, MaxPreviewLength) + Ellipsis;
-        }
-
-        return singleLine;
-    }
-
-    private static void PrintTable(string[] headers, List<string[]> rows)
-    {
-        int columnCount = headers.Length;
-        int[] widths = new int[columnCount];
-
-        for (int col = 0; col < columnCount; col++)
-        {
-            widths[col] = headers[col].Length;
-            foreach (string[] row in rows)
-            {
-                if (row[col].Length > widths[col])
-                {
-                    widths[col] = row[col].Length;
-                }
-            }
-        }
-
-        PrintTableRow(headers, widths);
-
-        string[] separatorCells = new string[columnCount];
-        for (int col = 0; col < columnCount; col++)
-        {
-            separatorCells[col] = new string('-', widths[col]);
-        }
-        Console.WriteLine(string.Join("-+-", separatorCells));
-
-        foreach (string[] row in rows)
-        {
-            PrintTableRow(row, widths);
-        }
-    }
-
-    private static void PrintTableRow(string[] cells, int[] widths)
-    {
-        string[] padded = new string[cells.Length];
-        for (int col = 0; col < cells.Length; col++)
-        {
-            padded[col] = cells[col].PadRight(widths[col]);
-        }
-
-        Console.WriteLine(string.Join(ColumnSeparator, padded));
-    }
-
     private static void ReadTask(string arguments)
     {
         if (!TryParseTaskIndex(arguments, out int index))
@@ -405,13 +305,12 @@ internal class Program
             return;
         }
 
-        string statusText = statuses[index] ? StatusDone : StatusNotDone;
-        string formattedDate = dates[index].ToString(DateFormat);
-
-        Console.WriteLine($"Задача #{index + IndexOffset}:");
-        Console.WriteLine(todos[index] ?? string.Empty);
-        Console.WriteLine($"Статус: {statusText}");
-        Console.WriteLine($"Последнее изменение: {formattedDate}");
+        TodoItem? item = todoList.GetItem(index);
+        if (item != null)
+        {
+            Console.WriteLine($"Задача #{index + IndexOffset}:");
+            Console.WriteLine(item.GetFullInfo());
+        }
     }
 
     private static void MarkTaskDone(string arguments)
@@ -421,10 +320,12 @@ internal class Program
             return;
         }
 
-        statuses[index] = true;
-        dates[index] = DateTime.Now;
-
-        Console.WriteLine($"Задача {index + IndexOffset} отмечена как выполненная.");
+        TodoItem? item = todoList.GetItem(index);
+        if (item != null)
+        {
+            item.MarkDone();
+            Console.WriteLine($"Задача {index + IndexOffset} отмечена как выполненная.");
+        }
     }
 
     private static void DeleteTask(string arguments)
@@ -434,19 +335,10 @@ internal class Program
             return;
         }
 
-        for (int i = index; i < todoCount - 1; i++)
+        if (todoList.Delete(index))
         {
-            todos[i] = todos[i + 1];
-            statuses[i] = statuses[i + 1];
-            dates[i] = dates[i + 1];
+            Console.WriteLine($"Задача {index + IndexOffset} удалена.");
         }
-
-        todoCount--;
-        todos[todoCount] = string.Empty;
-        statuses[todoCount] = false;
-        dates[todoCount] = default;
-
-        Console.WriteLine($"Задача {index + IndexOffset} удалена.");
     }
 
     private static void UpdateTask(string arguments)
@@ -472,34 +364,12 @@ internal class Program
             return;
         }
 
-        todos[index] = newText;
-        dates[index] = DateTime.Now;
-
-        Console.WriteLine($"Задача {index + IndexOffset} обновлена.");
-    }
-
-    private static void ExpandArraysIfNeeded()
-    {
-        if (todoCount < todos.Length)
+        TodoItem? item = todoList.GetItem(index);
+        if (item != null)
         {
-            return;
+            item.UpdateText(newText);
+            Console.WriteLine($"Задача {index + IndexOffset} обновлена.");
         }
-
-        int newCapacity = todos.Length * GrowthFactor;
-        string[] newTodos = new string[newCapacity];
-        bool[] newStatuses = new bool[newCapacity];
-        DateTime[] newDates = new DateTime[newCapacity];
-
-        for (int i = 0; i < todoCount; i++)
-        {
-            newTodos[i] = todos[i];
-            newStatuses[i] = statuses[i];
-            newDates[i] = dates[i];
-        }
-
-        todos = newTodos;
-        statuses = newStatuses;
-        dates = newDates;
     }
 
     private static bool TryParseTaskIndex(string? rawIndex, out int arrayIndex)
@@ -514,7 +384,7 @@ internal class Program
 
         int targetIndex = userIndex - IndexOffset;
 
-        if (targetIndex < 0 || targetIndex >= todoCount)
+        if (targetIndex < 0 || targetIndex >= todoList.Count)
         {
             Console.WriteLine("Задачи с таким номером не существует.");
             return false;

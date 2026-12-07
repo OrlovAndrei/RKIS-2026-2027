@@ -18,3 +18,7 @@
 - `--status`, `-s` — показывать статус задачи;
 - `--update-date`, `-d` — показывать дату последнего изменения;
 - `--all`, `-a` — показывать все колонки одновременно.
+
+классы TodoItem, TodoList, Profile
+
+список поддерживаемых команд (add, view, read, done, update, delete, profile) с примерами флагов (--all, --index, --status, --update-date, --multiline)
