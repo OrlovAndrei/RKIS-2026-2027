@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Text;
+using TodoAppList.commands;
 
 namespace TodoAppList
 {
@@ -36,7 +37,12 @@ namespace TodoAppList
                 if (command != null)
                 {
                     command.Execute();
-                } 
+                    if (command.GetType() == typeof(ExitCommand))
+                    {
+                        break;
+                    }
+                }
+                
             }
         }
     }

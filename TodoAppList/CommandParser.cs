@@ -16,7 +16,7 @@ public static class CommandParser
             Console.WriteLine("Выберите команду. Введите help для просмотра доступных команд");
             return null;
         } 
-        string[] parsed_command = command.Split();
+        string[] parsed_command = inputString.Split();
 
         //Обработка флагов
         string[] flags = new string[MAX_FLAGS];
@@ -86,6 +86,7 @@ public static class CommandParser
         {
             case "help":
                 return new HelpCommand();
+            
             case "view":
                 bool showIndex = flags.Contains("i") || flags.Contains("a");
                 bool showDone = flags.Contains("s") || flags.Contains("a");
@@ -94,9 +95,7 @@ public static class CommandParser
                 
             case "profile":
                 return new ProfileCommand(profile);
-                Console.WriteLine(profile.GetInfo());
-                break;
-
+        
             case "add":
                 if (flags.Contains("m"))
                 {
@@ -139,96 +138,79 @@ public static class CommandParser
                     return null;
                 }
                 return new AddCommand(splited_text[1],false,todoList);
+            
             case "delete":
                 if ((parsed_command.Length  - flags_amount) == 1)
                 {
                     Console.WriteLine("Нет аргументов. Введите help для подробностей.");
-                    continue;
+                    return null;
                 }
 
-                if ((int.TryParse(parsed_command[(1+flags_amount)..][0],out task_number)) == false)
+                if (int.TryParse(parsed_command[(1+flags_amount)..][0],out task_number) == false)
                 {
                     Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
-                    continue;
+                    return null;
                 }
-                TaskLisk.Delete(task_number - 1);
-                break;
+
+                return new DeleteCommand(task_number - 1,todoList);
 
             case "update":
                 if ((parsed_command.Length  - flags_amount) == 1)
                 {
                     Console.WriteLine("Нет аргументов. Введите help для подробностей.");
-                    continue;
+                    return null;
                 }
                 if (int.TryParse(parsed_command[(1+flags_amount)..][0],out task_number) == false)
                 {
                     Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
-                    continue;
+                    return null;
                 }
                 string[] parsed_text = String.Join(" ",parsed_command[(1+flags_amount)..][1..]).Split('"');
                 if (parsed_text.Length != 3)
                 {
                     Console.WriteLine("Неверный синтаксис. Введите help для уточнения");
-                    continue;
+                    return null;
                 }
                 if (parsed_text[1] == "")
                 {
                     Console.WriteLine("Текст задачи не может быть пустым!");
-                    continue;
+                    return null;
                 }
-                TodoItem item_update = TodoList.GetItem(task_number-1);
-                if (item_update != null)
-                {
-                    item_update.UpdateText(parsed_text[1]);
-                    Console.WriteLine($"Задача под номером {task_number} обновлена!");
-                }
-                break;
+                return new UpdateCommand(task_number -1,parsed_text[1],todoList);
                 
             case "done":
                 if ((parsed_command.Length  - flags_amount) == 1)
                 {
                     Console.WriteLine("Нет аргументов. Введите help для подробностей.");
-                    continue;
+                    return null;
                 }
                 if ((int.TryParse(parsed_command[(1+flags_amount)..][0],out task_number)) == false)
                 {
                     Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
-                    continue;
+                    return null;
                 }
-                TodoItem item = TaskLisk.GetItem(task_number-1);
-                if (item != null)
-                {
-                    item.MarkDone();
-                    Console.WriteLine($"Задача под номером {task_number} выполнена!");
-                }
-                break;
+                return new DoneCommand(task_number - 1,todoList);
+                
 
             case "read":
                 if ((parsed_command.Length  - flags_amount) == 1)
                 {
                     Console.WriteLine("Нет аргументов. Введите help для подробностей.");
-                    continue;
+                    return null;
                 }
                 if (int.TryParse(parsed_command[(1+flags_amount)..][0],out task_number) == false)
                 {
                     Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
-                    continue;
+                    return null;
                 }
-                TodoItem item_read = TaskLisk.GetItem(task_number-1);
-                if (item_read != null)
-                {
-                    Console.WriteLine(item_read.GetFullInfo());
-                }
-                break;
+                return new ReadCommand(task_number-1,todoList);
 
             case "exit":
-                return;
+                return new ExitCommand();
 
             default:
                 Console.WriteLine("Неизвестная команда. Введите help для просмотра доступных команд");
-            break;
+                return null;
         }
-
-        return
     }
 }

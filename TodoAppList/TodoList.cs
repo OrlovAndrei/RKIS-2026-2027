@@ -3,12 +3,12 @@ using System.ComponentModel.Design;
 
 namespace TodoAppList;
 
-static public class TodoList
+ public class TodoList
 {
-    static private TodoItem[] TaskList = new TodoItem[2];
-    static private int TaskAmount = 0;
+    private TodoItem[] TaskList = new TodoItem[2];
+    private int TaskAmount = 0;
 
-    static private void IncreaseArray()
+    private void IncreaseArray()
     {
         TodoItem[] TaskList_backup = new TodoItem[TaskList.Length];
         for(int i = 0;i< TaskList.Length; i++)
@@ -22,7 +22,7 @@ static public class TodoList
         }
     }
 
-    static public void Add(TodoItem item)
+    public void Add(TodoItem item)
     {
         if (TaskList.Length == TaskAmount)
         {
@@ -33,7 +33,7 @@ static public class TodoList
         Console.WriteLine($"Задача под номером {TaskAmount} добавлена!");
     }
 
-    static public void Delete(int index)
+    public void Delete(int index)
     {
         if (index + 1 > TaskAmount || index < 0)
         {
@@ -50,7 +50,7 @@ static public class TodoList
         TaskList[TaskAmount] = null;
         Console.WriteLine($"Задача под номером {index+1} удалена!"); 
     }
-    static public void View(bool showIndex,bool showDone,bool showDate)
+    public void View(bool showIndex,bool showDone,bool showDate)
     {
         bool all = showDone && showDone && showDate;
         Console.Write("|");
@@ -75,7 +75,7 @@ static public class TodoList
             }
         }
     }
-    static public TodoItem GetItem(int index)
+    public TodoItem GetItem(int index)
     {
         if (index + 1 > TaskAmount || index < 0)
         {
