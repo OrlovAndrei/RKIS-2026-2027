@@ -34,6 +34,8 @@ namespace TodoListApp
         const string StatusHeader = "Статус";
         const string DateHeader = "Дата изменения";
         const string ColumnSeparator = " | ";
+        const string ReadStatusDoneText = "выполнена";
+        const string ReadStatusNotDoneText = "не выполнена";
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -42,6 +44,7 @@ namespace TodoListApp
         const string CommandDone = "done";
         const string CommandDelete = "delete";
         const string CommandUpdate = "update";
+        const string CommandRead = "read";
         const string CommandExit = "exit";
 
         // Данные пользователя
@@ -116,6 +119,10 @@ namespace TodoListApp
                 else if (command == CommandUpdate)
                 {
                     UpdateTask(input);
+                }
+                else if (command == CommandRead)
+                {
+                    ReadTask(input);
                 }
                 else if (command == CommandExit)
                 {
@@ -349,6 +356,18 @@ namespace TodoListApp
             }
 
             return true;
+        }
+
+        static void ReadTask(string input)
+        {
+            if (!TryGetIndex(input, out int index))
+                return;
+
+            string statusText = statuses[index] ? ReadStatusDoneText : ReadStatusNotDoneText;
+
+            Console.WriteLine(todos[index]);
+            Console.WriteLine($"Статус: {statusText}");
+            Console.WriteLine($"Дата последнего изменения: {dates[index]}");
         }
 
         // Расширение всех массивов синхронно
