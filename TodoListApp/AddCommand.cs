@@ -12,12 +12,14 @@ namespace TodoListApp
         public TodoList TodoList { get; set; }
         public bool IsMultiline { get; set; }
         public string Text { get; set; }
+        public string TodoFilePath { get; set; }
 
         public void Execute()
         {
             string taskText = IsMultiline ? ReadMultilineText() : Text;
 
             TodoList.Add(new TodoItem(taskText));
+            FileManager.SaveTodos(TodoList, TodoFilePath);
             Console.WriteLine("Задача добавлена.");
         }
 

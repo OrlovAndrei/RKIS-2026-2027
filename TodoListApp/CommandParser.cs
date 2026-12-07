@@ -34,7 +34,7 @@ namespace TodoListApp
         private const string IndexErrorMessage = "Ошибка. Укажите индекс задачи числом.";
 
         // Определяет команду по введённой строке и создаёт соответствующий объект
-        public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+        public static ICommand Parse(string inputString, TodoList todoList, Profile profile, string todoFilePath)
         {
             string command = inputString.Split(CommandSeparator)[0];
 
@@ -45,19 +45,19 @@ namespace TodoListApp
                 return new ProfileCommand { Profile = profile };
 
             if (command == CommandAdd)
-                return ParseAdd(inputString, todoList);
+                return ParseAdd(inputString, todoList, todoFilePath);
 
             if (command == CommandView)
                 return ParseView(inputString, todoList);
 
             if (command == CommandDone)
-                return ParseDone(inputString, todoList);
+                return ParseDone(inputString, todoList, todoFilePath);
 
             if (command == CommandDelete)
-                return ParseDelete(inputString, todoList);
+                return ParseDelete(inputString, todoList, todoFilePath);
 
             if (command == CommandUpdate)
-                return ParseUpdate(inputString, todoList);
+                return ParseUpdate(inputString, todoList, todoFilePath);
 
             if (command == CommandRead)
                 return ParseRead(inputString, todoList);
@@ -68,7 +68,7 @@ namespace TodoListApp
             return new ErrorCommand { Message = UnknownCommandMessage };
         }
 
-        private static ICommand ParseAdd(string inputString, TodoList todoList)
+        private static ICommand ParseAdd(string inputString, TodoList todoList, string todoFilePath)
         {
             // флаги ищем только до текста в кавычках
             int quoteIndex = inputString.IndexOf(QuoteChar);
@@ -84,7 +84,7 @@ namespace TodoListApp
                     return new ErrorCommand { Message = AddFormatMessage };
             }
 
-            return new AddCommand { TodoList = todoList, IsMultiline = isMultiline, Text = text };
+            return new AddCommand { TodoList = todoList, TodoFilePath = todoFilePath, IsMultiline = isMultiline, Text = text };
         }
 
         private static ICommand ParseView(string inputString, TodoList todoList)
@@ -100,23 +100,23 @@ namespace TodoListApp
             };
         }
 
-        private static ICommand ParseDone(string inputString, TodoList todoList)
+        private static ICommand ParseDone(string inputString, TodoList todoList, string todoFilePath)
         {
             if (!TryParseIndex(inputString, out int index))
                 return new ErrorCommand { Message = IndexErrorMessage };
 
-            return new DoneCommand { TodoList = todoList, Index = index };
+            return new DoneCommand { TodoList = todoList, TodoFilePath = todoFilePath, Index = index };
         }
 
-        private static ICommand ParseDelete(string inputString, TodoList todoList)
+        private static ICommand ParseDelete(string inputString, TodoList todoList, string todoFilePath)
         {
             if (!TryParseIndex(inputString, out int index))
                 return new ErrorCommand { Message = IndexErrorMessage };
 
-            return new DeleteCommand { TodoList = todoList, Index = index };
+            return new DeleteCommand { TodoList = todoList, TodoFilePath = todoFilePath, Index = index };
         }
 
-        private static ICommand ParseUpdate(string inputString, TodoList todoList)
+        private static ICommand ParseUpdate(string inputString, TodoList todoList, string todoFilePath)
         {
             if (!TryParseIndex(inputString, out int index))
                 return new ErrorCommand { Message = IndexErrorMessage };
@@ -125,7 +125,7 @@ namespace TodoListApp
             if (newText == null)
                 return new ErrorCommand { Message = UpdateFormatMessage };
 
-            return new UpdateCommand { TodoList = todoList, Index = index, Text = newText };
+            return new UpdateCommand { TodoList = todoList, TodoFilePath = todoFilePath, Index = index, Text = newText };
         }
 
         private static ICommand ParseRead(string inputString, TodoList todoList)

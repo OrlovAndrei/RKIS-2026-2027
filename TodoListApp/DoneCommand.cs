@@ -8,6 +8,7 @@ namespace TodoListApp
 
         public TodoList TodoList { get; set; }
         public int Index { get; set; }
+        public string TodoFilePath { get; set; }
 
         public void Execute()
         {
@@ -19,6 +20,7 @@ namespace TodoListApp
             }
 
             item.MarkDone();
+            FileManager.SaveTodos(TodoList, TodoFilePath);
         }
     }
 }

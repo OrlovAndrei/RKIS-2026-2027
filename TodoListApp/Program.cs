@@ -76,7 +76,7 @@ namespace TodoListApp
                 if (input == "")
                     continue;
 
-                ICommand command = CommandParser.Parse(input, todoList, profile);
+                ICommand command = CommandParser.Parse(input, todoList, profile, todoFilePath);
                 command.Execute();
             }
         }
