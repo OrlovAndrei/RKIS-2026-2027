@@ -42,6 +42,9 @@ class AddCommand : ICommand
         TodoList.Add(new TodoItem(Text));
 
         Console.WriteLine($"Задача добавлена: {Text}");
+   
+        // После изменения списка сохраняем задачи в файл (Лекция 8)
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
     }
 
     // Многострочный режим: add --multiline (или add -m)

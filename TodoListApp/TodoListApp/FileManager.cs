@@ -24,4 +24,31 @@ static class FileManager
             Console.WriteLine("Создана папка для данных: " + dirPath);
         }
     }
+
+    // Сохраняет все задачи в CSV-файл (Лекция 8).
+    // Формат строки: Index;Text;IsDone;LastUpdate
+    public static void SaveTodos(TodoList todos, string filePath)
+    {
+        // Один элемент массива — одна строка файла
+        string[] lines = new string[todos.Count];
+
+        for (int i = 0; i < todos.Count; i++)
+        {
+            TodoItem item = todos.GetItem(i);
+
+            // Дата в формате из задания (2025-08-21T14:30:00),
+            // статус приводим к нижнему регистру — true/false, как в примере
+            lines[i] = $"{i};{EscapeCsv(item.Text)};{item.IsDone.ToString().ToLower()};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
+        }
+
+        // WriteAllLines перезаписывает файл целиком
+        File.WriteAllLines(filePath, lines);
+    }
+
+    // Экранирует текст задачи для CSV: обрамляет кавычками,
+    // удваивает кавычки внутри текста и заменяет переносы строки на \n
+    private static string EscapeCsv(string text)
+    {
+        return "\"" + text.Replace("\"", "\"\"").Replace("\n", "\\n") + "\"";
+    }
 }
