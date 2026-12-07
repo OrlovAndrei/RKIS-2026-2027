@@ -17,6 +17,8 @@ namespace TodoListApp
         const string MultilinePrompt = "> ";
         const string MultilineEndMarker = "!end";
         const char NewLineChar = '\n';
+        const string FlagMultiline = "--multiline";
+        const char FlagMultilineShort = 'm';
 
         const string CommandHelp = "help";
         const string CommandProfile = "profile";
@@ -131,7 +133,16 @@ namespace TodoListApp
 
         static void AddTask(string input)
         {
-            string taskText = ExtractQuotedText(input);
+            // флаги ищем только до текста в кавычках
+            int quoteIndex = input.IndexOf(QuoteChar);
+            string flagsText = quoteIndex == -1 ? input : input.Substring(0, quoteIndex);
+
+            string taskText;
+            if (HasFlag(flagsText, FlagMultiline, FlagMultilineShort))
+                taskText = ReadMultilineText();
+            else
+                taskText = ExtractQuotedText(input);
+
             if (taskText == null)
             {
                 Console.WriteLine("Ошибка. Формат: add \"текст задачи\"");
