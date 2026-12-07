@@ -4,12 +4,10 @@ public class TodoItem
 {
     private const int MaxPreviewLength = 30;
     private const string DateFormat = "dd.MM.yyyy HH:mm";
-    private const string StatusDone = "сделано";
-    private const string StatusNotDone = "не сделано";
     private const string Ellipsis = "...";
 
     private string text;
-    private bool isDone;
+    private TodoStatus status;
     private DateTime lastUpdate;
 
     public string Text
@@ -18,10 +16,10 @@ public class TodoItem
         private set => text = value;
     }
 
-    public bool IsDone
+    public TodoStatus Status
     {
-        get => isDone;
-        private set => isDone = value;
+        get => status;
+        private set => status = value;
     }
 
     public DateTime LastUpdate
@@ -33,20 +31,20 @@ public class TodoItem
     public TodoItem(string text)
     {
         this.text = text;
-        this.isDone = false;
+        this.status = TodoStatus.NotStarted;
         this.lastUpdate = DateTime.Now;
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         this.text = text;
-        this.isDone = isDone;
+        this.status = status;
         this.lastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus newStatus)
     {
-        IsDone = true;
+        Status = newStatus;
         LastUpdate = DateTime.Now;
     }
 
@@ -56,12 +54,24 @@ public class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    public string GetStatusText()
+    {
+        return Status switch
+        {
+            TodoStatus.NotStarted => "не начато",
+            TodoStatus.InProgress => "в процессе",
+            TodoStatus.Completed => "выполнено",
+            TodoStatus.Postponed => "отложено",
+            TodoStatus.Failed => "провалено",
+            _ => Status.ToString()
+        };
+    }
+
     public string GetShortInfo()
     {
         string preview = GetFormattedPreview();
-        string status = IsDone ? StatusDone : StatusNotDone;
         string date = LastUpdate.ToString(DateFormat);
-        return $"{preview} | {status} | {date}";
+        return $"{preview} | {GetStatusText()} | {date}";
     }
 
     public string GetFormattedPreview()
@@ -80,8 +90,7 @@ public class TodoItem
 
     public string GetFullInfo()
     {
-        string status = IsDone ? StatusDone : StatusNotDone;
         string date = LastUpdate.ToString(DateFormat);
-        return $"{Text}\nСтатус: {status}\nПоследнее изменение: {date}";
+        return $"{Text}\nСтатус: {GetStatusText()}\nПоследнее изменение: {date}";
     }
 }

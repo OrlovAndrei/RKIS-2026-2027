@@ -10,7 +10,7 @@ public static class CommandParser
     private const string CmdAdd = "add";
     private const string CmdView = "view";
     private const string CmdRead = "read";
-    private const string CmdDone = "done";
+    private const string CmdStatus = "status";
     private const string CmdDelete = "delete";
     private const string CmdUpdate = "update";
     private const string CmdExit = "exit";
@@ -59,15 +59,8 @@ public static class CommandParser
                     return new MessageCommand { Message = readErr };
                 return new ReadCommand { TodoList = todoList, Index = readIdx };
 
-            case CmdDone:
-                if (!TryParseIndex(arguments, out int doneIdx, out string doneErr))
-                    return new MessageCommand { Message = doneErr };
-                return new DoneCommand
-                {
-                    TodoList = todoList,
-                    TodoFilePath = todoFilePath,
-                    Index = doneIdx
-                };
+            case CmdStatus:
+                return ParseStatus(arguments, todoList, todoFilePath);
 
             case CmdDelete:
                 if (!TryParseIndex(arguments, out int delIdx, out string delErr))
@@ -88,6 +81,41 @@ public static class CommandParser
             default:
                 return new MessageCommand { Message = $"Неизвестная команда. Введите {CmdHelp}." };
         }
+    }
+
+    private static ICommand ParseStatus(string arguments, TodoList todoList, string todoFilePath)
+    {
+        string[] parts = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length != 2)
+        {
+            return new MessageCommand
+            {
+                Message = $"Неверный формат. Используйте: {CmdStatus} <idx> <NotStarted|InProgress|Completed|Postponed|Failed>"
+            };
+        }
+
+        if (!TryParseIndex(parts[0], out int index, out string indexError))
+        {
+            return new MessageCommand { Message = indexError };
+        }
+
+        if (!Enum.TryParse<TodoStatus>(parts[1], ignoreCase: true, out TodoStatus status) ||
+            int.TryParse(parts[1], out _))
+        {
+            return new MessageCommand
+            {
+                Message = "Некорректный статус. Доступные значения: NotStarted, InProgress, Completed, Postponed, Failed."
+            };
+        }
+
+        return new StatusCommand
+        {
+            TodoList = todoList,
+            TodoFilePath = todoFilePath,
+            Index = index,
+            Status = status
+        };
     }
 
     private static ICommand ParseProfile(string arguments, Profile profile, string profileFilePath)
@@ -139,7 +167,7 @@ public static class CommandParser
     private static ICommand ParseView(string arguments, TodoList todoList)
     {
         bool showIndex = false;
-        bool showDone = false;
+        bool showStatus = false;
         bool showDate = false;
 
         if (!string.IsNullOrWhiteSpace(arguments))
@@ -158,14 +186,14 @@ public static class CommandParser
                             showIndex = true;
                             break;
                         case FlagStatus:
-                            showDone = true;
+                            showStatus = true;
                             break;
                         case FlagUpdateDate:
                             showDate = true;
                             break;
                         case FlagAll:
                             showIndex = true;
-                            showDone = true;
+                            showStatus = true;
                             showDate = true;
                             break;
                         default:
@@ -182,14 +210,14 @@ public static class CommandParser
                                 showIndex = true;
                                 break;
                             case 's':
-                                showDone = true;
+                                showStatus = true;
                                 break;
                             case 'd':
                                 showDate = true;
                                 break;
                             case 'a':
                                 showIndex = true;
-                                showDone = true;
+                                showStatus = true;
                                 showDate = true;
                                 break;
                             default:
@@ -208,7 +236,7 @@ public static class CommandParser
         {
             TodoList = todoList,
             ShowIndex = showIndex,
-            ShowDone = showDone,
+            ShowStatus = showStatus,
             ShowDate = showDate
         };
     }

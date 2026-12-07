@@ -1,60 +1,47 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
-public class TodoList
+public class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
     private const int IndexOffset = 1;
     private const string DateFormat = "dd.MM.yyyy HH:mm";
-    private const string StatusDone = "сделано";
-    private const string StatusNotDone = "не сделано";
     private const string ColumnSeparator = " | ";
 
-    private TodoItem[] items;
-    private int count;
+    private List<TodoItem> items;
 
-    public int Count => count;
+    public int Count => items.Count;
+
+    public TodoItem this[int index]
+    {
+        get => items[index];
+        set => items[index] = value;
+    }
 
     public TodoList()
     {
-        items = new TodoItem[InitialCapacity];
-        count = 0;
+        items = new List<TodoItem>();
     }
 
     public void Add(TodoItem item)
     {
-        if (count >= items.Length)
-        {
-            items = IncreaseArray(items, item);
-        }
-        else
-        {
-            items[count] = item;
-        }
-        count++;
+        items.Add(item);
     }
 
     public bool Delete(int index)
     {
-        if (index < 0 || index >= count)
+        if (index < 0 || index >= items.Count)
         {
             return false;
         }
 
-        for (int i = index; i < count - 1; i++)
-        {
-            items[i] = items[i + 1];
-        }
-
-        count--;
-        items[count] = null!;
+        items.RemoveAt(index);
         return true;
     }
 
     public TodoItem? GetItem(int index)
     {
-        if (index < 0 || index >= count)
+        if (index < 0 || index >= items.Count)
         {
             return null;
         }
@@ -62,9 +49,34 @@ public class TodoList
         return items[index];
     }
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public bool SetStatus(int index, TodoStatus status)
     {
-        if (count == 0)
+        TodoItem? item = GetItem(index);
+        if (item == null)
+        {
+            return false;
+        }
+
+        item.SetStatus(status);
+        return true;
+    }
+
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        foreach (TodoItem item in items)
+        {
+            yield return item;
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+
+    public void View(bool showIndex, bool showStatus, bool showDate)
+    {
+        if (items.Count == 0)
         {
             Console.WriteLine("Список задач пуст.");
             return;
@@ -75,37 +87,24 @@ public class TodoList
 
         if (showIndex) headers.Add("Индекс");
         headers.Add("Задача");
-        if (showDone) headers.Add("Статус");
+        if (showStatus) headers.Add("Статус");
         if (showDate) headers.Add("Дата изменения");
 
-        for (int i = 0; i < count; i++)
+        int index = 0;
+        foreach (TodoItem current in this)
         {
-            TodoItem current = items[i];
             List<string> cells = new List<string>();
 
-            if (showIndex) cells.Add((i + IndexOffset).ToString());
+            if (showIndex) cells.Add((index + IndexOffset).ToString());
             cells.Add(current.GetFormattedPreview());
-            if (showDone) cells.Add(current.IsDone ? StatusDone : StatusNotDone);
+            if (showStatus) cells.Add(current.GetStatusText());
             if (showDate) cells.Add(current.LastUpdate.ToString(DateFormat));
 
             rows.Add(cells.ToArray());
+            index++;
         }
 
         PrintTable(headers.ToArray(), rows);
-    }
-
-    private TodoItem[] IncreaseArray(TodoItem[] items, TodoItem item)
-    {
-        int newCapacity = items.Length * GrowthFactor;
-        TodoItem[] newItems = new TodoItem[newCapacity];
-
-        for (int i = 0; i < items.Length; i++)
-        {
-            newItems[i] = items[i];
-        }
-
-        newItems[items.Length] = item;
-        return newItems;
     }
 
     private void PrintTable(string[] headers, List<string[]> rows)

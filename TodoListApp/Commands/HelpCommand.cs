@@ -15,7 +15,7 @@ public class HelpCommand : ICommand
         Console.WriteLine("  --update-date, -d - показать дату последнего изменения");
         Console.WriteLine("  --all, -a - показать все колонки (короткие флаги можно комбинировать, например -is)");
         Console.WriteLine("read <idx> - показать полный текст, статус и дату задачи");
-        Console.WriteLine("done <idx> - отметить задачу выполненной");
+        Console.WriteLine("status <idx> <status> - изменить статус задачи (NotStarted, InProgress, Completed, Postponed, Failed)");
         Console.WriteLine("delete <idx> - удалить задачу");
         Console.WriteLine("update <idx> \"новый текст\" - обновить текст задачи");
         Console.WriteLine("exit - выход");

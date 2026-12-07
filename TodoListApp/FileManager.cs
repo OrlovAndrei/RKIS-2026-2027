@@ -7,7 +7,7 @@ using System.Text;
 public static class FileManager
 {
     private const string IsoDateFormat = "yyyy-MM-ddTHH:mm:ss";
-    private const string CsvHeader = "Index;Text;IsDone;LastUpdate";
+    private const string CsvHeader = "Index;Text;Status;LastUpdate";
 
     public static void EnsureDataDirectory(string dirPath)
     {
@@ -75,20 +75,19 @@ public static class FileManager
 
         List<string> lines = new List<string> { CsvHeader };
 
-        for (int i = 0; i < todos.Count; i++)
+        int index = 0;
+        foreach (TodoItem item in todos)
         {
-            TodoItem? item = todos.GetItem(i);
-            if (item == null) continue;
-
             string escapedText = (item.Text ?? string.Empty)
                 .Replace("\r\n", "\n")
                 .Replace("\n", "\\n")
                 .Replace("\"", "\"\"");
 
-            string isDoneStr = item.IsDone ? "true" : "false";
+            string statusStr = item.Status.ToString();
             string dateStr = item.LastUpdate.ToString(IsoDateFormat, CultureInfo.InvariantCulture);
 
-            lines.Add($"{i};\"{escapedText}\";{isDoneStr};{dateStr}");
+            lines.Add($"{index};\"{escapedText}\";{statusStr};{dateStr}");
+            index++;
         }
 
         File.WriteAllLines(filePath, lines, Encoding.UTF8);
@@ -140,7 +139,7 @@ public static class FileManager
         }
 
         string rawText = line.Substring(firstSemi + 1, secondLastSemi - firstSemi - 1).Trim();
-        string rawIsDone = line.Substring(secondLastSemi + 1, lastSemi - secondLastSemi - 1).Trim();
+        string rawStatus = line.Substring(secondLastSemi + 1, lastSemi - secondLastSemi - 1).Trim();
         string rawDate = line.Substring(lastSemi + 1).Trim();
 
         if (rawText.Length >= 2 && rawText.StartsWith("\"") && rawText.EndsWith("\""))
@@ -152,10 +151,7 @@ public static class FileManager
             .Replace("\"\"", "\"")
             .Replace("\\n", "\n");
 
-        if (!bool.TryParse(rawIsDone, out bool isDone))
-        {
-            isDone = false;
-        }
+        TodoStatus status = Enum.Parse<TodoStatus>(rawStatus, ignoreCase: true);
 
         if (!DateTime.TryParseExact(
             rawDate,
@@ -167,7 +163,7 @@ public static class FileManager
             DateTime.TryParse(rawDate, out lastUpdate);
         }
 
-        item = new TodoItem(unescapedText, isDone, lastUpdate);
+        item = new TodoItem(unescapedText, status, lastUpdate);
         return true;
     }
 }

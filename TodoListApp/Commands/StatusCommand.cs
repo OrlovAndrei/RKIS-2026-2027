@@ -1,25 +1,24 @@
 using System;
 
-public class DoneCommand : ICommand
+public class StatusCommand : ICommand
 {
     private const int IndexOffset = 1;
 
     public TodoList TodoList { get; set; } = null!;
     public string TodoFilePath { get; set; } = string.Empty;
     public int Index { get; set; }
+    public TodoStatus Status { get; set; }
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item == null)
+        if (!TodoList.SetStatus(Index, Status))
         {
             Console.WriteLine("Задачи с таким номером не существует.");
             return;
         }
 
-        item.MarkDone();
         FileManager.SaveTodos(TodoList, TodoFilePath);
-
-        Console.WriteLine($"Задача {Index + IndexOffset} отмечена как выполненная.");
+        TodoItem item = TodoList[Index];
+        Console.WriteLine($"Статус задачи {Index + IndexOffset} изменён на «{item.GetStatusText()}».");
     }
 }
