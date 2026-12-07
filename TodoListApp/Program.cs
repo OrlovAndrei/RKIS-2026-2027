@@ -50,6 +50,9 @@ namespace TodoListApp
         // Данные пользователя
         static Profile profile;
 
+        // Список задач
+        static TodoList todoList = new TodoList();
+
         // Массивы задач
         static string[] todos = new string[InitialCapacity];
         static bool[] statuses = new bool[InitialCapacity];
@@ -182,14 +185,7 @@ namespace TodoListApp
                 return;
             }
 
-            // если места не хватает — создаём массивы в 2 раза длиннее
-            if (todosCount == todos.Length)
-                ExpandArrays();
-
-            todos[todosCount] = taskText;
-            statuses[todosCount] = false;
-            dates[todosCount] = DateTime.Now;
-            todosCount++;
+            todoList.Add(new TodoItem(taskText));
             Console.WriteLine("Задача добавлена.");
         }
 
@@ -200,44 +196,7 @@ namespace TodoListApp
             bool showStatus = showAll || HasFlag(input, FlagStatus, FlagStatusShort);
             bool showDate = showAll || HasFlag(input, FlagUpdateDate, FlagUpdateDateShort);
 
-            // строки таблицы: первая — заголовки
-            string[][] rows = new string[todosCount + 1][];
-            rows[0] = new string[] { IndexHeader, TextHeader, StatusHeader, DateHeader };
-
-            for (int i = 0; i < todosCount; i++)
-            {
-                string statusText = statuses[i] ? StatusDoneText : StatusNotDoneText;
-                rows[i + 1] = new string[] { i.ToString(), ShortenText(todos[i]), statusText, dates[i].ToString() };
-            }
-
-            // какие колонки показывать: индекс, текст, статус, дата
-            bool[] visibleColumns = { showIndex, true, showStatus, showDate };
-
-            // ширина каждой колонки — по самой длинной ячейке
-            int[] widths = new int[visibleColumns.Length];
-            foreach (string[] row in rows)
-            {
-                for (int column = 0; column < row.Length; column++)
-                    widths[column] = Math.Max(widths[column], row[column].Length);
-            }
-
-            foreach (string[] row in rows)
-            {
-                string line = "";
-
-                for (int column = 0; column < row.Length; column++)
-                {
-                    if (!visibleColumns[column])
-                        continue;
-
-                    if (line != "")
-                        line += ColumnSeparator;
-
-                    line += row[column].PadRight(widths[column]);
-                }
-
-                Console.WriteLine(line);
-            }
+            todoList.View(showIndex, showStatus, showDate);
         }
 
         static void MarkTaskDone(string input)
@@ -245,8 +204,7 @@ namespace TodoListApp
             if (!TryGetIndex(input, out int index))
                 return;
 
-            statuses[index] = true;
-            dates[index] = DateTime.Now;
+            todoList.GetItem(index).MarkDone();
         }
 
         static void DeleteTask(string input)
@@ -254,15 +212,7 @@ namespace TodoListApp
             if (!TryGetIndex(input, out int index))
                 return;
 
-            // сдвигаем элементы всех массивов после удаляемого влево на одну позицию
-            for (int i = index; i < todosCount - 1; i++)
-            {
-                todos[i] = todos[i + 1];
-                statuses[i] = statuses[i + 1];
-                dates[i] = dates[i + 1];
-            }
-
-            todosCount--;
+            todoList.Delete(index);
         }
 
         static void UpdateTask(string input)
@@ -277,8 +227,7 @@ namespace TodoListApp
                 return;
             }
 
-            todos[index] = newText;
-            dates[index] = DateTime.Now;
+            todoList.GetItem(index).UpdateText(newText);
         }
 
         // Возвращает текст между кавычками или null, если его нет
@@ -360,7 +309,7 @@ namespace TodoListApp
                 return false;
             }
 
-            if (index < 0 || index >= todosCount)
+            if (todoList.GetItem(index) == null)
             {
                 Console.WriteLine("Ошибка. Задачи с таким индексом нет.");
                 return false;
@@ -374,11 +323,7 @@ namespace TodoListApp
             if (!TryGetIndex(input, out int index))
                 return;
 
-            string statusText = statuses[index] ? ReadStatusDoneText : ReadStatusNotDoneText;
-
-            Console.WriteLine(todos[index]);
-            Console.WriteLine($"Статус: {statusText}");
-            Console.WriteLine($"Дата последнего изменения: {dates[index]}");
+            Console.WriteLine(todoList.GetItem(index).GetFullInfo());
         }
 
         // Расширение всех массивов синхронно
