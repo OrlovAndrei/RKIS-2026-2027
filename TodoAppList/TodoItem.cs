@@ -6,7 +6,7 @@ public class TodoItem
 {
     public string Text {get;set;}
 
-    //public bool IsDone {get;set;}
+    
     public enum TodoStatus
     {
         NotStarted,
@@ -15,21 +15,21 @@ public class TodoItem
         Postponed,
         Failed
     }
+    public TodoStatus status {get;set;}
     
     public DateTime LastUpdate {get;set;}
 
-    public  TodoItem(string text,bool isdone = false,DateTime lastupdate = default(DateTime))
+    public  TodoItem(string text,TodoStatus status = TodoStatus.NotStarted,DateTime lastupdate = default(DateTime))
     {
         if (lastupdate == default(DateTime)) lastupdate = DateTime.Now;
         Text = text;
-        IsDone = isdone;
+        this.status = status;
         LastUpdate = lastupdate;
     }
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        this.status = status;
         LastUpdate = DateTime.Now;
-        
     }
 
     public void UpdateText(string newText)
@@ -44,6 +44,6 @@ public class TodoItem
 
     public string GetFullInfo()
     {
-        return $"Статус задачи: {(this.IsDone ? "Выполнена": "Не выполнена")},Последнее изменение: {this.LastUpdate},Текст:\n{this.Text.Replace("\\n","\n")}";
+        return $"Статус задачи: {this.status},Последнее изменение: {this.LastUpdate},Текст:\n{this.Text.Replace("\\n","\n")}";
     }
 }

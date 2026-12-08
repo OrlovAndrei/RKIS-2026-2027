@@ -49,13 +49,13 @@ namespace TodoAppList;
         TaskAmount--;
         Console.WriteLine($"Задача под номером {index+1} удалена!"); 
     }
-    public void View(bool showIndex,bool showDone,bool showDate)
+    public void View(bool showIndex,bool showStatus,bool showDate)
     {
-        bool all = showDone && showDone && showDate;
+        bool all = showIndex && showStatus && showDate;
         Console.Write("|");
         if (showIndex || all)  Console.Write($"{"Номер",-5}|");
         Console.Write($"{"Текст задачи",-33}|");
-        if (showDone || all)  Console.Write($"{"Статус",-12}|");
+        if (showStatus || all)  Console.Write($"{"Статус",-10}|");
         if (showDate || all)  Console.Write($"{"Дата изменения",-19}|");
         Console.Write("\n");
         
@@ -67,7 +67,7 @@ namespace TodoAppList;
                 if (showIndex || all)  Console.Write($"{count,-5}|");
                 if (task.Text.Length > 30) Console.Write($"{task.GetShortInfo(),-30}...|");
                 else Console.Write($"{task.Text.Replace("\\n"," "),-33}|");
-                if (showDone || all)  Console.Write($"{(task.IsDone ? "Выполнена": "Не выполнена"),-12}|");
+                if (showStatus || all)  Console.Write($"{task.status,-10}|");
                 if (showDate || all)  Console.Write($"{task.LastUpdate,-19}|");
                 Console.Write("\n");
                 count++;

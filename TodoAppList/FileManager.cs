@@ -42,7 +42,7 @@ static public class FileManager
         for(int i = 0;i < todos.TaskAmount; i++)
         {
             TodoItem item = todos.GetItem(i);
-            csv_lines[i] = $"{i};{item.Text};{item.IsDone};{item.LastUpdate}";
+            csv_lines[i] = $"{i};{item.Text};{item.status};{item.LastUpdate}";
 
         }
         File.WriteAllLines(todos_file,csv_lines);
@@ -55,7 +55,7 @@ static public class FileManager
         foreach(string line in csv_lines)
         {
             string[] parsed_line = line.Split(";");
-            todos.Add(new TodoItem(parsed_line[1],bool.Parse(parsed_line[2]),DateTime.Parse(parsed_line[3])));
+            todos.Add(new TodoItem(parsed_line[1],Enum.Parse<TodoItem.TodoStatus>(parsed_line[2]),DateTime.Parse(parsed_line[3])));
         }
         return todos;
 

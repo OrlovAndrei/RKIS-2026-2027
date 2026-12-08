@@ -89,9 +89,9 @@ public static class CommandParser
             
             case "view":
                 bool showIndex = flags.Contains("i") || flags.Contains("a");
-                bool showDone = flags.Contains("s") || flags.Contains("a");
+                bool showStatus = flags.Contains("s") || flags.Contains("a");
                 bool showDate = flags.Contains("u") || flags.Contains("a");
-                return new ViewCommand(showIndex,showDone,showDate,todoList);
+                return new ViewCommand(showIndex,showStatus,showDate,todoList);
                 
             case "profile":
                 return new ProfileCommand(profile);
@@ -190,9 +190,9 @@ public static class CommandParser
                     return null;
                 }
                 TodoItem.TodoStatus new_status;
-                if (!Enum.TryParse<TodoItem.TodoStatus>(parsed_command[(2 + flags_amount)],true,out new_status)
+                if (!Enum.TryParse<TodoItem.TodoStatus>(parsed_command[(2 + flags_amount)],true,out new_status))
                 {
-                    Console.Write("Неизвестный статус. Введите Help для уточнения.");
+                    Console.WriteLine("Неизвестный статус. Введите Help для уточнения.");
                     return null;
                 }
                 return new StatusCommand(todoList,task_number-1,new_status);
