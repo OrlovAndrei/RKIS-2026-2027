@@ -19,5 +19,6 @@ public class AddCommand: ICommand
     public void Execute()
     {
         TaskList.Add(new TodoItem(text));
+        Console.WriteLine($"Задача под номером {TaskList.TaskAmount} добавлена!");
     }
 }

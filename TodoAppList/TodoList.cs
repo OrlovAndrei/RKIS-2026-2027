@@ -1,12 +1,13 @@
 using System;
 using System.ComponentModel.Design;
+using System.Dynamic;
 
 namespace TodoAppList;
 
  public class TodoList
 {
     private TodoItem[] TaskList = new TodoItem[2];
-    private int TaskAmount = 0;
+    public int TaskAmount {get;private set;} = 0;
 
     private void IncreaseArray()
     {
@@ -30,7 +31,6 @@ namespace TodoAppList;
         }
         TaskList[TaskAmount] = item;
         TaskAmount++;
-        Console.WriteLine($"Задача под номером {TaskAmount} добавлена!");
     }
 
     public void Delete(int index)
