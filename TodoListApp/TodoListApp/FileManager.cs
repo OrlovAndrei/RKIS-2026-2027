@@ -25,7 +25,7 @@ static class FileManager
         }
     }
 
-    // Сохраняет все задачи в CSV-файл (Лекция 8).
+    // Сохраняет все задачи в CSV-файл
     // Формат строки: Index;Text;IsDone;LastUpdate
     public static void SaveTodos(TodoList todos, string filePath)
     {
@@ -36,8 +36,8 @@ static class FileManager
         {
             TodoItem item = todos.GetItem(i);
 
-            // Дата в формате из задания (2025-08-21T14:30:00),
-            // статус приводим к нижнему регистру — true/false, как в примере
+            // Дата в формате из задания,
+            // статус приводим к нижнему регистру — true/false
             lines[i] = $"{i};{EscapeCsv(item.Text)};{item.IsDone.ToString().ToLower()};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
         }
 
@@ -52,7 +52,7 @@ static class FileManager
         return "\"" + text.Replace("\"", "\"\"").Replace("\n", "\\n") + "\"";
     }
 
-    // Загружает задачи из CSV-файла и собирает из них новый TodoList (Лекция 8).
+    // Загружает задачи из CSV-файла и собирает из них новый TodoList
     // Формат строки: Index;Text;IsDone;LastUpdate
     public static TodoList LoadTodos(string filePath)
     {
@@ -66,14 +66,14 @@ static class FileManager
 
         foreach (string line in lines)
         {
-            // Пустые строки пропускаем (например, в только что созданном файле)
+            // Пустые строки пропускаем
             if (line == "")
                 continue;
 
             string[] parts = line.Split(';');
 
             if (parts.Length < 4)
-                continue; // битая строка — пропускаем
+                continue;
 
             // Статус и дата всегда последние два столбца
             int last = parts.Length - 1;
@@ -102,5 +102,42 @@ static class FileManager
     private static string UnescapeCsv(string text)
     {
         return text.Trim('"').Replace("\\n", "\n").Replace("\"\"", "\"");
+    }
+
+    // Сохраняет профиль пользователя в profile.txt 
+    // Формат строки: FirstName;LastName;BirthYear
+    public static void SaveProfile(Profile profile, string filePath)
+    {
+        string line = $"{profile.FirstName};{profile.LastName};{profile.BirthYear}";
+
+        // WriteAllText перезаписывает файл целиком
+        File.WriteAllText(filePath, line);
+    }
+
+    // Загружает профиль пользователя из profile.txt
+    // Если файла нет или он пустой — возвращает null
+    public static Profile? LoadProfile(string filePath)
+    {
+        // Перед чтением проверяем, что файл существует
+        if (!File.Exists(filePath))
+            return null;
+
+        // Trim убирает случайные пробелы и переводы строк по краям
+        string line = File.ReadAllText(filePath).Trim();
+
+        if (line == "")
+            return null; // пустой файл — профиля ещё нет
+
+        string[] parts = line.Split(';');
+
+        if (parts.Length < 3)
+            return null; // битая строка — считаем профиля нет
+
+        string firstName = parts[0];
+        string lastName = parts[1];
+        int birthYear = int.Parse(parts[2]);
+
+        // Собираем объект Profile из сохранённых данных
+        return new Profile(firstName, lastName, birthYear);
     }
 }

@@ -1,5 +1,4 @@
-﻿// TodoListApp — практические задания к Лекциям 2–7
-// Лекция 7 «Наследование, интерфейсы» — команды переписаны на паттерн «Команда» (интерфейс ICommand)
+﻿// TodoListApp — практические задания к Лекциям 2–8
 // Работу выполнили: Талаева и Хрустель, группа 2121у
 
 class Program
@@ -25,12 +24,22 @@ class Program
         if (!File.Exists(FileManager.TodoFilePath))
             File.WriteAllText(FileManager.TodoFilePath, "");
 
-        // Загружаем сохранённые задачи (Лекция 8).
+        // Загружаем сохранённые задачи
         // Если файл пустой или его нет — останется пустой список
         list = FileManager.LoadTodos(FileManager.TodoFilePath);
 
         if (list.Count > 0)
             Console.WriteLine($"Загружено задач из файла: {list.Count}");
+
+        // Загружаем сохранённый профиль
+        // Если файла нет или он пустой — останется прежний (пустой) профиль
+        Profile? loadedProfile = FileManager.LoadProfile(FileManager.ProfileFilePath);
+
+        if (loadedProfile != null)
+        {
+            profile = loadedProfile;
+            Console.WriteLine($"Загружен профиль: {profile.GetInfo()}");
+        }
 
         Console.WriteLine("Работу выполнили Талаева и Хрустель");
         Console.WriteLine();
@@ -77,6 +86,9 @@ class Program
 
         // Вызывается конструктор Profile
         profile = new Profile(name, surname, year);
+
+        // После указания данных пользователя сохраняем профиль в файл
+        FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
 
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
     }
