@@ -20,6 +20,7 @@ public class DoneCommand: ICommand
         {
             item.MarkDone();
             Console.WriteLine($"Задача под номером {index +1} выполнена!");
+            FileManager.SaveTodos(todoList,FileManager.data_dir);
         }
         
     }

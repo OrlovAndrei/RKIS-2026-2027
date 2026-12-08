@@ -16,6 +16,7 @@ public class DeleteCommand: ICommand
     public void Execute()
     {
         todoList.Delete(index);
+        FileManager.SaveTodos(todoList,FileManager.data_dir);
     }
 
 

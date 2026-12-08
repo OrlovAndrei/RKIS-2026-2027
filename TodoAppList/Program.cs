@@ -16,7 +16,7 @@ namespace TodoAppList
             Console.WriteLine("Работу выполнили Шевченко и Заиченко");
             
             
-            string data_dir = Path.Combine(Directory.GetCurrentDirectory(),"data");
+            string data_dir = FileManager.data_dir;
             FileManager.EnsureDataDirectory(data_dir);
             string todos_file_path = Path.Combine(data_dir,FileManager.todos_file_name);
             string profile_file_path = Path.Combine(data_dir,FileManager.profile_file_name);
@@ -24,12 +24,13 @@ namespace TodoAppList
             TodoList taskList;
             if (!File.Exists(todos_file_path))
             {
-                File.WriteAllText(todos_file_path,"");
+                
                 taskList = new TodoList();
+                FileManager.SaveTodos(taskList,data_dir);
             }
             else
             {
-                taskList = FileManager.LoadTodos(todos_file_path);
+                taskList = FileManager.LoadTodos(data_dir);
             }
             Profile profile;
             if (!File.Exists(profile_file_path)) 
@@ -47,11 +48,11 @@ namespace TodoAppList
 
                 Console.WriteLine($"Новый пользователь {firstName} {lastName}, его возраст {age} лет.");
                 profile = new Profile(firstName,lastName,birthYear);
-                FileManager.SaveProfile(profile,profile_file_path);
+                FileManager.SaveProfile(profile,data_dir);
             }
             else
             {
-                profile = FileManager.LoadProfile(profile_file_path);
+                profile = FileManager.LoadProfile(data_dir);
             }
 
     
@@ -68,7 +69,6 @@ namespace TodoAppList
                         break;
                     }
                 }
-                
             }
         }
     }

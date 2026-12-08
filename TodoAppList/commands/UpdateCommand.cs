@@ -22,6 +22,7 @@ public class UpdateCommand: ICommand
         {
             item_update.UpdateText(new_text);
             Console.WriteLine($"Задача под номером {index + 1} обновлена!");
+            FileManager.SaveTodos(todoList,FileManager.data_dir);
         }
     }
 }

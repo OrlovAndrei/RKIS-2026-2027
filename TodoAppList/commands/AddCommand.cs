@@ -20,5 +20,6 @@ public class AddCommand: ICommand
     {
         TaskList.Add(new TodoItem(text));
         Console.WriteLine($"Задача под номером {TaskList.TaskAmount} добавлена!");
+        FileManager.SaveTodos(TaskList,FileManager.data_dir);
     }
 }
