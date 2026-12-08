@@ -1,35 +1,40 @@
 using System;
+using System.Collections;
 using System.ComponentModel.Design;
 using System.Dynamic;
 
 namespace TodoAppList;
 
- public class TodoList
+ public class TodoList : IEnumerable<TodoItem>
 {
-    private TodoItem[] TaskList = new TodoItem[2];
+    private List<TodoItem> TaskList = new List<TodoItem>();
     public int TaskAmount {get;private set;} = 0;
 
-    private void IncreaseArray()
+    public TodoItem this[int i]
     {
-        TodoItem[] TaskList_backup = new TodoItem[TaskList.Length];
-        for(int i = 0;i< TaskList.Length; i++)
+        get
         {
-            TaskList_backup[i] = TaskList[i];
+            if (i < 0 || i >= TaskList.Count) throw new ArgumentOutOfRangeException();
+            return TaskList[i];
         }
-        TaskList = new TodoItem[TaskList.Length * 2];
-        for(int i = 0;i< TaskList_backup.Length; i++)
+        set
         {
-            TaskList[i] = TaskList_backup[i];
+            if (i < 0 || i >= TaskList.Count) throw new ArgumentOutOfRangeException();
+            TaskList[i] = value;
         }
+    }
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        foreach(TodoItem item in TaskList) yield return item;
+    }
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 
     public void Add(TodoItem item)
     {
-        if (TaskList.Length == TaskAmount)
-        {
-            IncreaseArray();
-        }
-        TaskList[TaskAmount] = item;
+        TaskList.Add(item);
         TaskAmount++;
     }
 
@@ -40,14 +45,8 @@ namespace TodoAppList;
             Console.WriteLine("Задача не найдена. Для просмотра введите view");
             return;
         }
-        for(int i = index; i < TaskAmount - 1; i++)
-        {
-            TaskList[i] = TaskList[i+1];
-        }
-
+        TaskList.RemoveAt(index);
         TaskAmount--;
-
-        TaskList[TaskAmount] = null;
         Console.WriteLine($"Задача под номером {index+1} удалена!"); 
     }
     public void View(bool showIndex,bool showDone,bool showDate)

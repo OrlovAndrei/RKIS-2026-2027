@@ -50,11 +50,12 @@ namespace TodoAppList
                 profile = new Profile(firstName,lastName,birthYear);
                 FileManager.SaveProfile(profile,data_dir);
             }
+            
             else
             {
                 profile = FileManager.LoadProfile(data_dir);
             }
-
+            
     
             while (true)
             {
