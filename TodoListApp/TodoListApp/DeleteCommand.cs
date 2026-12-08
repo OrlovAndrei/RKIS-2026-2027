@@ -40,5 +40,8 @@ class DeleteCommand : ICommand
 
         // Сдвиг массива внутри TodoList.Delete
         TodoList.Delete(index);
+
+        // После изменения списка сохраняем задачи в файл
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
     }
 }

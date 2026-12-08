@@ -42,5 +42,8 @@ class UpdateCommand : ICommand
         item.UpdateText(NewText);
 
         Console.WriteLine($"Задача обновлена: {item.Text}");
+
+        // После изменения списка сохраняем задачи в файл
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
     }
 }

@@ -39,5 +39,8 @@ class DoneCommand : ICommand
         item.MarkDone();
 
         Console.WriteLine($"Задача отмечена выполненной: {item.GetShortInfo()}");
+
+        // После изменения списка сохраняем задачи в файл
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
     }
 }
