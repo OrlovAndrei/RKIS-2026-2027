@@ -5,7 +5,17 @@ namespace TodoAppList;
 public class TodoItem
 {
     public string Text {get;set;}
-    public bool IsDone {get;set;}
+
+    //public bool IsDone {get;set;}
+    public enum TodoStatus
+    {
+        NotStarted,
+        InProgress,
+        Completed,
+        Postponed,
+        Failed
+    }
+    
     public DateTime LastUpdate {get;set;}
 
     public  TodoItem(string text,bool isdone = false,DateTime lastupdate = default(DateTime))

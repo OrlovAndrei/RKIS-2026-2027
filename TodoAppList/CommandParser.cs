@@ -178,10 +178,10 @@ public static class CommandParser
                 }
                 return new UpdateCommand(task_number -1,parsed_text[1],todoList);
                 
-            case "done":
-                if ((parsed_command.Length  - flags_amount) == 1)
+            case "status":
+                if ((parsed_command.Length  - flags_amount) < 3)
                 {
-                    Console.WriteLine("Нет аргументов. Введите help для подробностей.");
+                    Console.WriteLine("Недостаточно аргументов. Введите help для подробностей.");
                     return null;
                 }
                 if ((int.TryParse(parsed_command[(1+flags_amount)..][0],out task_number)) == false)
@@ -189,8 +189,13 @@ public static class CommandParser
                     Console.WriteLine("Неверный синтаксис. Введите help для уточнения.");
                     return null;
                 }
-                return new DoneCommand(task_number - 1,todoList);
-                
+                TodoItem.TodoStatus new_status;
+                if (!Enum.TryParse<TodoItem.TodoStatus>(parsed_command[(2 + flags_amount)],true,out new_status)
+                {
+                    Console.Write("Неизвестный статус. Введите Help для уточнения.");
+                    return null;
+                }
+                return new StatusCommand(todoList,task_number-1,new_status);
 
             case "read":
                 if ((parsed_command.Length  - flags_amount) == 1)
