@@ -11,7 +11,7 @@ internal static class CommandParser
             "status" => ParseStatus(args),
             "delete" => int.TryParse(args, out int index) ? new DeleteCommand(index) : Format("delete <индекс>"),
             "update" => ParseUpdate(args),
-            "profile" when args.Length == 0 => new ProfileCommand(),
+            "profile" => ParseProfile(args),
             "help" when args.Length == 0 => new HelpCommand(),
             "undo" when args.Length == 0 => new HistoryCommand(false),
             "redo" when args.Length == 0 => new HistoryCommand(true),
@@ -41,6 +41,13 @@ internal static class CommandParser
             ? new UpdateCommand(index, text)
             : Format("update <индекс> \"новый текст\"");
     }
+
+    private static ICommand ParseProfile(string args) => args switch
+    {
+        "" => new ProfileCommand(false),
+        "-o" or "--out" => new ProfileCommand(true),
+        _ => Format("profile [-o|--out]")
+    };
 
     private static ICommand ParseStatus(string args)
     {

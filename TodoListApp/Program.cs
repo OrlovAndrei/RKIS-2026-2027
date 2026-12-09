@@ -1,28 +1,24 @@
+Console.InputEncoding = System.Text.Encoding.UTF8;
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("TodoListApp — учебное приложение");
 string directory = Environment.GetEnvironmentVariable("TODOLIST_DATA_DIR") ?? Path.Combine(Environment.CurrentDirectory, "data");
+
 try
 {
     FileManager.EnsureDataDirectory(directory);
-    string profilePath = Path.Combine(directory, "profile.txt");
-    string todoPath = Path.Combine(directory, "todo.csv");
+    using var sessionLock = new FileStream(Path.Combine(directory, ".lock"),
+        FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 
-    Profile? profile = FileManager.LoadProfile(profilePath);
-    if (profile is null)
+    string profilesPath = Path.Combine(directory, "profile.csv");
+    AppInfo.Profiles = FileManager.LoadProfiles(profilesPath);
+    if (!File.Exists(profilesPath))
+        FileManager.SaveProfiles(AppInfo.Profiles, profilesPath);
+
+    while (ProfileInput.Select(directory, profilesPath))
     {
-        profile = ProfileInput.Read();
-        if (profile is null)
-            return;
-        FileManager.SaveProfile(profile, profilePath);
-        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
+        if (CommandLoop.Run())
+            break;
     }
-
-    TodoList todos = FileManager.LoadTodos(todoPath);
-    if (!File.Exists(todoPath))
-        FileManager.SaveTodos(todos, todoPath);
-    AppInfo.Todos = todos;
-    AppInfo.CurrentProfile = profile;
-    AppInfo.TodoFilePath = todoPath;
-    CommandLoop.Run();
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
 {

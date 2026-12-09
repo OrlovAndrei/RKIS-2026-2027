@@ -1,13 +1,13 @@
 internal static class CommandLoop
 {
-    public static void Run()
+    public static bool Run()
     {
-        while (true)
+        while (AppInfo.CurrentProfileId is not null)
         {
             Console.Write("> ");
             string? line = Console.ReadLine();
             if (line is null)
-                return;
+                return true;
             if (string.IsNullOrWhiteSpace(line))
                 continue;
 
@@ -27,7 +27,9 @@ internal static class CommandLoop
                 Console.WriteLine("Индекс задачи вне списка.");
             }
             if (command is ExitCommand { Requested: true })
-                return;
+                return true;
         }
+
+        return false;
     }
 }
