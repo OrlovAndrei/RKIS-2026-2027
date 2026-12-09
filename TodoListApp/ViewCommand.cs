@@ -4,7 +4,7 @@ namespace TodoListApp
     {
         public bool ShowIndex { get; set; }
         public bool ShowDone { get; set; }
-        public bool ShowDone { get; set; }
+        public bool ShowDate { get; set; }
 
         public TodoList TodoList { get; set; }
 
@@ -18,4 +18,4 @@ namespace TodoListApp
             TodoList.View(ShowIndex, ShowDone, ShowDate);
         }
     }
-}    
+}
