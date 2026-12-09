@@ -39,13 +39,14 @@ internal sealed class ViewCommand(TodoList todos, bool index, bool status, bool 
 internal sealed class ReadCommand(TodoList todos, int index) : TaskCommand(todos)
 {
     public int Index { get; } = index;
-    public override void Execute() => Console.WriteLine(Todos.GetItem(Index).GetFullInfo());
+    public override void Execute() => Console.WriteLine(Todos[Index].GetFullInfo());
 }
 
-internal sealed class DoneCommand(TodoList todos, int index) : TaskCommand(todos)
+internal sealed class StatusCommand(TodoList todos, int index, TodoStatus status) : TaskCommand(todos)
 {
     public int Index { get; } = index;
-    public override void Execute() => Todos.GetItem(Index).MarkDone();
+    public TodoStatus Status { get; } = status;
+    public override void Execute() => Todos.SetStatus(Index, Status);
 }
 
 internal sealed class DeleteCommand(TodoList todos, int index) : TaskCommand(todos)
@@ -58,7 +59,7 @@ internal sealed class UpdateCommand(TodoList todos, int index, string text) : Ta
 {
     public int Index { get; } = index;
     public string Text { get; } = text;
-    public override void Execute() => Todos.GetItem(Index).UpdateText(Text);
+    public override void Execute() => Todos[Index].UpdateText(Text);
 }
 
 internal sealed class ProfileCommand(Profile profile) : ICommand
@@ -78,7 +79,7 @@ internal sealed class HelpCommand : ICommand
             add -m | --multiline            Ввести несколько строк до !end
             view [-isda]                    Показать список задач
             read <индекс>                   Показать полную задачу
-            done <индекс>                   Отметить задачу выполненной
+            status <индекс> <статус>        NotStarted, InProgress, Completed, Postponed, Failed
             update <индекс> "новый текст"   Изменить текст
             delete <индекс>                 Удалить задачу
             exit                            Выйти
