@@ -442,7 +442,7 @@ namespace TodoList
             DateTime[] newDates = new DateTime[newCapacity];
 
             for (int i = 0; i < todos.Length; i++)
-            {
+             {
                 newTodos[i] = todos[i];
                 newStatuses[i] = statuses[i];
                 newDates[i] = dates[i];
