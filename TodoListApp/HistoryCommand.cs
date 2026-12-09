@@ -15,7 +15,6 @@ internal sealed class HistoryCommand(bool redo) : ICommand
         else
             command.Unexecute();
 
-        FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
         source.Pop();
         target.Push(command);
     }
