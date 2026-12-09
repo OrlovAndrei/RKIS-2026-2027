@@ -7,7 +7,6 @@ internal static class AppInfo
     public static TodoList Todos { get; private set; } = new();
     public static Stack<ICommand> UndoStack { get; } = new();
     public static Stack<ICommand> RedoStack { get; } = new();
-    public static string TodoFilePath { get; private set; } = "";
 
     public static void StartSession(Profile profile, string directory)
     {
@@ -21,7 +20,11 @@ internal static class AppInfo
         RedoStack.Clear();
         UserTodos[profile.Id] = items;
         Todos = todos;
-        TodoFilePath = path;
+        void SaveList(TodoItem _) => FileManager.SaveTodos(todos, path);
+        todos.OnTodoAdded += SaveList;
+        todos.OnTodoDeleted += SaveList;
+        todos.OnTodoUpdated += SaveList;
+        todos.OnStatusChanged += SaveList;
         CurrentProfileId = profile.Id;
     }
 

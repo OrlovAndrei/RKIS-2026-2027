@@ -17,7 +17,6 @@ internal static class CommandLoop
                 command.Execute();
                 if (command is EditCommand { HasChanges: true })
                 {
-                    FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
                     AppInfo.UndoStack.Push(command);
                     AppInfo.RedoStack.Clear();
                 }
