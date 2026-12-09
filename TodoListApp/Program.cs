@@ -14,5 +14,4 @@ if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) 
 
 Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {currentYear - birthYear}");
 
-var app = new TodoConsole(new TodoList(), new Profile(firstName, lastName, birthYear));
-app.Run();
+CommandLoop.Run(new TodoList(), new Profile(firstName, lastName, birthYear));
