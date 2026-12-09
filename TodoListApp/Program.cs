@@ -26,6 +26,8 @@ namespace TodoListApp
             Console.WriteLine();
 
             string[] todos = new string[InitialTaskCapacity];
+            bool[] statuses = new bool[InitialTaskCapacity];
+            DateTime[] dates = new DateTime[InitialTaskCapacity];
             int todoCount = 0;
 
             Console.WriteLine("Введите help для списка команд.");
@@ -54,11 +56,11 @@ namespace TodoListApp
                         break;
 
                     case "add":
-                        AddTask(arguments, ref todos, ref todoCount);
+                        AddTask(arguments, ref todos, ref statuses, ref dates, ref todoCount);
                         break;
 
                     case "view":
-                        ViewTasks(todos, todoCount);
+                        ViewTasks(todos, statuses, dates, todoCount);
                         break;
 
                     case "exit":
@@ -111,11 +113,17 @@ namespace TodoListApp
             Console.WriteLine($"{name} {surname}, {birthYear}");
         }
 
-        static void AddTask(string taskText, ref string[] todos, ref int todoCount)
+        static void AddTask(
+            string taskText,
+            ref string[] todos,
+            ref bool[] statuses,
+            ref DateTime[] dates,
+            ref int todoCount)
         {
-            if (string.IsNullOrWhiteSpace(taskText))
+            if 
+            (string.IsNullOrWhiteSpace(taskText))
             {
-                Console.WriteLine("Использование: add \"текст задачи\"");
+        Console.WriteLine("Использование: add \"текст задачи\"");
                 return;
             }
 
@@ -123,24 +131,36 @@ namespace TodoListApp
 
             if (todoCount >= todos.Length)
             {
-                ExpandTodos(ref todos);
+                ExpandTodos(ref todos, ref statuses, ref dates);
             }
 
             todos[todoCount] = taskText;
+            statuses[todoCount] = false;
+            dates[todoCount] = DateTime.Now;
+
             todoCount++;
 
-            Console.WriteLine($"Задача \"{taskText}\" добавлена.");
+        Console.WriteLine($"Задача \"{taskText}\" добавлена.");
         }
 
-        static void ExpandTodos(ref string[] todos)
-        {int newLength = todos.Length * ArrayGrowthFactor;
+        static void ExpandTodos(
+            ref string[] todos,
+            ref bool[] statuses,
+            ref DateTime[] dates)
+        {
+            int newLength = todos.Length * ArrayGrowthFactor;
 
             Array.Resize(ref todos, newLength);
+            Array.Resize(ref statuses, newLength);
+            Array.Resize(ref dates, newLength);
 
-            Console.WriteLine($"Массив расширен, новая длина: {todos.Length}");
+        Console.WriteLine($"Массивы расширены, новая длина: {newLength}");
         }
-
-        static void ViewTasks(string[] todos, int todoCount)
+        static void ViewTasks(
+            string[] todos,
+            bool[] statuses,
+            DateTime[] dates,
+            int todoCount)
         {
             if (todoCount == 0)
             {
@@ -152,7 +172,10 @@ namespace TodoListApp
 
             for (int i = 0; i < todoCount; i++)
             {
-                Console.WriteLine($"{i}. {todos[i]}");
+                string status = statuses[i] ? "Выполнена" : "Не выполнена";
+
+                Console.WriteLine(
+                    $"{i}. {todos[i]} | {status} | {dates[i]:dd.MM.yyyy HH:mm}");
             }
         }
     }
