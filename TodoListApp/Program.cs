@@ -63,6 +63,10 @@ namespace TodoListApp
                         ViewTasks(todos, statuses, dates, todoCount);
                         break;
 
+                    case "done":
+                        DoneTask(arguments, statuses, dates, todoCount);
+                        break;
+
                     case "exit":
                         Console.WriteLine("Выход из программы...");
                         return;
@@ -105,6 +109,7 @@ namespace TodoListApp
             Console.WriteLine("profile  — данные пользователя");
             Console.WriteLine("add      — добавить новую задачу");
             Console.WriteLine("view     — показать все задачи");
+            Console.WriteLine("done     — отметить задачу выполненной");
             Console.WriteLine("exit     — завершить программу");
         }
 
@@ -156,6 +161,27 @@ namespace TodoListApp
 
         Console.WriteLine($"Массивы расширены, новая длина: {newLength}");
         }
+
+        static void DoneTask(
+            string arguments,
+            bool[] statuses,
+            DateTime[] dates,
+            int todoCount)
+        {
+            if (int.TryParse(arguments, out int index) &&
+                index >= 0 && index < todoCount)
+            {
+                statuses[index] = true;
+                dates[index] = DateTime.Now;
+
+                Console.WriteLine("Задача выполнена");
+            }
+            else
+            {
+                Console.WriteLine("Неверный индекс задачи");
+            }
+        }
+        
         static void ViewTasks(
             string[] todos,
             bool[] statuses,
