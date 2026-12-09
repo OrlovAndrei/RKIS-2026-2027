@@ -22,8 +22,8 @@ namespace TodoListApp
             
             string[] todos = new string[InitialCapacity];
             bool[] statuses = new bool[InitialCapacity];
-            DateTime[] dates = new;
-            DateTime[InitialCapacity];
+            DateTime[] dates = new DateTime[InitialCapacity];
+            
             int count = 0;
             while (true)
             {
@@ -43,12 +43,7 @@ namespace TodoListApp
 
                     if (count == todos.Length)
                     {
-                        string[] newTodos = new string[todos.Length * GrowthFactor];
-                        for (int i = 0; i < count; i++)
-                        {
-                            newTodos[i] = todos[i];
-                        }
-                        todos = newTodos;
+                       ExpandArrays();
                     }
                     todos[count] = task;
                     count++;
@@ -74,6 +69,12 @@ namespace TodoListApp
                 }
 
             }
+        }
+        static void ExpandArrays()
+        {
+            Array.Resize(ref todos, todos.Length * GrowthFactor);
+            Array.Resize(ref statuses, statuses.Length * GrowthFactor);
+            Array.Resize(ref dates, dates.Length * GrowthFactor);
         }
     }
 }
