@@ -71,4 +71,15 @@ internal static class Syntax
 
         return true;
     }
+    public static bool TryStatus(string input, out TodoStatus status)
+    {
+        if (Enum.GetNames<TodoStatus>().Contains(input, StringComparer.OrdinalIgnoreCase))
+        {
+            status = Enum.Parse<TodoStatus>(input, ignoreCase: true);
+            return true;
+        }
+
+        status = default;
+        return false;
+    }
 }

@@ -16,7 +16,7 @@ internal static class CommandLoop
             {
                 int count = todos.Count;
                 command.Execute();
-                if (command is DoneCommand or UpdateCommand or DeleteCommand ||
+                if (command is StatusCommand or UpdateCommand or DeleteCommand ||
                     command is AddCommand && count != todos.Count)
                     FileManager.SaveTodos(todos, todoPath);
             }

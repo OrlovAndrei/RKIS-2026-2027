@@ -8,7 +8,7 @@ internal static class CommandParser
             "add" => ParseAdd(args, todoList),
             "view" => ParseView(args, todoList),
             "read" => int.TryParse(args, out int index) ? new ReadCommand(todoList, index) : Format("read <индекс>"),
-            "done" => int.TryParse(args, out int index) ? new DoneCommand(todoList, index) : Format("done <индекс>"),
+            "status" => ParseStatus(args, todoList),
             "delete" => int.TryParse(args, out int index) ? new DeleteCommand(todoList, index) : Format("delete <индекс>"),
             "update" => ParseUpdate(args, todoList),
             "profile" when args.Length == 0 => new ProfileCommand(profile),
@@ -38,6 +38,14 @@ internal static class CommandParser
         return int.TryParse(number, out int index) && text is not null
             ? new UpdateCommand(todos, index, text)
             : Format("update <индекс> \"новый текст\"");
+    }
+
+    private static ICommand ParseStatus(string args, TodoList todos)
+    {
+        var (number, name) = Syntax.Split(args);
+        return int.TryParse(number, out int index) && Syntax.TryStatus(name, out TodoStatus status)
+            ? new StatusCommand(todos, index, status)
+            : Format("status <индекс> <NotStarted|InProgress|Completed|Postponed|Failed>");
     }
 
     private static ICommand Format(string usage) => new MessageCommand($"Формат: {usage}");

@@ -3,7 +3,8 @@ using System.Text;
 
 internal static class FileManager
 {
-    private const string TodoHeader = "Index;Text;IsDone;LastUpdate";
+    private const string TodoHeader = "Index;Text;Status;LastUpdate";
+    private const string LegacyTodoHeader = "Index;Text;IsDone;LastUpdate";
 
     public static void EnsureDataDirectory(string dirPath) => Directory.CreateDirectory(dirPath);
 
@@ -31,11 +32,11 @@ internal static class FileManager
     public static void SaveTodos(TodoList todos, string filePath)
     {
         var rows = new List<string> { TodoHeader };
-        for (int i = 0; i < todos.Count; i++)
+        int i = 0;
+        foreach (TodoItem item in todos)
         {
-            TodoItem item = todos.GetItem(i);
             rows.Add(FormattableString.Invariant(
-                $"{i};{Csv.Field(item.Text)};{item.IsDone.ToString().ToLowerInvariant()};{item.LastUpdate:O}"));
+                $"{i++};{Csv.Field(item.Text)};{item.Status};{item.LastUpdate:O}"));
         }
 
         WriteAtomic(filePath, rows);
@@ -49,12 +50,12 @@ internal static class FileManager
 
         foreach (string line in File.ReadLines(filePath))
         {
-            if (string.IsNullOrWhiteSpace(line) || line == TodoHeader)
+            if (string.IsNullOrWhiteSpace(line) || line is TodoHeader or LegacyTodoHeader)
                 continue;
 
             string[] fields = Csv.Parse(line);
             if (fields.Length != 4 || !int.TryParse(fields[0], out int index) || index != todos.Count ||
-                !bool.TryParse(fields[2], out bool status) || string.IsNullOrWhiteSpace(fields[1]) ||
+                !TryLoadStatus(fields[2], out TodoStatus status) || string.IsNullOrWhiteSpace(fields[1]) ||
                 !DateTime.TryParse(fields[3], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime date))
                 throw new FormatException($"Некорректная запись задачи {todos.Count} в {Path.GetFileName(filePath)}.");
 
@@ -62,6 +63,17 @@ internal static class FileManager
         }
 
         return todos;
+    }
+
+    private static bool TryLoadStatus(string text, out TodoStatus status)
+    {
+        if (bool.TryParse(text, out bool done))
+        {
+            status = done ? TodoStatus.Completed : TodoStatus.NotStarted;
+            return true;
+        }
+
+        return Syntax.TryStatus(text, out status);
     }
 
     private static void WriteAtomic(string filePath, IEnumerable<string> lines)
