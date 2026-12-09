@@ -20,8 +20,9 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
             {
                 case "help": Help(); break;
                 case "profile": ShowProfile(); break;
-                case "view": View(); break;
+                case "view": View(args); break;
                 case "add": Add(args); break;
+                case "read": Read(args); break;
                 case "done": Done(args); break;
                 case "delete": Delete(args); break;
                 case "update": Update(args); break;
@@ -33,7 +34,8 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
 
     private static void Help()
     {
-        Console.WriteLine("help, profile, view, exit");
+        Console.WriteLine("help, profile, exit, read <индекс>");
+        Console.WriteLine("add -m | --multiline, view [-isda] [--index --status --update-date --all]");
         Console.WriteLine("add \"текст\", done <индекс>, delete <индекс>, update <индекс> \"текст\"");
     }
 
@@ -41,20 +43,39 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
 
     private void Add(string argument)
     {
-        string? text = ParseText(argument);
+        string? text = Syntax.Multiline(argument) ? Syntax.ReadMultiline() : Syntax.Quoted(argument);
         if (text is null)
             Console.WriteLine("Формат: add \"текст задачи\"");
         else
             tasks.Add(text);
     }
 
-    private void View()
+    private void View(string arguments)
     {
-        for (int index = 0; index < tasks.Count; index++)
+        if (!Syntax.ViewFlags(arguments, out bool index, out bool status, out bool date))
         {
-            var task = tasks.Get(index);
-            Console.WriteLine($"{index} {task.Text} {(task.IsDone ? "сделано" : "не сделано")} {task.Date:dd.MM.yyyy HH:mm:ss}");
+            Console.WriteLine("Неизвестный флаг команды view.");
+            return;
         }
+
+        TaskDisplay.Header(index, status, date);
+        for (int i = 0; i < tasks.Count; i++)
+        {
+            var task = tasks.Get(i);
+            TaskDisplay.Row(i.ToString(), TaskDisplay.Shorten(task.Text),
+                task.IsDone ? "выполнена" : "не выполнена", TaskDisplay.Date(task.Date), index, status, date);
+        }
+    }
+
+    private void Read(string argument)
+    {
+        if (!TryIndex(argument, out int index))
+            return;
+
+        var task = tasks.Get(index);
+        Console.WriteLine(task.Text);
+        Console.WriteLine(task.IsDone ? "выполнена" : "не выполнена");
+        Console.WriteLine(TaskDisplay.Date(task.Date));
     }
 
     private void Done(string argument)
@@ -72,7 +93,7 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
     private void Update(string arguments)
     {
         string[] parts = arguments.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-        string? text = parts.Length == 2 ? ParseText(parts[1]) : null;
+        string? text = parts.Length == 2 ? Syntax.Quoted(parts[1]) : null;
         if (text is null)
             Console.WriteLine("Формат: update <индекс> \"новый текст\"");
         else if (TryIndex(parts[0], out int index))
@@ -87,10 +108,4 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
         return false;
     }
 
-    private static string? ParseText(string input)
-    {
-        string text = input.Trim();
-        return text.Length >= 3 && text[0] == '"' && text[^1] == '"' &&
-            !string.IsNullOrWhiteSpace(text[1..^1]) ? text[1..^1] : null;
-    }
 }
