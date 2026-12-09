@@ -19,9 +19,17 @@ internal sealed class ReadCommand(int index) : ICommand
     public void Execute() => Console.WriteLine(AppInfo.Todos[Index].GetFullInfo());
 }
 
-internal sealed class ProfileCommand() : ICommand
+internal sealed class ProfileCommand(bool signOut) : ICommand
 {
-    public void Execute() => Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+    public bool SignOut { get; } = signOut;
+
+    public void Execute()
+    {
+        if (SignOut)
+            AppInfo.EndSession();
+        else
+            Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+    }
 }
 
 internal sealed class HelpCommand : ICommand
@@ -31,6 +39,7 @@ internal sealed class HelpCommand : ICommand
         Console.WriteLine("""
             help                            Справка
             profile                         Показать профиль
+            profile -o | --out              Выйти из профиля
             add "текст"                    Добавить задачу
             add -m | --multiline            Ввести несколько строк до !end
             view [-isda]                    Показать список задач
