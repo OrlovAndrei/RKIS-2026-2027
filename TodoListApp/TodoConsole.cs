@@ -1,7 +1,5 @@
-internal sealed class TodoConsole(string firstName, string lastName, int birthYear)
+internal sealed class TodoConsole(TodoList tasks, Profile profile)
 {
-    private readonly TaskArrays tasks = new();
-
     public void Run()
     {
         while (true)
@@ -39,7 +37,7 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
         Console.WriteLine("add \"текст\", done <индекс>, delete <индекс>, update <индекс> \"текст\"");
     }
 
-    private void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+    private void ShowProfile() => Console.WriteLine(profile.GetInfo());
 
     private void Add(string argument)
     {
@@ -47,7 +45,7 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
         if (text is null)
             Console.WriteLine("Формат: add \"текст задачи\"");
         else
-            tasks.Add(text);
+            tasks.Add(new TodoItem(text));
     }
 
     private void View(string arguments)
@@ -58,13 +56,7 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
             return;
         }
 
-        TaskDisplay.Header(index, status, date);
-        for (int i = 0; i < tasks.Count; i++)
-        {
-            var task = tasks.Get(i);
-            TaskDisplay.Row(i.ToString(), TaskDisplay.Shorten(task.Text),
-                task.IsDone ? "выполнена" : "не выполнена", TaskDisplay.Date(task.Date), index, status, date);
-        }
+        tasks.View(index, status, date);
     }
 
     private void Read(string argument)
@@ -72,16 +64,13 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
         if (!TryIndex(argument, out int index))
             return;
 
-        var task = tasks.Get(index);
-        Console.WriteLine(task.Text);
-        Console.WriteLine(task.IsDone ? "выполнена" : "не выполнена");
-        Console.WriteLine(TaskDisplay.Date(task.Date));
+        Console.WriteLine(tasks.GetItem(index).GetFullInfo());
     }
 
     private void Done(string argument)
     {
         if (TryIndex(argument, out int index))
-            tasks.MarkDone(index);
+            tasks.GetItem(index).MarkDone();
     }
 
     private void Delete(string argument)
@@ -97,7 +86,7 @@ internal sealed class TodoConsole(string firstName, string lastName, int birthYe
         if (text is null)
             Console.WriteLine("Формат: update <индекс> \"новый текст\"");
         else if (TryIndex(parts[0], out int index))
-            tasks.Update(index, text);
+            tasks.GetItem(index).UpdateText(text);
     }
 
     private bool TryIndex(string input, out int index)
