@@ -4,102 +4,62 @@ namespace TodoListApp
 {
     class Program
     {
+        private const int InitialTaskCapacity = 2;
+        private const int ArrayGrowthFactor = 2;
+
         static void Main(string[] args)
         {
-        Console.Write("Введите имя: ");
-        string name = Console.ReadLine();
+            Console.Write("Введите имя: ");
+            string name = Console.ReadLine();
 
-        Console.Write("Введите фамилию: ");
-        string surname = Console.ReadLine();
+            Console.Write("Введите фамилию: ");
+            string surname = Console.ReadLine();
 
-        Console.Write("Введите год рождения: ");
-        string birthYearText = Console.ReadLine();
+            Console.Write("Введите год рождения: ");
+            int birthYear = Convert.ToInt32(Console.ReadLine());
 
-        int birthYear = Convert.ToInt32(birthYearText);
+            int currentYear = DateTime.Now.Year;
+            int age = currentYear - birthYear;
 
-        int currentYear = DateTime.Now.Year;
-        int age = currentYear - birthYear;
+            Console.WriteLine();
+            Console.WriteLine($"Добавлен пользователь {name} {surname}, возраст — {age}");
+            Console.WriteLine();
 
-        Console.WriteLine();
-        Console.WriteLine($"Добавлен пользователь {name} {surname}, возраст — {age}");
-        Console.WriteLine();
+            string[] todos = new string[InitialTaskCapacity];
+            int todoCount = 0;
 
-        string[] todos = new string[2];
-        int todoCount = 0;
+            Console.WriteLine("Введите help для списка команд.");
 
-        Console.WriteLine("Введите help для списка команд.");
-
-        while (true)
-        {
-            Console.Write("> ");
-            string input = Console.ReadLine();
-
-            if (string.IsNullOrWhiteSpace(input))
+            while (true)
             {
-                continue;
-            }
+                Console.Write("> ");
+                string input = Console.ReadLine();
 
-                int spaceIndex = input.IndexOf(' ');
-                string command = spaceIndex == -1 ? input : input.Substring(0, spaceIndex);
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    continue;
+                }
+
+                string command = GetCommand(input);
+                string arguments = GetArguments(input);
 
                 switch (command)
                 {
                     case "help":
-                        Console.WriteLine("Доступные команды:");
-                        Console.WriteLine("help     — список всех доступных команд");
-                        Console.WriteLine("profile  — данные пользователя: Имя Фамилия, Год рождения");
-                        Console.WriteLine("add \"текст задачи\" — добавить новую задачу");
-                        Console.WriteLine("view     — показать все задачи");
-                        Console.WriteLine("exit     — завершить программу");
+                        ShowHelp();
                         break;
 
                     case "profile":
-                        Console.WriteLine($"{name} {surname}, {birthYear}");
+                        ShowProfile(name, surname, birthYear);
                         break;
 
                     case "add":
-                        string[] parts = input.Split(new[] { ' ' }, 2);
-
-                    if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1]))
-                    {
-                        Console.WriteLine("Использование: add \"текст задачи\"");
+                        AddTask(arguments, ref todos, ref todoCount);
                         break;
-                    }
 
-                    string taskText = parts[1].Trim('"');
-
-                    if (todoCount >= todos.Length)
-                    {
-                        string[] newTodos = new string[todos.Length * 2];
-                        for (int i = 0; i < todos.Length; i++)
-                        {
-                            newTodos[i] = todos[i];
-                        }
-                        todos = newTodos;
-                        Console.WriteLine($"Массив расширен, новая длина: {todos.Length}");
-                    }
-
-                    todos[todoCount] = taskText;
-                    todoCount++;
-                    Console.WriteLine($"Задача \"{taskText}\" добавлена.");
-                    break;
-
-                case "view":
-                    Console.WriteLine("Ваши задачи:");
-                    bool hasTasks = false;
-                    for (int i = 0; i < todos.Length; i++)
-                    {
-                        if (!string.IsNullOrEmpty(todos[i]))
-                        {
-                            Console.WriteLine($"{i + 1}. {todos[i]}");
-                            hasTasks = true;
-                        }
-                    }
-                    if (!hasTasks)
-                    {
-                        Console.WriteLine("Задач пока нет.");
-                    }
-                    break;
+                    case "view":
+                        ViewTasks(todos, todoCount);
+                        break;
 
                     case "exit":
                         Console.WriteLine("Выход из программы...");
@@ -108,9 +68,92 @@ namespace TodoListApp
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
                         break;
-    }
-}
+                }
+            }
+        }
 
+        static string GetCommand(string input)
+        {
+            int spaceIndex = input.IndexOf(' ');
+
+            if (spaceIndex == -1)
+            {
+                return input;
+            }
+
+            return input.Substring(0, spaceIndex);
+        }
+
+        static string GetArguments(string input)
+        {
+            int spaceIndex = input.IndexOf(' ');
+
+            if (spaceIndex == -1)
+            {
+                return "";
+            }
+
+            return input.Substring(spaceIndex + 1).Trim();
+        }
+
+        static void ShowHelp()
+        {
+            Console.WriteLine("Доступные команды:");
+            Console.WriteLine("help     — список всех доступных команд");
+            Console.WriteLine("profile  — данные пользователя");
+            Console.WriteLine("add      — добавить новую задачу");
+            Console.WriteLine("view     — показать все задачи");
+            Console.WriteLine("exit     — завершить программу");
+        }
+
+        static void ShowProfile(string name, string surname, int birthYear)
+        {
+            Console.WriteLine($"{name} {surname}, {birthYear}");
+        }
+
+        static void AddTask(string taskText, ref string[] todos, ref int todoCount)
+        {
+            if (string.IsNullOrWhiteSpace(taskText))
+            {
+                Console.WriteLine("Использование: add \"текст задачи\"");
+                return;
+            }
+
+            taskText = taskText.Trim('"');
+
+            if (todoCount >= todos.Length)
+            {
+                ExpandTodos(ref todos);
+            }
+
+            todos[todoCount] = taskText;
+            todoCount++;
+
+            Console.WriteLine($"Задача \"{taskText}\" добавлена.");
+        }
+
+        static void ExpandTodos(ref string[] todos)
+        {int newLength = todos.Length * ArrayGrowthFactor;
+
+            Array.Resize(ref todos, newLength);
+
+            Console.WriteLine($"Массив расширен, новая длина: {todos.Length}");
+        }
+
+        static void ViewTasks(string[] todos, int todoCount)
+        {
+            if (todoCount == 0)
+            {
+                Console.WriteLine("Задач пока нет.");
+                return;
+            }
+
+            Console.WriteLine("Ваши задачи:");
+
+            for (int i = 0; i < todoCount; i++)
+            {
+                Console.WriteLine($"{i}. {todos[i]}");
+            }
         }
     }
 }
