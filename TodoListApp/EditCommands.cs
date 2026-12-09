@@ -29,10 +29,10 @@ internal sealed class AddCommand(string? text, bool multiline) : EditCommand
 
             item = new TodoItem(value);
             index = Todos.Count;
-            Todos.Add(item);
+            Todos.Add(item.Copy());
         }
         else
-            Todos.Insert(index, item);
+            Todos.Insert(index, item.Copy());
 
         return true;
     }
@@ -47,12 +47,12 @@ internal sealed class DeleteCommand(int index) : EditCommand
 
     protected override bool ExecuteEdit()
     {
-        removed = Todos[Index];
+        removed = Todos[Index].Copy();
         Todos.Delete(Index);
         return true;
     }
 
-    public override void Unexecute() => Todos.Insert(Index, removed!);
+    public override void Unexecute() => Todos.Insert(Index, removed!.Copy());
 }
 
 internal abstract class ChangeTodoCommand(int index) : EditCommand
