@@ -1,24 +1,37 @@
 internal static class CommandParser
 {
+    private static readonly Dictionary<string, Func<string, ICommand>> CommandHandlers =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["add"] = ParseAdd,
+            ["view"] = ParseView,
+            ["read"] = ParseRead,
+            ["update"] = ParseUpdate,
+            ["delete"] = ParseDelete,
+            ["status"] = ParseStatus,
+            ["profile"] = ParseProfile,
+            ["help"] = args => NoArguments(args, "help", () => new HelpCommand()),
+            ["exit"] = args => NoArguments(args, "exit", () => new ExitCommand()),
+            ["undo"] = args => NoArguments(args, "undo", () => new HistoryCommand(false)),
+            ["redo"] = args => NoArguments(args, "redo", () => new HistoryCommand(true))
+        };
+
     public static ICommand Parse(string inputString)
     {
         var (command, args) = Syntax.Split(inputString);
-        return command.ToLowerInvariant() switch
-        {
-            "add" => ParseAdd(args),
-            "view" => ParseView(args),
-            "read" => int.TryParse(args, out int index) ? new ReadCommand(index) : Format("read <индекс>"),
-            "status" => ParseStatus(args),
-            "delete" => int.TryParse(args, out int index) ? new DeleteCommand(index) : Format("delete <индекс>"),
-            "update" => ParseUpdate(args),
-            "profile" => ParseProfile(args),
-            "help" when args.Length == 0 => new HelpCommand(),
-            "undo" when args.Length == 0 => new HistoryCommand(false),
-            "redo" when args.Length == 0 => new HistoryCommand(true),
-            "exit" when args.Length == 0 => new ExitCommand(),
-            _ => new MessageCommand("Неизвестная команда или параметры. Введите help.")
-        };
+        return CommandHandlers.TryGetValue(command, out Func<string, ICommand>? handler)
+            ? handler(args)
+            : new MessageCommand("Неизвестная команда. Введите help.");
     }
+
+    private static ICommand NoArguments(string args, string name, Func<ICommand> create)
+        => args.Length == 0 ? create() : Format(name);
+
+    private static ICommand ParseRead(string args)
+        => int.TryParse(args, out int index) ? new ReadCommand(index) : Format("read <индекс>");
+
+    private static ICommand ParseDelete(string args)
+        => int.TryParse(args, out int index) ? new DeleteCommand(index) : Format("delete <индекс>");
 
     private static ICommand ParseAdd(string args)
     {
