@@ -26,6 +26,8 @@ internal sealed class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    internal TodoItem Copy() => new(Text, Status, LastUpdate);
+
     public string GetShortInfo() => $"{TaskDisplay.Shorten(Text)} | {StatusLabel} | {TaskDisplay.Date(LastUpdate)}";
 
     public string GetFullInfo()
