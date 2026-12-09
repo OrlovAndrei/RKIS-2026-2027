@@ -67,6 +67,14 @@ namespace TodoListApp
                         DoneTask(arguments, statuses, dates, todoCount);
                         break;
 
+                    case "delete":
+                        DeleteTask(arguments, todos, statuses, dates, ref todoCount);
+                        break;
+
+                    case "update":
+                        UpdateTask(arguments, todos, dates, todoCount);
+                        break;
+
                     case "exit":
                         Console.WriteLine("Выход из программы...");
                         return;
@@ -110,6 +118,8 @@ namespace TodoListApp
             Console.WriteLine("add      — добавить новую задачу");
             Console.WriteLine("view     — показать все задачи");
             Console.WriteLine("done     — отметить задачу выполненной");
+            Console.WriteLine("delete   — удалить задачу");
+            Console.WriteLine("update   — изменить текст задачи");
             Console.WriteLine("exit     — завершить программу");
         }
 
@@ -181,7 +191,67 @@ namespace TodoListApp
                 Console.WriteLine("Неверный индекс задачи");
             }
         }
-        
+
+        static void DeleteTask(
+            string arguments,
+            string[] todos,
+            bool[] statuses,
+            DateTime[] dates,
+            ref int todoCount)
+        {
+            if (!int.TryParse(arguments, out int index) ||
+                index < 0 || index >= todoCount)
+            {
+                Console.WriteLine("Неверный индекс задачи");
+                return;
+            }
+
+            for (int i = index; i < todoCount - 1; i++)
+            {
+                todos[i] = todos[i + 1];
+                statuses[i] = statuses[i + 1];
+                dates[i] = dates[i + 1];
+            }
+
+            todoCount--;
+
+            todos[todoCount] = null;
+            statuses[todoCount] = false;
+            dates[todoCount] = default;
+
+            Console.WriteLine("Задача удалена");
+        }
+
+        static void UpdateTask(
+            string arguments,
+            string[] todos,
+            DateTime[] dates,
+            int todoCount)
+        {
+            string[] parts = arguments.Split(new[] { ' ' }, 2);
+
+            if (parts.Length < 2 ||
+                !int.TryParse(parts[0], out int index) ||
+                index < 0 || index >= todoCount)
+            {
+                Console.WriteLine("Использование: update индекс \"новый текст\"");
+                return;
+            }
+
+            string newText = parts[1].Trim().Trim('"');
+
+            if (string.IsNullOrWhiteSpace(newText))
+            {
+                Console.WriteLine("Текст задачи не должен быть пустым");
+                return;
+            }
+
+            todos[index] = newText;
+            dates[index] = DateTime.Now;
+
+            Console.WriteLine("Задача обновлена");
+        }
+
         static void ViewTasks(
             string[] todos,
             bool[] statuses,
