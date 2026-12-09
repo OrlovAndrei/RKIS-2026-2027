@@ -19,7 +19,10 @@ try
     TodoList todos = FileManager.LoadTodos(todoPath);
     if (!File.Exists(todoPath))
         FileManager.SaveTodos(todos, todoPath);
-    CommandLoop.Run(todos, profile, todoPath);
+    AppInfo.Todos = todos;
+    AppInfo.CurrentProfile = profile;
+    AppInfo.TodoFilePath = todoPath;
+    CommandLoop.Run();
 }
 catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
 {
