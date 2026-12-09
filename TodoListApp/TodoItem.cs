@@ -1,9 +1,12 @@
 internal sealed class TodoItem
 {
-    public TodoItem(string text)
+    public TodoItem(string text) : this(text, false, DateTime.Now) { }
+
+    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
     {
         Text = RequireText(text);
-        LastUpdate = DateTime.Now;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
     }
 
     public string Text { get; private set; }
