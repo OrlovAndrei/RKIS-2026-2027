@@ -8,25 +8,59 @@ internal static class FileManager
 
     public static void EnsureDataDirectory(string dirPath) => Directory.CreateDirectory(dirPath);
 
-    public static void SaveProfile(Profile profile, string filePath)
-        => WriteAtomic(filePath, new[] { string.Join(';', Csv.Field(profile.FirstName),
-            Csv.Field(profile.LastName), profile.BirthYear.ToString(CultureInfo.InvariantCulture)) });
+    private const string ProfileHeader = "Id;Login;Password;FirstName;LastName;BirthYear";
 
-    public static Profile? LoadProfile(string filePath)
+    public static void SaveProfiles(IEnumerable<Profile> profiles, string filePath)
+    {
+        var rows = new List<string> { ProfileHeader };
+        foreach (Profile profile in profiles)
+        {
+            rows.Add(FormattableString.Invariant(
+                $"{profile.Id:D};{Csv.Field(profile.Login)};{Csv.Field(profile.Password)};{Csv.Field(profile.FirstName)};{Csv.Field(profile.LastName)};{profile.BirthYear}"));
+        }
+
+        WriteAtomic(filePath, rows);
+    }
+
+    public static List<Profile> LoadProfiles(string filePath)
+    {
+        var profiles = new List<Profile>();
+        if (!File.Exists(filePath))
+            return profiles;
+
+        var ids = new HashSet<Guid>();
+        var logins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string line in File.ReadLines(filePath))
+        {
+            if (string.IsNullOrWhiteSpace(line) || line == ProfileHeader)
+                continue;
+
+            string[] fields = Csv.Parse(line);
+            if (fields.Length != 6 || !Guid.TryParse(fields[0], out Guid id) || id == Guid.Empty ||
+                string.IsNullOrWhiteSpace(fields[1]) || string.IsNullOrWhiteSpace(fields[2]) ||
+                string.IsNullOrWhiteSpace(fields[3]) || string.IsNullOrWhiteSpace(fields[4]) ||
+                !int.TryParse(fields[5], out int year) || year < 1 || year > DateTime.Now.Year ||
+                !ids.Add(id) || !logins.Add(fields[1]))
+                throw new FormatException("Некорректная запись или дубликат в profile.csv.");
+
+            profiles.Add(new Profile(id, fields[1], fields[2], fields[3], fields[4], year));
+        }
+
+        return profiles;
+    }
+
+    public static bool MatchesLegacyProfile(string filePath, Profile profile)
     {
         if (!File.Exists(filePath))
-            return null;
+            return false;
 
         string? line = File.ReadLines(filePath).FirstOrDefault();
         if (string.IsNullOrWhiteSpace(line))
-            return null;
+            return false;
 
         string[] fields = Csv.Parse(line);
-        if (fields.Length != 3 || string.IsNullOrWhiteSpace(fields[0]) || string.IsNullOrWhiteSpace(fields[1]) ||
-            !int.TryParse(fields[2], out int year) || year < 1 || year > DateTime.Now.Year)
-            throw new FormatException("Некорректный файл профиля.");
-
-        return new Profile(fields[0], fields[1], year);
+        return fields.Length == 3 && fields[0] == profile.FirstName &&
+            fields[1] == profile.LastName && int.TryParse(fields[2], out int year) && year == profile.BirthYear;
     }
 
     public static void SaveTodos(TodoList todos, string filePath)
@@ -42,9 +76,9 @@ internal static class FileManager
         WriteAtomic(filePath, rows);
     }
 
-    public static TodoList LoadTodos(string filePath)
+    public static TodoList LoadTodos(string filePath, List<TodoItem>? items = null)
     {
-        var todos = new TodoList();
+        var todos = new TodoList(items ?? new List<TodoItem>());
         if (!File.Exists(filePath))
             return todos;
 
