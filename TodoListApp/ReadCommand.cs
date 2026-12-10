@@ -1,0 +1,28 @@
+using System;
+
+namespace TodoListApp
+{
+    class ReadCommand : ICommand
+    {
+        public int Index { get; set; }
+        public TodoList TodoList { get; set; }
+
+        public ReadCommand(TodoList todoList)
+        {
+            TodoList = todoList;
+        }
+
+        public void Execute()
+        {
+            TodoItem? item = TodoList.GetItem(Index - 1);
+
+            if (item == null)
+            {
+                Console.WriteLine("Задача не найдена.");
+                return;
+            }
+
+            Console.WriteLine(item.GetFullInfo());
+        }
+    }
+}
