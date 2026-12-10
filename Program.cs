@@ -1,0 +1,28 @@
+﻿using System;
+
+namespace TodoListApp
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Практическую работу выполнили: Иванов и Петров");
+Console.WriteLine();
+
+Console.Write("Введите имя: ");
+string firstName = Console.ReadLine();
+
+Console.Write("Введите фамилию: ");
+string lastName = Console.ReadLine();
+
+Console.Write("Введите год рождения: ");
+string birthYearInput = Console.ReadLine();
+
+int birthYear = int.Parse(birthYearInput ?? "0");
+int currentYear = DateTime.Now.Year;
+int age = currentYear - birthYear;
+
+Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст {age}");
+        }
+    }
+}
