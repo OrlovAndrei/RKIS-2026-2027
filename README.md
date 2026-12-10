@@ -2,7 +2,7 @@ Update Log 1.0
 
 ## Авторы
 * **Фамилия Имя** Нефедьев Александр ([@AlexzanderN](https://github.com/AlexzanderN))
-* **Фамилия Имя напарника** Калиновский Ярослав ([@yarikasan](https://github.com/yarikasan))
+* **Фамилия Имя** Калиновский Ярослав ([@yarikasan](https://github.com/yarikasan))
 * **Группа:** 2121-у
 
 ## Что реализовано
