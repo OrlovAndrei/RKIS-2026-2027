@@ -53,10 +53,28 @@ namespace TodoList
                     }
                     return viewCmd;
 
-                case "done":
-                    if (int.TryParse(args, out int doneIdx))
-                        return new DoneCommand { TodoList = todoList, Index = doneIdx - 1, FilePath = todoPath  };
-                    Console.WriteLine("Ошибка: укажите номер задачи.");
+                 case "status":
+
+                    string[] statusArgs = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    
+                    if (statusArgs.Length == 2)
+                    {
+                        if (int.TryParse(statusArgs[0], out int statusIdx))
+                        {
+                             try
+                            {
+                            // Второй параметр true = игнорировать регистр (inprogress == InProgress)
+                            TodoStatus newStatus = Enum.Parse<TodoStatus>(statusArgs[1], true);
+                            return new StatusCommand(todoList, todoPath, statusIdx, newStatus);
+                            }
+                            catch (ArgumentException)
+                            {
+                               Console.WriteLine("Ошибка: неизвестный статус. Доступно: NotStarted, InProgress, Completed, Postponed, Failed.");
+                               return null;
+                            }
+                        }
+                    }
+                    Console.WriteLine("Ошибка: формат 'status <номер> <статус>'");
                     return null;
 
                 case "update":

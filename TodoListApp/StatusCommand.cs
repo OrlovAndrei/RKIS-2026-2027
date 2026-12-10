@@ -21,7 +21,7 @@ namespace TodoList
         {
             try
             {
-                _todos.SetStatus(_index, _newStatus);
+                _todos.SetStatus(_index - 1, _newStatus);
                 FileManager.SaveTodos(_todos, _filePath);
                 Console.WriteLine($"[Успех] Статус задачи {_index} изменен на {_newStatus}");
             }
