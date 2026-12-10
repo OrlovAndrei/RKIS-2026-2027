@@ -42,6 +42,12 @@ namespace TodoList
             _lastUpdate = DateTime.Now;
         }
 
+        public void UpdateStatus(TodoStatus newStatus)
+        {
+            _status = newStatus;
+            _lastUpdate = DateTime.Now;
+        }
+
         public string GetShortInfo()
         {
             // Заменяем переносы строк на пробелы, чтобы таблица не сломалась

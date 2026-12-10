@@ -40,16 +40,17 @@ namespace TodoList
                 return _items[index];
             }
         }
-        
+        // Метод изменения статуса
         public void SetStatus(int index, TodoStatus status)
         {
             if (index < 0 || index >= _items.Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
             
-            _items[index].Status = status;
-            _items[index].LastUpdate = DateTime.Now;
+            // Вызываем метод из TodoItem
+            _items[index].UpdateStatus(status);
         }
         
+        // Итератор с yield return для foreach
          public IEnumerator<TodoItem> GetEnumerator()
         {
             foreach (var item in _items)
