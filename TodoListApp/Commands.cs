@@ -50,31 +50,24 @@ namespace TodoList
 
         public void Execute()
         {
-            // Передаем флаги, которые пришли из парсера
-            TodoList.View(ShowIndex, ShowDone, ShowDate);
-        }
-    }
-
-    // 3. Команда отметки "выполнено"
-    public class DoneCommand : ICommand
-    {
-        public int Index { get; set; }
-        public TodoList TodoList { get; set; } = null!;
-        public string FilePath { get; set; } = "";
-
-        public void Execute()
-        {
-            var item = TodoList.GetItem(Index);
-            if (item != null)
+            if (TodoList.Count == 0)
             {
-                item.MarkDone();
-                FileManager.SaveTodos(TodoList, FilePath);
-                Console.WriteLine("Задача выполнена.");
+                Console.WriteLine("Список задач пуст.");
+                return;
+            }
+
+            int i = 1;
+            // Перебираем задачи с помощью нашего нового итератора yield return
+            foreach (var task in TodoList)
+            {
+                string prefix = ShowIndex ? $"{i}. " : "";
+                Console.WriteLine(prefix + task.GetShortInfo());
+                i++;
             }
         }
     }
 
-    // 4. Команда обновления текста
+    // 3. Команда обновления текста
     public class UpdateCommand : ICommand
     {
         public int Index { get; set; }
@@ -84,17 +77,22 @@ namespace TodoList
 
         public void Execute()
         {
-            var item = TodoList.GetItem(Index);
-            if (item != null)
+            // Используем индексатор [] вместо старого GetItem
+            if (Index >= 0 && Index < TodoList.Count)
             {
+                var item = TodoList[Index];
                 item.UpdateText(Text);
                 FileManager.SaveTodos(TodoList, FilePath);
                 Console.WriteLine("Текст обновлен.");
             }
+            else
+            {
+                Console.WriteLine("Ошибка: неверный индекс задачи.");
+            }
         }
     }
 
-    // 5. Команда удаления
+    // 4. Команда удаления
     public class DeleteCommand : ICommand
     {
         public int Index { get; set; }
@@ -104,17 +102,20 @@ namespace TodoList
         public void Execute()
         {   
             // Проверяем, существует ли задача перед удалением
-            var item = TodoList.GetItem(Index); 
-            if (item != null)
+            if (Index >= 0 && Index < TodoList.Count)
             {
                 TodoList.Delete(Index);
                 FileManager.SaveTodos(TodoList, FilePath);
                 Console.WriteLine("Задача удалена.");
             }
+            else
+            {
+                Console.WriteLine("Ошибка: неверный индекс задачи.");
+            }
         }       
     }
 
-    // 6. Команда чтения подробной информации
+    // 5. Команда чтения подробной информации
     public class ReadCommand : ICommand
     {
         public int Index { get; set; }
@@ -122,15 +123,20 @@ namespace TodoList
 
         public void Execute()
         {
-            var item = TodoList.GetItem(Index);
-            if (item != null)
+            // Используем индексатор [] вместо старого GetItem
+            if (Index >= 0 && Index < TodoList.Count)
             {
+                var item = TodoList[Index];
                 Console.WriteLine(item.GetFullInfo());
+            }
+            else
+            {
+                Console.WriteLine("Ошибка: неверный индекс задачи.");
             }
         }
     }
 
-    // 7. Команда профиля
+    // 6. Команда профиля
     public class ProfileCommand : ICommand
     {
         public Profile Profile { get; set; } = null!;
@@ -143,7 +149,7 @@ namespace TodoList
         }
     }
 
-    // 8. Команда выхода
+    // 7. Команда выхода
     public class ExitCommand : ICommand
     {
         public void Execute()
@@ -151,7 +157,7 @@ namespace TodoList
             Environment.Exit(0);
         }
     }
-    // 9. Команда помощи (вывод красивого списка команд)
+    // 8. Команда помощи (вывод красивого списка команд)
     public class HelpCommand : ICommand
     {
         public void Execute()
@@ -166,7 +172,7 @@ namespace TodoList
             Console.WriteLine("         -d, --update-date показать даты изменения");
             Console.WriteLine("         -a, --all         показать все данные");
             Console.WriteLine("  read <idx> - прочитать полный текст задачи");
-            Console.WriteLine("  done <idx> - отметить задачу выполненной");
+            Console.WriteLine("  status <idx> <статус> - изменить статус (NotStarted, InProgress, Completed, Postponed, Failed)");
             Console.WriteLine("  delete <idx> - удалить задачу");
             Console.WriteLine("  update <idx> \"текст\" - обновить текст задачи");
             Console.WriteLine("  exit - выйти");
