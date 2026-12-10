@@ -51,15 +51,14 @@ namespace TodoList
             
             for (int i = 0; i < todos.Count; i++)
             {
-                var item = todos.GetItem(i);
+                var item = todos[i];
                 if (item == null) continue;
                 
                 string escapedText = EscapeCsv(item.Text);
-                // Формат: Index; Text; IsDone; LastUpdate
-                string line = $"{i};{escapedText};{item.IsDone.ToString().ToLower()};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
+                // используем item.Status.ToString() вместо IsDone
+                string line = $"{i};{escapedText};{item.Status.ToString()};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
                 lines.Add(line);
             }
-            
             File.WriteAllLines(filePath, lines);
         }
 
@@ -78,10 +77,11 @@ namespace TodoList
                 if (parts.Length >= 4)
                 {
                     string text = UnescapeCsv(parts[1]);
-                    bool isDone = bool.Parse(parts[2]);
+                    //используем Enum.Parse вместо bool.Parse
+                    TodoStatus status = Enum.Parse<TodoStatus>(parts[2]);
                     DateTime lastUpdate = DateTime.Parse(parts[3]);
-                    
-                    list.Add(new TodoItem(text, isDone, lastUpdate));
+                    // Передаем status в конструктор TodoItem
+                    list.Add(new TodoItem(text, status, lastUpdate));
                 }
             }
             return list;
