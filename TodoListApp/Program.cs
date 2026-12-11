@@ -57,7 +57,7 @@ namespace TodoListApp
                     Console.Write("Введите номер задачи (ID): ");
                     if (int.TryParse(Console.ReadLine(), out int id))
                     {
-                        TodoItem? item = todoList.GetItem(id - 1);
+                        TodoItem item = todoList.GetItem(id - 1);
                         if (item != null)
                         {
                             item.MarkDone();
@@ -100,4 +100,3 @@ namespace TodoListApp
         }
     }
 }
-

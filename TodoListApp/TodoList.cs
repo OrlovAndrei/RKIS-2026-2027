@@ -42,11 +42,11 @@ namespace TodoListApp
             return true;
         }
 
-        public TodoItem? GetItem(int index)
+        public TodoItem GetItem(int index)
         {
             if (index < 0 || index >= _count)
             {
-                return null;
+                return null!;
             }
             return _items[index];
         }
