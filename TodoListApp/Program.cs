@@ -5,9 +5,11 @@ namespace TodoListApp
 {
     class Program
     {
+        const int InitialTodoCapacity = 2;
+        const int ArrayGrowthFactor = 2;
         static void Main(string[] args)
         {
-            Console.WriteLine("Работу выполнили Иванов и Петров");
+            Console.WriteLine("Работу выполнили Иванов и Хаконов");
 
             Console.Write("Введите имя: ");
             string firstName = Console.ReadLine();
@@ -22,7 +24,7 @@ namespace TodoListApp
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
-            string[] todos = new string[2];
+            string[] todos = new string[InitialTodoCapacity];
             int todoCount = 0;
 
             while (true)
@@ -56,7 +58,7 @@ namespace TodoListApp
                     {
                         if (todoCount == todos.Length)
                         {
-                            string[] newTodos = new string[todos.Length * 2];
+                            string[] newTodos = new string[todos.Length * ArrayGrowthFactor];
 
                             for (int i = 0; i < todos.Length; i++)
                             {
