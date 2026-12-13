@@ -30,7 +30,18 @@ namespace TodoListApp
                 {
                     break;
                 }
+
+                if (command == "help")
+                {
+                    Console.WriteLine("Список доступных команд:");
+                    Console.WriteLine("help - список команд");
+                    Console.WriteLine("profile - информация о пользователе");
+                    Console.WriteLine("add - добавить задачу");
+                    Console.WriteLine("view - показать все задачи");
+                    Console.WriteLine("exit - выйти из программы");
+                }
             }
         }
     }
+}
 }
