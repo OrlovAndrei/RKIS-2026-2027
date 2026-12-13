@@ -21,6 +21,16 @@ namespace TodoListApp
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
             string[] todos = new string[2];
+            while (true)
+            {
+                Console.Write("Введите команду: ");
+                string? command = Console.ReadLine();
+
+                if (command == null)
+                {
+                    break;
+                }
+            }
         }
     }
-} 
+}
