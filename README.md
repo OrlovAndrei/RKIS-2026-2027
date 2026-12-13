@@ -29,3 +29,16 @@
 - TodoList (класс списка задач: приватный массив, методы Add, Delete, View, GetItem и приватный IncreaseArray для расширения массива)
 - Profile (класс профиля пользователя: свойства FirstName, LastName, BirthYear; метод GetInfo)
 - Program (обновленная логика: команды add, done, update, view, read и profile теперь работают через созданные классы и их методы)
+## Лабораторная работа №7
+Обработка пользовательских команд переведена на паттерн Command. Архитектура разделена на интерфейс, классы команд и парсер:
+- ICommand (интерфейс команды: единый метод Execute)
+- Классы команд (AddCommand, ViewCommand, DoneCommand, DeleteCommand, UpdateCommand, ReadCommand, ProfileCommand, HelpCommand, ExitCommand, UnknownCommand — каждая команда хранит свои параметры и реализует Execute)
+- CommandParser (статический класс парсера: метод Parse разбирает введённую строку, флаги и аргументы в конкретный объект команды)
+- Program (обновленный главный цикл Main: считывает строку, передает её в CommandParser.Parse и вызывает command.Execute)
+## Лабораторная работа №8
+Реализована работа с файлами и директориями с помощью классов File, Directory, Path для сохранения состояния программы.
+Добавлены новые компоненты:
+- FileManager (статический класс для работы с файловой системой: EnsureDataDirectory, SaveProfile, LoadProfile, SaveTodos, LoadTodos)
+- Автосохранение (все команды, изменяющие данные — Add, Done, Delete, Update, Profile — теперь сохраняют изменения в файлы)
+- Program (добавлена проверка существования папки data, загрузка профиля и списка задач при запуске, либо их создание при первом запуске)
+Данные сохраняются в формате CSV (todo.csv) с экранированием кавычек и переносов строк, а профиль — в обычный текстовый файл (profile.txt).
