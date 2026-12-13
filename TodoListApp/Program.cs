@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 
 namespace TodoListApp
 {
@@ -6,7 +7,7 @@ namespace TodoListApp
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Работу выполнили Иванов и Хаконов");
+            Console.WriteLine("Работу выполнили Иванов и Петров");
 
             Console.Write("Введите имя: ");
             string firstName = Console.ReadLine();
@@ -20,8 +21,10 @@ namespace TodoListApp
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+
             string[] todos = new string[2];
             int todoCount = 0;
+
             while (true)
             {
                 Console.Write("Введите команду: ");
@@ -73,24 +76,6 @@ namespace TodoListApp
                         Console.WriteLine("Введите текст задачи в кавычках");
                     }
                 }
-                if (parts.Length >= 3)
-                {
-                    if (todoCount < todos.Length)
-                    {
-                        todos[todoCount] = parts[1];
-                        todoCount++;
-
-                        Console.WriteLine("Задача добавлена");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Массив заполнен");
-                    }
-                }
-                else
-                {
-                    Console.WriteLine("Введите текст задачи в кавычках");
-                }
                 else if (command == "view")
                 {
                     Console.WriteLine("Список задач:");
@@ -102,14 +87,13 @@ namespace TodoListApp
                             Console.WriteLine(todo);
                         }
                     }
-                    else if (command == "exit")
-                    {
-                        Console.WriteLine("До свидания!");
-                        break;
-                    }
+                }
+                else if (command == "exit")
+                {
+                    Console.WriteLine("До свидания!");
+                    break;
                 }
             }
         }
     }
 }
-
