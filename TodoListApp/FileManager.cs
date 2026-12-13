@@ -105,6 +105,14 @@ static class FileManager
         File.WriteAllLines(filePath, lines);
     }
 
+    public static void SaveTodoList(TodoItem item)
+    {
+        if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
+        {
+            SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
+        }
+    }
+
     public static List<TodoItem> LoadTodoItems(string filePath)
     {
         List<TodoItem> items = new List<TodoItem>();
