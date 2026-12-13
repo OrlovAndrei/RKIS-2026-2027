@@ -23,11 +23,6 @@ class StatusCommand : ICommand
             oldStatus = item.Status;
             AppInfo.Todos.SetStatus(Index, Status);
 
-            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
-            {
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-            }
-
             Succeeded = true;
             Console.WriteLine($"Статус задачи \"{item.GetShortText()}\" изменён на \"{item.GetStatusText()}\".");
         }
@@ -48,11 +43,6 @@ class StatusCommand : ICommand
         if (item != null)
         {
             AppInfo.Todos.SetStatus(Index, oldStatus);
-
-            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
-            {
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-            }
 
             Console.WriteLine($"Отменено изменение статуса задачи \"{item.GetShortText()}\" на \"{item.GetStatusText()}\".");
         }

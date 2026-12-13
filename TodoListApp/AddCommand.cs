@@ -40,11 +40,6 @@ class AddCommand : ICommand
         AppInfo.Todos.Add(addedItem);
         addedIndex = AppInfo.Todos.Count - 1;
 
-        if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
-        {
-            FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-        }
-
         Succeeded = true;
         Console.WriteLine("Задача успешно добавлена!");
     }
@@ -59,11 +54,6 @@ class AddCommand : ICommand
         if (addedItem != null && addedIndex >= 0 && addedIndex < AppInfo.Todos.Count)
         {
             AppInfo.Todos.Delete(addedIndex);
-
-            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
-            {
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-            }
 
             Console.WriteLine($"Отменено добавление задачи \"{addedItem.GetShortText()}\".");
         }

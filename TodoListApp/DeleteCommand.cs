@@ -21,11 +21,6 @@ class DeleteCommand : ICommand
         {
             deletedItem = item;
 
-            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
-            {
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-            }
-
             Succeeded = true;
             Console.WriteLine($"Задача \"{item.GetShortText()}\" успешно удалена!");
         }
@@ -45,11 +40,6 @@ class DeleteCommand : ICommand
         if (deletedItem != null)
         {
             AppInfo.Todos.Insert(Index, deletedItem);
-
-            if (!string.IsNullOrEmpty(AppInfo.TodoFilePath))
-            {
-                FileManager.SaveTodos(AppInfo.Todos, AppInfo.TodoFilePath);
-            }
 
             Console.WriteLine($"Возвращена удалённая задача \"{deletedItem.GetShortText()}\".");
         }

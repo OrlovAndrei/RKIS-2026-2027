@@ -9,6 +9,7 @@ class ProfileCommand : ICommand
         if (Logout)
         {
             AppInfo.CurrentProfileId = null;
+            AppInfo.Todos = new TodoList();
             AppInfo.ClearHistory();
             Console.WriteLine("Вы вышли из профиля.");
             return;
