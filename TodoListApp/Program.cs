@@ -20,8 +20,17 @@ namespace TodoListApp
             Console.Write("Введите фамилию: ");
             string lastName = Console.ReadLine() ?? "";
 
-            Console.Write("Введите год рождения: ");
-            int birthYear = Convert.ToInt32(Console.ReadLine());
+            int birthYear;
+
+            while (true)
+            {
+                Console.Write("Введите год рождения: ");
+
+                if (int.TryParse(Console.ReadLine(), out birthYear))
+                    break;
+
+                Console.WriteLine("Ошибка! Введите целое число.");
+            }
 
             int age = DateTime.Now.Year - birthYear;
 
