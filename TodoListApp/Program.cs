@@ -111,8 +111,20 @@ namespace TodoListApp
             Console.WriteLine("Список доступных команд:");
             Console.WriteLine("help - список команд");
             Console.WriteLine("profile - информация о пользователе");
-            Console.WriteLine("add - добавить задачу");
-            Console.WriteLine("view - показать все задачи");
+            Console.WriteLine("add \"текст\" - добавить задачу");
+            Console.WriteLine("add --multiline или -m - многострочная задача");
+            Console.WriteLine("!end - завершить многострочный ввод");
+            Console.WriteLine("view - показать текст задач");
+
+            Console.WriteLine("\nФлаги команды view:");
+            Console.WriteLine("--index, -i - показать индекс");
+            Console.WriteLine("--status, -s - показать статус");
+            Console.WriteLine("--update-date, -d - показать дату изменения");
+            Console.WriteLine("--all, -a - показать все данные");
+            Console.WriteLine("Пример комбинации флагов: view -isd");
+
+            Console.WriteLine("\nДругие команды:");
+            Console.WriteLine("read <idx> - прочитать полный текст задачи");
             Console.WriteLine("done <idx> - отметить задачу выполненной");
             Console.WriteLine("delete <idx> - удалить задачу");
             Console.WriteLine("update <idx> \"new_text\" - изменить задачу");
