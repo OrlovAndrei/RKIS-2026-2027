@@ -26,6 +26,9 @@ namespace TodoListApp
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
             string[] todos = new string[InitialTodoCapacity];
+            bool[] statuses = new bool[InitialTodoCapacity];
+            DateTime[] dates = new DateTime[InitialTodoCapacity];
+
             int todoCount = 0;
 
             while (true)
