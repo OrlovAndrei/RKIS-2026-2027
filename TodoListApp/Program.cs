@@ -7,15 +7,16 @@ namespace TodoListApp
     {
         const int InitialTodoCapacity = 2;
         const int ArrayGrowthFactor = 2;
+
         static void Main(string[] args)
         {
-            Console.WriteLine("Работу выполнили Иванов и Хаконов");
+            Console.WriteLine("Работу выполнили Иванов и Петров");
 
             Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine();
+            string firstName = Console.ReadLine() ?? "";
 
             Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine();
+            string lastName = Console.ReadLine() ?? "";
 
             Console.Write("Введите год рождения: ");
             int birthYear = Convert.ToInt32(Console.ReadLine());
@@ -33,69 +34,87 @@ namespace TodoListApp
                 string? command = Console.ReadLine();
 
                 if (command == null)
-                {
                     break;
-                }
 
                 if (command == "help")
-                {
-                    Console.WriteLine("Список доступных команд:");
-                    Console.WriteLine("help - список команд");
-                    Console.WriteLine("profile - информация о пользователе");
-                    Console.WriteLine("add - добавить задачу");
-                    Console.WriteLine("view - показать все задачи");
-                    Console.WriteLine("exit - выйти из программы");
-                }
+                    ShowHelp();
+
                 else if (command == "profile")
-                {
-                    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-                }
+                    ShowProfile(firstName, lastName, birthYear);
+
                 else if (command.StartsWith("add "))
-                {
-                    string[] parts = command.Split('"');
+                    AddTodo(command, ref todos, ref todoCount);
 
-                    if (parts.Length >= 3)
-                    {
-                        if (todoCount == todos.Length)
-                        {
-                            string[] newTodos = new string[todos.Length * ArrayGrowthFactor];
-
-                            for (int i = 0; i < todos.Length; i++)
-                            {
-                                newTodos[i] = todos[i];
-                            }
-
-                            todos = newTodos;
-                        }
-
-                        todos[todoCount] = parts[1];
-                        todoCount++;
-
-                        Console.WriteLine("Задача добавлена");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Введите текст задачи в кавычках");
-                    }
-                }
                 else if (command == "view")
-                {
-                    Console.WriteLine("Список задач:");
+                    ViewTodos(todos);
 
-                    foreach (string todo in todos)
-                    {
-                        if (!string.IsNullOrEmpty(todo))
-                        {
-                            Console.WriteLine(todo);
-                        }
-                    }
-                }
                 else if (command == "exit")
                 {
-                    Console.WriteLine("До свидания!");
+                    Exit();
                     break;
                 }
             }
+        }
+
+        static void ShowHelp()
+        {
+            Console.WriteLine("Список доступных команд:");
+            Console.WriteLine("help - список команд");
+            Console.WriteLine("profile - информация о пользователе");
+            Console.WriteLine("add - добавить задачу");
+            Console.WriteLine("view - показать все задачи");
+            Console.WriteLine("exit - выйти из программы");
+        }
+
+        static void ShowProfile(string firstName, string lastName, int birthYear)
+        {
+            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        }
+
+        static void AddTodo(string command, ref string[] todos, ref int todoCount)
+        {
+            string[] parts = command.Split('"');
+
+            if (parts.Length < 3)
+            {
+                Console.WriteLine("Введите текст задачи в кавычках");
+                return;
+            }
+
+            if (todoCount == todos.Length)
+            {
+                string[] newTodos = new string[todos.Length * ArrayGrowthFactor];
+
+                for (int i = 0; i < todos.Length; i++)
+                {
+                    newTodos[i] = todos[i];
+                }
+
+                todos = newTodos;
+            }
+
+            todos[todoCount] = parts[1];
+            todoCount++;
+
+            Console.WriteLine("Задача добавлена");
+        }
+
+        static void ViewTodos(string[] todos)
+        {
+            Console.WriteLine("Список задач:");
+
+            foreach (string todo in todos)
+            {
+                if (!string.IsNullOrEmpty(todo))
+                {
+                    Console.WriteLine(todo);
+                }
+            }
+        }
+
+        static void Exit()
+        {
+            Console.WriteLine("До свидания!");
         }
     }
 }
