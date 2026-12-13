@@ -15,18 +15,28 @@ namespace TodoListApp
             Console.WriteLine("Работу выполнили Иванов и Петров");
 
             Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine() ?? "";
+            string? firstName = Console.ReadLine();
+
+            if (firstName == null)
+                return;
 
             Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine() ?? "";
+            string? lastName = Console.ReadLine();
+
+            if (lastName == null)
+                return;
 
             int birthYear;
 
             while (true)
             {
                 Console.Write("Введите год рождения: ");
+                string? input = Console.ReadLine();
 
-                if (int.TryParse(Console.ReadLine(), out birthYear))
+                if (input == null)
+                    return;
+
+                if (int.TryParse(input, out birthYear))
                     break;
 
                 Console.WriteLine("Ошибка! Введите целое число.");
@@ -49,6 +59,9 @@ namespace TodoListApp
 
                 if (command == null)
                     break;
+
+                if (string.IsNullOrWhiteSpace(command))
+                    continue;
 
                 command = command.Trim();
 
@@ -270,8 +283,9 @@ namespace TodoListApp
 
             for (int i = 0; i < todoCount; i++)
             {
-                string text = todos[i].Replace('\n', ' ')
-                                      .Replace('\r', ' ');
+                string text = (todos[i] ?? "")
+                    .Replace('\n', ' ')
+                    .Replace('\r', ' ');
 
                 if (text.Length > MaxTextLength)
                     text = text.Substring(0, MaxTextLength) + "...";
@@ -382,6 +396,12 @@ namespace TodoListApp
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(parts[1]))
+            {
+                Console.WriteLine("Текст задачи не может быть пустым");
+                return;
+            }
+
             index--;
 
             todos[index] = parts[1];
@@ -414,7 +434,7 @@ namespace TodoListApp
                 ? "Выполнена" : "Не выполнена";
 
             Console.WriteLine("Текст задачи:");
-            Console.WriteLine(todos[index]);
+            Console.WriteLine(todos[index] ?? "");
             Console.WriteLine($"Статус: {status}");
             Console.WriteLine($"Дата изменения: {dates[index]:dd.MM.yyyy HH:mm}");
         }
