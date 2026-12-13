@@ -6,6 +6,11 @@ class TodoList : IEnumerable<TodoItem>
 {
     private List<TodoItem> items;
 
+    public event Action<TodoItem>? OnTodoAdded;
+    public event Action<TodoItem>? OnTodoDeleted;
+    public event Action<TodoItem>? OnTodoUpdated;
+    public event Action<TodoItem>? OnStatusChanged;
+
     public int Count => items.Count;
 
     public TodoList()
@@ -33,6 +38,7 @@ class TodoList : IEnumerable<TodoItem>
     public void Add(TodoItem item)
     {
         items.Add(item);
+        OnTodoAdded?.Invoke(item);
     }
 
     public void Insert(int index, TodoItem item)
@@ -46,6 +52,7 @@ class TodoList : IEnumerable<TodoItem>
             index = items.Count;
         }
         items.Insert(index, item);
+        OnTodoAdded?.Invoke(item);
     }
 
     public bool Delete(int index)
@@ -55,7 +62,21 @@ class TodoList : IEnumerable<TodoItem>
             return false;
         }
 
+        TodoItem deleted = items[index];
         items.RemoveAt(index);
+        OnTodoDeleted?.Invoke(deleted);
+        return true;
+    }
+
+    public bool Update(int index, string newText)
+    {
+        if (index < 0 || index >= items.Count)
+        {
+            return false;
+        }
+
+        items[index].UpdateText(newText);
+        OnTodoUpdated?.Invoke(items[index]);
         return true;
     }
 
@@ -67,6 +88,7 @@ class TodoList : IEnumerable<TodoItem>
         }
 
         items[index].SetStatus(status);
+        OnStatusChanged?.Invoke(items[index]);
         return true;
     }
 
