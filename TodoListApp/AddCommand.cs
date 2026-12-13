@@ -29,6 +29,7 @@ namespace TodoListApp
             }
 
             _todoList.Add(new TodoItem(taskText.Trim()));
+            FileManager.SaveTodos(_todoList, FileManager.TodosFilePath);
             Console.WriteLine("Задача добавлена.");
         }
     }

@@ -30,6 +30,7 @@ namespace TodoListApp
 
             if (_todoList.Delete(id - 1))
             {
+                FileManager.SaveTodos(_todoList, FileManager.TodosFilePath);
                 Console.WriteLine("Задача удалена.");
             }
             else

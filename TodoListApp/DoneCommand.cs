@@ -32,6 +32,7 @@ namespace TodoListApp
             if (item != null)
             {
                 item.MarkDone();
+                FileManager.SaveTodos(_todoList, FileManager.TodosFilePath);
                 Console.WriteLine("Задача отмечена как выполненная.");
             }
             else
