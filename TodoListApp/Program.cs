@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Text;
 
 namespace TodoListApp
 {
@@ -122,11 +123,49 @@ namespace TodoListApp
         static void AddTodo(string command, ref string[] todos,
             ref bool[] statuses, ref DateTime[] dates, ref int todoCount)
         {
-            string[] parts = command.Split('"');
+            string text;
 
-            if (parts.Length < 3)
+            if (HasFlag(command, "--multiline", 'm'))
             {
-                Console.WriteLine("Введите текст задачи в кавычках");
+                StringBuilder builder = new StringBuilder();
+
+                Console.WriteLine("Введите текст задачи. Для завершения введите !end");
+
+                while (true)
+                {
+                    Console.Write("> ");
+                    string? line = Console.ReadLine();
+
+                    if (line == null)
+                        return;
+
+                    if (line == "!end")
+                        break;
+
+                    if (builder.Length > 0)
+                        builder.Append('\n');
+
+                    builder.Append(line);
+                }
+
+                text = builder.ToString();
+            }
+            else
+            {
+                string[] parts = command.Split('"');
+
+                if (parts.Length < 3)
+                {
+                    Console.WriteLine("Введите текст задачи в кавычках");
+                    return;
+                }
+
+                text = parts[1];
+            }
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                Console.WriteLine("Текст задачи не может быть пустым");
                 return;
             }
 
@@ -135,7 +174,7 @@ namespace TodoListApp
                 IncreaseArray(ref todos, ref statuses, ref dates);
             }
 
-            todos[todoCount] = parts[1];
+            todos[todoCount] = text;
             statuses[todoCount] = false;
             dates[todoCount] = DateTime.Now;
 
