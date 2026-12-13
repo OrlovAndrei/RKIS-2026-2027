@@ -49,7 +49,7 @@ namespace TodoListApp
                     AddTodo(command, ref todos, ref statuses, ref dates, ref todoCount);
 
                 else if (command == "view")
-                    ViewTodos(todos);
+                    ViewTodos(todos, statuses, dates, todoCount);
 
                 else if (command == "exit")
                 {
@@ -91,6 +91,9 @@ namespace TodoListApp
             }
 
             todos[todoCount] = parts[1];
+            statuses[todoCount] = false;
+            dates[todoCount] = DateTime.Now;
+
             todoCount++;
 
             Console.WriteLine("Задача добавлена");
@@ -117,16 +120,16 @@ namespace TodoListApp
             dates = newDates;
         }
 
-        static void ViewTodos(string[] todos)
+        static void ViewTodos(string[] todos, bool[] statuses,
+            DateTime[] dates, int todoCount)
         {
             Console.WriteLine("Список задач:");
 
-            foreach (string todo in todos)
+            for (int i = 0; i < todoCount; i++)
             {
-                if (!string.IsNullOrEmpty(todo))
-                {
-                    Console.WriteLine(todo);
-                }
+                string status = statuses[i] ? "Сделано" : "Не сделано";
+
+                Console.WriteLine($"{i + 1}. {todos[i]} | {status} | {dates[i]:dd.MM.yyyy HH:mm}");
             }
         }
 
