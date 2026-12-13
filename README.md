@@ -153,6 +153,17 @@
    * Команды `add`, `update`, `delete`, `status`, `view`, `read` работают только с задачами активного профиля `CurrentProfileId`.
    * В `ProfileCommand.cs`, `CommandParser.cs` и `HelpCommand.cs` добавлен флаг `profile --out` (`-o`) для выхода из профиля со сбросом `CurrentProfileId` и истории `Undo`/`Redo`.
 
+### Занятие 12:
+
+1. Перевели парсер команд `CommandParser.cs` на делегаты:
+   * Вместо цепочки условий `if / else if` добавлен словарь обработчиков `Dictionary<string, Func<string, ICommand>> _commandHandlers`.
+   * В методе `Init()` зарегистрированы все команды (`help`, `profile`, `add`, `view`, `status`, `delete`, `update`, `read`, `undo`, `redo`, `exit`) через методы-парсеры и лямбда-выражения.
+   * Метод `Parse()` выделяет имя команды и аргументы, находит нужный делегат через `TryGetValue` и возвращает объект `ICommand`.
+2. Добавили события в `TodoList.cs` и отвязали команды от прямого сохранения в файлы:
+   * В `TodoList` добавлены события `OnTodoAdded`, `OnTodoDeleted`, `OnTodoUpdated`, `OnStatusChanged` типа `Action<TodoItem>?` и метод `Update()`.
+   * События вызываются через `?.Invoke(item)` при добавлении (`Add`, `Insert`), удалении (`Delete`), обновлении текста (`Update`) и смене статуса (`SetStatus`).
+   * В `FileManager.cs` добавлен метод `SaveTodoList(TodoItem)`, в `Program.cs` при входе в профиль он подписывается на все четыре события `TodoList`, а из команд `AddCommand`, `DeleteCommand`, `UpdateCommand` и `StatusCommand` удалены прямые вызовы `FileManager.SaveTodos()`.
+
 # RKIS-2026-2027
 
 [**Таблица с баллами**](https://docs.google.com/spreadsheets/d/1GvZhXuI4iQ64We3WBa1ldcjXab0o4kIvY8auF_z9FrM/edit?usp=sharing)
