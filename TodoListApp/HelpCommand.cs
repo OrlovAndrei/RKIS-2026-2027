@@ -1,3 +1,4 @@
+
 using System;
 
 namespace TodoListApp
@@ -6,15 +7,25 @@ namespace TodoListApp
     {
         public void Execute()
         {
-            Console.WriteLine("\nДоступные команды:");
-            Console.WriteLine("  help                 - показать справку по командам");
-            Console.WriteLine("  profile              - показать информацию о профиле");
-            Console.WriteLine("  add <текст задачи>   - добавить задачу (или ввести текст после команды)");
-            Console.WriteLine("  view                 - показать список задач (простой вид)");
-            Console.WriteLine("  view -t              - показать список задач (таблица)");
-            Console.WriteLine("  done <номер>         - отметить задачу выполненной");
-            Console.WriteLine("  delete <номер>       - удалить задачу по номеру");
-            Console.WriteLine("  exit                 - выйти из программы");
+            Console.WriteLine();
+            Console.WriteLine("Доступные команды:");
+            Console.WriteLine("  help                         - показать справку по командам");
+            Console.WriteLine("  profile                      - показать информацию о профиле");
+            Console.WriteLine("  add <текст задачи>           - добавить задачу");
+            Console.WriteLine("  view                         - показать список задач");
+            Console.WriteLine("  view -t                      - показать список задач (таблица)");
+            Console.WriteLine("  status <номер> <статус>      - изменить статус задачи");
+            Console.WriteLine("  delete <номер>               - удалить задачу");
+            Console.WriteLine("  exit                         - выйти из программы");
+
+            Console.WriteLine();
+            Console.WriteLine("Доступные статусы:");
+            Console.WriteLine("  notstarted");
+            Console.WriteLine("  inprogress");
+            Console.WriteLine("  completed");
+            Console.WriteLine("  postponed");
+            Console.WriteLine("  failed");
+            Console.WriteLine();
         }
     }
 }

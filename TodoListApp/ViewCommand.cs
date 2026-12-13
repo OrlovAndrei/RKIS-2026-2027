@@ -1,3 +1,6 @@
+
+using System;
+
 namespace TodoListApp
 {
     public class ViewCommand : ICommand
@@ -13,14 +16,50 @@ namespace TodoListApp
 
         public void Execute()
         {
+            if (_todoList.Count == 0)
+            {
+                Console.WriteLine("Список задач пуст.");
+                return;
+            }
+
+            Console.WriteLine();
+
             if (_isTable)
             {
-                _todoList.View(true, true, true);
+                Console.WriteLine(
+                    "{0,-5} | {1,-15} | {2}",
+                    "ID", "Статус", "Задача"
+                );
+
+                Console.WriteLine(
+                    "-----------------------------------------------"
+                );
             }
-            else
+
+            int index = 1;
+
+            foreach (TodoItem item in _todoList)
             {
-                _todoList.View(false, false, false);
+                if (_isTable)
+                {
+                    Console.WriteLine(
+                        "{0,-5} | {1,-15} | {2}",
+                        index,
+                        item.Status,
+                        item.Text
+                    );
+                }
+                else
+                {
+                    Console.WriteLine(
+                        $"{index}. [{item.Status}] {item.Text}"
+                    );
+                }
+
+                index++;
             }
+
+            Console.WriteLine();
         }
     }
 }
