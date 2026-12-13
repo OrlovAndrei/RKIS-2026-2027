@@ -8,6 +8,7 @@ namespace TodoListApp
     {
         const int InitialTodoCapacity = 2;
         const int ArrayGrowthFactor = 2;
+        const int MaxTextLength = 30;
 
         static void Main(string[] args)
         {
@@ -57,7 +58,7 @@ namespace TodoListApp
                     AddTodo(command, ref todos, ref statuses, ref dates, ref todoCount);
 
                 else if (commandName == "view")
-                    ViewTodos(todos, statuses, dates, todoCount);
+                    ViewTodos(command, todos, statuses, dates, todoCount);
 
                 else if (commandName == "done")
                     DoneTodo(command, statuses, dates, todoCount);
@@ -204,16 +205,56 @@ namespace TodoListApp
             dates = newDates;
         }
 
-        static void ViewTodos(string[] todos, bool[] statuses,
-            DateTime[] dates, int todoCount)
+        static void ViewTodos(string command, string[] todos,
+            bool[] statuses, DateTime[] dates, int todoCount)
         {
-            Console.WriteLine("Список задач:");
+            bool showAll = HasFlag(command, "--all", 'a');
+
+            bool showIndex = showAll ||
+                HasFlag(command, "--index", 'i');
+
+            bool showStatus = showAll ||
+                HasFlag(command, "--status", 's');
+
+            bool showDate = showAll ||
+                HasFlag(command, "--update-date", 'd');
+
+            if (showIndex)
+                Console.Write($"{"Индекс",-8}");
+
+            Console.Write($"{"Текст задачи",-35}");
+
+            if (showStatus)
+                Console.Write($"{"Статус",-15}");
+
+            if (showDate)
+                Console.Write($"{"Дата изменения",-20}");
+
+            Console.WriteLine();
 
             for (int i = 0; i < todoCount; i++)
             {
-                string status = statuses[i] ? "Сделано" : "Не сделано";
+                string text = todos[i].Replace('\n', ' ')
+                                      .Replace('\r', ' ');
 
-                Console.WriteLine($"{i + 1}. {todos[i]} | {status} | {dates[i]:dd.MM.yyyy HH:mm}");
+                if (text.Length > MaxTextLength)
+                    text = text.Substring(0, MaxTextLength) + "...";
+
+                string status = statuses[i]
+                    ? "Сделано" : "Не сделано";
+
+                if (showIndex)
+                    Console.Write($"{i + 1,-8}");
+
+                Console.Write($"{text,-35}");
+
+                if (showStatus)
+                    Console.Write($"{status,-15}");
+
+                if (showDate)
+                    Console.Write($"{dates[i]:dd.MM.yyyy HH:mm}");
+
+                Console.WriteLine();
             }
         }
 
