@@ -43,10 +43,12 @@ namespace TodoListApp
 
                 command = command.Trim();
 
-                if (command.Length == 0)
+                string[] parts = SplitCommand(command);
+
+                if (parts.Length == 0)
                     continue;
 
-                string commandName = command.Split(' ')[0];
+                string commandName = parts[0];
 
                 if (commandName == "help")
                     ShowHelp();
@@ -77,13 +79,23 @@ namespace TodoListApp
                     Exit();
                     break;
                 }
+                else
+                {
+                    Console.WriteLine("Неизвестная команда. Введите help");
+                }
             }
+        }
+
+        static string[] SplitCommand(string command)
+        {
+            return command.Split(
+                new char[] { ' ', '\t' },
+                StringSplitOptions.RemoveEmptyEntries);
         }
 
         static bool HasFlag(string command, string longFlag, char shortFlag)
         {
-            string[] parts = command.Split(' ',
-                StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = SplitCommand(command);
 
             for (int i = 1; i < parts.Length; i++)
             {
@@ -276,7 +288,7 @@ namespace TodoListApp
         static void DoneTodo(string command, bool[] statuses,
             DateTime[] dates, int todoCount)
         {
-            string[] parts = command.Split(' ');
+            string[] parts = SplitCommand(command);
 
             if (parts.Length != 2 ||
                 !int.TryParse(parts[1], out int index))
@@ -302,7 +314,7 @@ namespace TodoListApp
         static void DeleteTodo(string command, string[] todos,
             bool[] statuses, DateTime[] dates, ref int todoCount)
         {
-            string[] parts = command.Split(' ');
+            string[] parts = SplitCommand(command);
 
             if (parts.Length != 2 ||
                 !int.TryParse(parts[1], out int index))
@@ -346,7 +358,7 @@ namespace TodoListApp
                 return;
             }
 
-            string[] commandParts = parts[0].Trim().Split(' ');
+            string[] commandParts = SplitCommand(parts[0]);
 
             if (commandParts.Length != 2 ||
                 !int.TryParse(commandParts[1], out int index))
@@ -372,8 +384,7 @@ namespace TodoListApp
         static void ReadTodo(string command, string[] todos,
             bool[] statuses, DateTime[] dates, int todoCount)
         {
-            string[] parts = command.Split(' ',
-                StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = SplitCommand(command);
 
             if (parts.Length != 2 ||
                 !int.TryParse(parts[1], out int index))
