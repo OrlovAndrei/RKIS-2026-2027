@@ -74,6 +74,11 @@ namespace TodoListApp
                             Console.WriteLine(todo);
                         }
                     }
+                    else if (command == "exit")
+                    {
+                        Console.WriteLine("До свидания!");
+                        break;
+                    }
                 }
             }
         }
