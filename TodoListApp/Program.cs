@@ -83,20 +83,25 @@ namespace TodoListApp
 
             if (todoCount == todos.Length)
             {
-                string[] newTodos = new string[todos.Length * ArrayGrowthFactor];
-
-                for (int i = 0; i < todos.Length; i++)
-                {
-                    newTodos[i] = todos[i];
-                }
-
-                todos = newTodos;
+                todos = IncreaseArray(todos);
             }
 
             todos[todoCount] = parts[1];
             todoCount++;
 
             Console.WriteLine("Задача добавлена");
+        }
+
+        static string[] IncreaseArray(string[] todos)
+        {
+            string[] newTodos = new string[todos.Length * ArrayGrowthFactor];
+
+            for (int i = 0; i < todos.Length; i++)
+            {
+                newTodos[i] = todos[i];
+            }
+
+            return newTodos;
         }
 
         static void ViewTodos(string[] todos)
