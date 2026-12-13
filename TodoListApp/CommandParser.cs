@@ -1,69 +1,58 @@
 using System;
+using System.Collections.Generic;
 
 static class CommandParser
 {
+    private static Dictionary<string, Func<string, ICommand>> _commandHandlers = new Dictionary<string, Func<string, ICommand>>();
+
+    static CommandParser()
+    {
+        Init();
+    }
+
+    private static void Init()
+    {
+        _commandHandlers["help"] = _ => new HelpCommand();
+        _commandHandlers["profile"] = ParseProfile;
+        _commandHandlers["undo"] = _ => new UndoCommand();
+        _commandHandlers["redo"] = _ => new RedoCommand();
+        _commandHandlers["exit"] = _ => new ExitCommand();
+        _commandHandlers["add"] = ParseAdd;
+        _commandHandlers["view"] = ParseView;
+        _commandHandlers["status"] = ParseStatus;
+        _commandHandlers["delete"] = ParseDelete;
+        _commandHandlers["update"] = ParseUpdate;
+        _commandHandlers["read"] = ParseRead;
+    }
+
     public static ICommand Parse(string inputString)
     {
         string input = inputString.Trim();
+        if (string.IsNullOrEmpty(input))
+        {
+            return new UnknownCommand("Неизвестная команда. Введите help для списка команд.");
+        }
 
-        if (input == "help")
+        string[] parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+        string commandName = parts[0].ToLower();
+        string args = parts.Length > 1 ? parts[1].Trim() : "";
+
+        if (_commandHandlers.TryGetValue(commandName, out Func<string, ICommand>? handler))
         {
-            return new HelpCommand();
-        }
-        else if (input == "profile" || input.StartsWith("profile "))
-        {
-            return ParseProfile(input);
-        }
-        else if (input == "undo")
-        {
-            return new UndoCommand();
-        }
-        else if (input == "redo")
-        {
-            return new RedoCommand();
-        }
-        else if (input == "exit")
-        {
-            return new ExitCommand();
-        }
-        else if (input.StartsWith("add"))
-        {
-            return ParseAdd(input);
-        }
-        else if (input == "view" || input.StartsWith("view "))
-        {
-            return ParseView(input);
-        }
-        else if (input == "status" || input.StartsWith("status "))
-        {
-            return ParseStatus(input);
-        }
-        else if (input.StartsWith("delete"))
-        {
-            return ParseDelete(input);
-        }
-        else if (input.StartsWith("update"))
-        {
-            return ParseUpdate(input);
-        }
-        else if (input.StartsWith("read"))
-        {
-            return ParseRead(input);
+            return handler(args);
         }
 
         return new UnknownCommand("Неизвестная команда. Введите help для списка команд.");
     }
 
-    private static ICommand ParseProfile(string input)
+    private static ICommand ParseProfile(string args)
     {
-        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        if (parts.Length == 1)
+        if (string.IsNullOrEmpty(args))
         {
             return new ProfileCommand { Logout = false };
         }
 
-        if (parts.Length == 2 && (parts[1] == "--out" || parts[1] == "-o"))
+        if (args == "--out" || args == "-o")
         {
             return new ProfileCommand { Logout = true };
         }
@@ -71,11 +60,9 @@ static class CommandParser
         return new UnknownCommand("Неверный флаг для profile. Используйте: profile или profile --out (-o)");
     }
 
-    private static ICommand ParseAdd(string input)
+    private static ICommand ParseAdd(string args)
     {
-        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        if (parts.Length == 2 && (parts[1] == "--multiline" || parts[1] == "-m"))
+        if (args == "--multiline" || args == "-m")
         {
             return new AddCommand
             {
@@ -83,7 +70,7 @@ static class CommandParser
             };
         }
 
-        string? task = ExtractQuotedText(input);
+        string? task = ExtractQuotedText(args);
         if (!string.IsNullOrWhiteSpace(task))
         {
             return new AddCommand
@@ -96,14 +83,14 @@ static class CommandParser
         return new UnknownCommand("Неверный формат. Используйте: add \"текст задачи\" или add --multiline");
     }
 
-    private static ICommand ParseView(string input)
+    private static ICommand ParseView(string args)
     {
         bool showIndex = false;
         bool showStatus = false;
         bool showDate = false;
 
-        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        for (int i = 1; i < parts.Length; i++)
+        string[] parts = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < parts.Length; i++)
         {
             string flag = parts[i];
 
@@ -168,13 +155,13 @@ static class CommandParser
         };
     }
 
-    private static ICommand ParseStatus(string input)
+    private static ICommand ParseStatus(string args)
     {
-        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length >= 3 &&
-            int.TryParse(parts[1], out int number) &&
-            !int.TryParse(parts[2], out _) &&
-            Enum.TryParse<TodoStatus>(parts[2], true, out TodoStatus status))
+        string[] parts = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2 &&
+            int.TryParse(parts[0], out int number) &&
+            !int.TryParse(parts[1], out _) &&
+            Enum.TryParse<TodoStatus>(parts[1], true, out TodoStatus status))
         {
             return new StatusCommand
             {
@@ -186,10 +173,10 @@ static class CommandParser
         return new UnknownCommand("Неверный формат или статус. Используйте: status <номер> <notstarted|inprogress|completed|postponed|failed>");
     }
 
-    private static ICommand ParseDelete(string input)
+    private static ICommand ParseDelete(string args)
     {
-        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length >= 2 && int.TryParse(parts[1], out int number))
+        string[] parts = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 1 && int.TryParse(parts[0], out int number))
         {
             return new DeleteCommand
             {
@@ -200,13 +187,13 @@ static class CommandParser
         return new UnknownCommand("Неверный номер задачи. Используйте: delete <номер>");
     }
 
-    private static ICommand ParseUpdate(string input)
+    private static ICommand ParseUpdate(string args)
     {
-        string[] quoteParts = input.Split('"');
+        string[] quoteParts = args.Split('"');
         if (quoteParts.Length >= 2 && !string.IsNullOrWhiteSpace(quoteParts[1]))
         {
             string[] firstParts = quoteParts[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (firstParts.Length >= 2 && int.TryParse(firstParts[1], out int number))
+            if (firstParts.Length >= 1 && int.TryParse(firstParts[0], out int number))
             {
                 return new UpdateCommand
                 {
@@ -219,10 +206,10 @@ static class CommandParser
         return new UnknownCommand("Неверный формат или номер задачи. Используйте: update <номер> \"новый текст\"");
     }
 
-    private static ICommand ParseRead(string input)
+    private static ICommand ParseRead(string args)
     {
-        string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length >= 2 && int.TryParse(parts[1], out int number))
+        string[] parts = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 1 && int.TryParse(parts[0], out int number))
         {
             return new ReadCommand
             {
