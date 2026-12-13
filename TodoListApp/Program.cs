@@ -63,6 +63,18 @@ namespace TodoListApp
                 {
                     Console.WriteLine("Введите текст задачи в кавычках");
                 }
+                else if (command == "view")
+                {
+                    Console.WriteLine("Список задач:");
+
+                    foreach (string todo in todos)
+                    {
+                        if (!string.IsNullOrEmpty(todo))
+                        {
+                            Console.WriteLine(todo);
+                        }
+                    }
+                }
             }
         }
     }
