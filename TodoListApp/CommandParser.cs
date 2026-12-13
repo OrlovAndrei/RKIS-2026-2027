@@ -1,3 +1,4 @@
+
 using System;
 
 namespace TodoListApp
@@ -16,14 +17,21 @@ namespace TodoListApp
         public ICommand Parse(string input)
         {
             string trimmed = (input ?? "").Trim();
+
             if (string.IsNullOrEmpty(trimmed))
             {
                 return null!;
             }
 
             int spaceIndex = trimmed.IndexOf(' ');
-            string commandName = spaceIndex == -1 ? trimmed : trimmed.Substring(0, spaceIndex);
-            string args = spaceIndex == -1 ? "" : trimmed.Substring(spaceIndex + 1).Trim();
+
+            string commandName = spaceIndex == -1
+                ? trimmed
+                : trimmed.Substring(0, spaceIndex);
+
+            string args = spaceIndex == -1
+                ? ""
+                : trimmed.Substring(spaceIndex + 1).Trim();
 
             switch (commandName.ToLowerInvariant())
             {
@@ -37,13 +45,15 @@ namespace TodoListApp
                     return new AddCommand(_todoList, args);
 
                 case "view":
-                    bool isTable = args.Equals("-t", StringComparison.OrdinalIgnoreCase)
+                    bool isTable =
+                        args.Equals("-t", StringComparison.OrdinalIgnoreCase)
                         || args.Equals("--table", StringComparison.OrdinalIgnoreCase)
                         || args.Equals("table", StringComparison.OrdinalIgnoreCase);
+
                     return new ViewCommand(_todoList, isTable);
 
-                case "done":
-                    return new DoneCommand(_todoList, args);
+                case "status":
+                    return new StatusCommand(_todoList, args);
 
                 case "delete":
                     return new DeleteCommand(_todoList, args);
@@ -52,7 +62,9 @@ namespace TodoListApp
                     return new ExitCommand();
 
                 default:
-                    Console.WriteLine("Неизвестная команда. Введите 'help' для списка команд.");
+                    Console.WriteLine(
+                        "Неизвестная команда. Введите 'help' для списка команд.");
+
                     return null!;
             }
         }
