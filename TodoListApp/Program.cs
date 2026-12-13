@@ -51,6 +51,9 @@ namespace TodoListApp
                 else if (command == "view")
                     ViewTodos(todos, statuses, dates, todoCount);
 
+                else if (command.StartsWith("done "))
+                    DoneTodo(command, statuses, dates, todoCount);
+
                 else if (command == "exit")
                 {
                     Exit();
@@ -66,6 +69,7 @@ namespace TodoListApp
             Console.WriteLine("profile - информация о пользователе");
             Console.WriteLine("add - добавить задачу");
             Console.WriteLine("view - показать все задачи");
+            Console.WriteLine("done <idx> - отметить задачу выполненной");
             Console.WriteLine("exit - выйти из программы");
         }
 
@@ -131,6 +135,32 @@ namespace TodoListApp
 
                 Console.WriteLine($"{i + 1}. {todos[i]} | {status} | {dates[i]:dd.MM.yyyy HH:mm}");
             }
+        }
+
+        static void DoneTodo(string command, bool[] statuses,
+            DateTime[] dates, int todoCount)
+        {
+            string[] parts = command.Split(' ');
+
+            if (parts.Length != 2 ||
+                !int.TryParse(parts[1], out int index))
+            {
+                Console.WriteLine("Введите номер задачи");
+                return;
+            }
+
+            if (index < 1 || index > todoCount)
+            {
+                Console.WriteLine("Задача не найдена");
+                return;
+            }
+
+            index--;
+
+            statuses[index] = true;
+            dates[index] = DateTime.Now;
+
+            Console.WriteLine("Задача выполнена");
         }
 
         static void Exit()
