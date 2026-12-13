@@ -2,109 +2,111 @@
 
 namespace TodoListApp
 {
-    public class TodoList
-    {
-        private const int InitialSize = 2;
-        private TodoItem[] _items;
-        private int _count;
+    public class TodoList
+    {
+        private const int InitialSize = 2;
+        private TodoItem[] _items;
+        private int _count;
 
-        public TodoList()
-        {
-            _items = new TodoItem[InitialSize];
-            _count = 0;
-        }
+        public int Count => _count;
 
-        public void Add(TodoItem item)
-        {
-            if (_count == _items.Length)
-            {
-                IncreaseArray();
-            }
+        public TodoList()
+        {
+            _items = new TodoItem[InitialSize];
+            _count = 0;
+        }
 
-            _items[_count] = item;
-            _count++;
-        }
+        public void Add(TodoItem item)
+        {
+            if (_count == _items.Length)
+            {
+                IncreaseArray();
+            }
 
-        public bool Delete(int index)
-        {
-            if (index < 0 || index >= _count)
-            {
-                return false;
-            }
+            _items[_count] = item;
+            _count++;
+        }
 
-            for (int i = index; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
+        public bool Delete(int index)
+        {
+            if (index < 0 || index >= _count)
+            {
+                return false;
+            }
 
-            _items[_count - 1] = null!;
-            _count--;
-            return true;
-        }
+            for (int i = index; i < _count - 1; i++)
+            {
+                _items[i] = _items[i + 1];
+            }
 
-        public TodoItem? GetItem(int index)
-        {
-            if (index < 0 || index >= _count)
-            {
-                return null;
-            }
+            _items[_count - 1] = null!;
+            _count--;
+            return true;
+        }
 
-            return _items[index];
-        }
+        public TodoItem? GetItem(int index)
+        {
+            if (index < 0 || index >= _count)
+            {
+                return null;
+            }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
-        {
-            if (_count == 0)
-            {
-                Console.WriteLine("Список задач пуст.");
-                return;
-            }
+            return _items[index];
+        }
 
-            string header = "";
-            if (showIndex) header += $"{"Индекс",-8} | ";
-            if (showDone) header += $"{"Статус",-14} | ";
-            if (showDate) header += $"{"Дата изменения",-18} | ";
-            header += $"{"Задачи",-34}";
+        public void View(bool showIndex, bool showDone, bool showDate)
+        {
+            if (_count == 0)
+            {
+                Console.WriteLine("Список задач пуст.");
+                return;
+            }
 
-            Console.WriteLine(header);
-            Console.WriteLine(new string('-', header.Length));
+            string header = "";
+            if (showIndex) header += $"{"Индекс",-8} | ";
+            if (showDone) header += $"{"Статус",-14} | ";
+            if (showDate) header += $"{"Дата изменения",-18} | ";
+            header += $"{"Задачи",-34}";
 
-            for (int i = 0; i < _count; i++)
-            {
-                TodoItem current = _items[i];
-                string row = "";
+            Console.WriteLine(header);
+            Console.WriteLine(new string('-', header.Length));
 
-                if (showIndex)
-                    row += $"{i + 1,-8} | ";
+            for (int i = 0; i < _count; i++)
+            {
+                TodoItem current = _items[i];
+                string row = "";
 
-                if (showDone)
-                    row += $"{(current.IsDone ? "выполнена" : "не выполнена"),-14} | ";
+                if (showIndex)
+                    row += $"{i + 1,-8} | ";
 
-                if (showDate)
-                    row += $"{current.LastUpdate,-18:dd.MM.yyyy HH:mm} | ";
+                if (showDone)
+                    row += $"{(current.IsDone ? "выполнена" : "не выполнена"),-14} | ";
 
-                string taskText = current.Text.Replace("\n", " ");
-                if (taskText.Length > 30)
-                {
-                    taskText = taskText.Substring(0, 30) + "...";
-                }
+                if (showDate)
+                    row += $"{current.LastUpdate,-18:dd.MM.yyyy HH:mm} | ";
 
-                row += $"{taskText,-34}";
-                Console.WriteLine(row);
-            }
-        }
+                string taskText = current.Text.Replace("\n", " ");
+                if (taskText.Length > 30)
+                {
+                    taskText = taskText.Substring(0, 30) + "...";
+                }
 
-        private void IncreaseArray()
-        {
-            int newSize = _items.Length * 2;
-            TodoItem[] newItems = new TodoItem[newSize];
+                row += $"{taskText,-34}";
+                Console.WriteLine(row);
+            }
+        }
 
-            for (int i = 0; i < _items.Length; i++)
-            {
-                newItems[i] = _items[i];
-            }
+        private void IncreaseArray()
+        {
+            int newSize = _items.Length * 2;
+            TodoItem[] newItems = new TodoItem[newSize];
 
-            _items = newItems;
-        }
-    }
+            for (int i = 0; i < _items.Length; i++)
+            {
+                newItems[i] = _items[i];
+            }
+
+            _items = newItems;
+        }
+    }
 }
