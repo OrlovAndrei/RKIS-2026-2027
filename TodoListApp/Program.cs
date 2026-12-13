@@ -54,6 +54,9 @@ namespace TodoListApp
                 else if (command.StartsWith("done "))
                     DoneTodo(command, statuses, dates, todoCount);
 
+                else if (command.StartsWith("delete "))
+                    DeleteTodo(command, todos, statuses, dates, ref todoCount);
+
                 else if (command == "exit")
                 {
                     Exit();
@@ -70,6 +73,7 @@ namespace TodoListApp
             Console.WriteLine("add - добавить задачу");
             Console.WriteLine("view - показать все задачи");
             Console.WriteLine("done <idx> - отметить задачу выполненной");
+            Console.WriteLine("delete <idx> - удалить задачу");
             Console.WriteLine("exit - выйти из программы");
         }
 
@@ -161,6 +165,42 @@ namespace TodoListApp
             dates[index] = DateTime.Now;
 
             Console.WriteLine("Задача выполнена");
+        }
+
+        static void DeleteTodo(string command, string[] todos,
+            bool[] statuses, DateTime[] dates, ref int todoCount)
+        {
+            string[] parts = command.Split(' ');
+
+            if (parts.Length != 2 ||
+                !int.TryParse(parts[1], out int index))
+            {
+                Console.WriteLine("Введите номер задачи");
+                return;
+            }
+
+            if (index < 1 || index > todoCount)
+            {
+                Console.WriteLine("Задача не найдена");
+                return;
+            }
+
+            index--;
+
+            for (int i = index; i < todoCount - 1; i++)
+            {
+                todos[i] = todos[i + 1];
+                statuses[i] = statuses[i + 1];
+                dates[i] = dates[i + 1];
+            }
+
+            todoCount--;
+
+            todos[todoCount] = "";
+            statuses[todoCount] = false;
+            dates[todoCount] = default;
+
+            Console.WriteLine("Задача удалена");
         }
 
         static void Exit()
