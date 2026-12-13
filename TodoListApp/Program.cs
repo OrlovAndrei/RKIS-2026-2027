@@ -21,6 +21,7 @@ namespace TodoListApp
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
             string[] todos = new string[2];
+            int todoCount = 0;
             while (true)
             {
                 Console.Write("Введите команду: ");
@@ -44,7 +45,26 @@ namespace TodoListApp
                 {
                     Console.WriteLine($"{firstName} {lastName}, {birthYear}");
                 }
+                if (parts.Length >= 3)
+                {
+                    if (todoCount < todos.Length)
+                    {
+                        todos[todoCount] = parts[1];
+                        todoCount++;
+
+                        Console.WriteLine("Задача добавлена");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Массив заполнен");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Введите текст задачи в кавычках");
+                }
             }
         }
     }
 }
+
