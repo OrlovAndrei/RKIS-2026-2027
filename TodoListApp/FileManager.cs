@@ -7,6 +7,10 @@ namespace TodoListApp
 {
     public static class FileManager
     {
+        public static string DataDirectory => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+        public static string ProfileFilePath => Path.Combine(DataDirectory, "profile.txt");
+        public static string TodosFilePath => Path.Combine(DataDirectory, "todo.csv");
+
         public static void EnsureDataDirectory(string dirPath)
         {
             if (string.IsNullOrWhiteSpace(dirPath))
