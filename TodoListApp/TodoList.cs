@@ -1,116 +1,84 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        private TodoItem[] _items;
-        private int _count;
+        private readonly List<TodoItem> _items = new List<TodoItem>();
 
-        public int Count => _count;
+        public int Count => _items.Count;
 
-        public TodoList()
+        public TodoItem this[int index]
         {
-            _items = new TodoItem[2];
-            _count = 0;
+            get
+            {
+                if (index < 0 || index >= _items.Count)
+                {
+                    return null!;
+                }
+                return _items[index];
+            }
+            set
+            {
+                if (index >= 0 && index < _items.Count)
+                {
+                    _items[index] = value;
+                }
+            }
         }
 
         public void Add(TodoItem item)
         {
-            if (_count >= _items.Length)
+            if (item != null)
             {
-                IncreaseArray();
+                _items.Add(item);
             }
-            _items[_count] = item;
-            _count++;
-        }
-
-        public bool Delete(int index)
-        {
-            if (index < 0 || index >= _count || _items[index] == null)
-            {
-                return false;
-            }
-
-            for (int i = index; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
-
-            _items[_count - 1] = null!;
-            _count--;
-            return true;
         }
 
         public TodoItem GetItem(int index)
         {
-            if (index < 0 || index >= _count)
+            if (index < 0 || index >= _items.Count)
             {
                 return null!;
             }
             return _items[index];
         }
 
-        private void IncreaseArray()
+        public bool Delete(int index)
         {
-            TodoItem[] newItems = new TodoItem[_items.Length * 2];
-            for (int i = 0; i < _items.Length; i++)
+            if (index < 0 || index >= _items.Count)
             {
-                newItems[i] = _items[i];
+                return false;
             }
-            _items = newItems;
+
+            _items.RemoveAt(index);
+            return true;
         }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public bool SetStatus(int index, TodoStatus status)
         {
-            if (_count == 0)
+            if (index < 0 || index >= _items.Count)
             {
-                Console.WriteLine("Список задач пуст.");
-                return;
+                return false;
             }
 
-            if (!showIndex && !showDone && !showDate)
-            {
-                for (int i = 0; i < _count; i++)
-                {
-                    string text = _items[i].Text ?? "";
-                    if (text.Length > 30)
-                    {
-                        text = text.Substring(0, 30) + "...";
-                    }
-                    Console.WriteLine($"- {text}");
-                }
-                return;
-            }
+            _items[index].SetStatus(status);
+            return true;
+        }
 
-            Console.WriteLine("\nСписок задач (таблица):");
-            for (int i = 0; i < _count; i++)
+        public IEnumerator<TodoItem> GetEnumerator()
+        {
+            for (int i = 0; i < _items.Count; i++)
             {
-                TodoItem item = _items[i];
-                string row = "| ";
-                if (showIndex)
-                {
-                    row += $"ID: {i + 1,-3} | ";
-                }
-                if (showDone)
-                {
-                    string statusStr = item.IsDone ? "[Выполнена]" : "[Не выполнена]";
-                    row += $"{statusStr,-14} | ";
-                }
-                if (showDate)
-                {
-                    row += $"Изменено: {item.LastUpdate:dd.MM.yyyy HH:mm} | ";
-                }
-
-                string taskText = item.Text ?? "";
-                if (taskText.Length > 30)
-                {
-                    taskText = taskText.Substring(0, 30) + "...";
-                }
-                taskText = taskText.Replace("\r\n", " ").Replace("\n", " ");
-                row += $"Задача: {taskText,-30} |";
-                Console.WriteLine(row);
+                yield return _items[i];
             }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }
