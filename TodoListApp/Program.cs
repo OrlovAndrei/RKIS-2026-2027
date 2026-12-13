@@ -46,7 +46,7 @@ namespace TodoListApp
                     ShowProfile(firstName, lastName, birthYear);
 
                 else if (command.StartsWith("add "))
-                    AddTodo(command, ref todos, ref todoCount);
+                    AddTodo(command, ref todos, ref statuses, ref dates, ref todoCount);
 
                 else if (command == "view")
                     ViewTodos(todos);
@@ -74,7 +74,8 @@ namespace TodoListApp
             Console.WriteLine($"{firstName} {lastName}, {birthYear}");
         }
 
-        static void AddTodo(string command, ref string[] todos, ref int todoCount)
+        static void AddTodo(string command, ref string[] todos,
+            ref bool[] statuses, ref DateTime[] dates, ref int todoCount)
         {
             string[] parts = command.Split('"');
 
@@ -86,7 +87,7 @@ namespace TodoListApp
 
             if (todoCount == todos.Length)
             {
-                todos = IncreaseArray(todos);
+                IncreaseArray(ref todos, ref statuses, ref dates);
             }
 
             todos[todoCount] = parts[1];
@@ -95,16 +96,25 @@ namespace TodoListApp
             Console.WriteLine("Задача добавлена");
         }
 
-        static string[] IncreaseArray(string[] todos)
+        static void IncreaseArray(ref string[] todos,
+            ref bool[] statuses, ref DateTime[] dates)
         {
-            string[] newTodos = new string[todos.Length * ArrayGrowthFactor];
+            int newLength = todos.Length * ArrayGrowthFactor;
+
+            string[] newTodos = new string[newLength];
+            bool[] newStatuses = new bool[newLength];
+            DateTime[] newDates = new DateTime[newLength];
 
             for (int i = 0; i < todos.Length; i++)
             {
                 newTodos[i] = todos[i];
+                newStatuses[i] = statuses[i];
+                newDates[i] = dates[i];
             }
 
-            return newTodos;
+            todos = newTodos;
+            statuses = newStatuses;
+            dates = newDates;
         }
 
         static void ViewTodos(string[] todos)
