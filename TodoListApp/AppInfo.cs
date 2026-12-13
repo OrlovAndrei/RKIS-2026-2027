@@ -11,6 +11,7 @@ static class AppInfo
     public static string ProfilesFilePath { get; set; } = "";
     public static Stack<ICommand> UndoStack { get; set; } = new Stack<ICommand>();
     public static Stack<ICommand> RedoStack { get; set; } = new Stack<ICommand>();
+    public static TodoList Todos { get; set; } = new TodoList();
 
     public static Profile? CurrentProfile
     {
@@ -30,19 +31,6 @@ static class AppInfo
             }
 
             return null;
-        }
-    }
-
-    public static TodoList Todos
-    {
-        get
-        {
-            if (CurrentProfileId != null && TodosByUser.ContainsKey(CurrentProfileId.Value))
-            {
-                return new TodoList(TodosByUser[CurrentProfileId.Value]);
-            }
-
-            return new TodoList();
         }
     }
 
