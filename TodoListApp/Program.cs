@@ -267,6 +267,14 @@ class Program
         }
 
         AppInfo.TodosByUser[profile.Id] = items;
+
+        TodoList todos = new TodoList(items);
+        todos.OnTodoAdded += FileManager.SaveTodoList;
+        todos.OnTodoDeleted += FileManager.SaveTodoList;
+        todos.OnTodoUpdated += FileManager.SaveTodoList;
+        todos.OnStatusChanged += FileManager.SaveTodoList;
+        AppInfo.Todos = todos;
+
         Console.WriteLine($"Вход выполнен: {profile.GetInfo()}!");
     }
 }
