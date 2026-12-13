@@ -39,33 +39,66 @@ namespace TodoListApp
                 if (command == null)
                     break;
 
-                if (command == "help")
+                command = command.Trim();
+
+                if (command.Length == 0)
+                    continue;
+
+                string commandName = command.Split(' ')[0];
+
+                if (commandName == "help")
                     ShowHelp();
 
-                else if (command == "profile")
+                else if (commandName == "profile")
                     ShowProfile(firstName, lastName, birthYear);
 
-                else if (command.StartsWith("add "))
+                else if (commandName == "add")
                     AddTodo(command, ref todos, ref statuses, ref dates, ref todoCount);
 
-                else if (command == "view")
+                else if (commandName == "view")
                     ViewTodos(todos, statuses, dates, todoCount);
 
-                else if (command.StartsWith("done "))
+                else if (commandName == "done")
                     DoneTodo(command, statuses, dates, todoCount);
 
-                else if (command.StartsWith("delete "))
+                else if (commandName == "delete")
                     DeleteTodo(command, todos, statuses, dates, ref todoCount);
 
-                else if (command.StartsWith("update "))
+                else if (commandName == "update")
                     UpdateTodo(command, todos, dates, todoCount);
 
-                else if (command == "exit")
+                else if (commandName == "exit")
                 {
                     Exit();
                     break;
                 }
             }
+        }
+
+        static bool HasFlag(string command, string longFlag, char shortFlag)
+        {
+            string[] parts = command.Split(' ',
+                StringSplitOptions.RemoveEmptyEntries);
+
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string part = parts[i];
+
+                if (!part.StartsWith("-"))
+                    break;
+
+                if (part == longFlag)
+                    return true;
+
+                if (part.StartsWith("-") &&
+                    !part.StartsWith("--"))
+                {
+                    if (part.Substring(1).Contains(shortFlag))
+                        return true;
+                }
+            }
+
+            return false;
         }
 
         static void ShowHelp()
