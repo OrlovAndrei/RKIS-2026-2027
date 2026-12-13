@@ -69,6 +69,9 @@ namespace TodoListApp
                 else if (commandName == "update")
                     UpdateTodo(command, todos, dates, todoCount);
 
+                else if (commandName == "read")
+                    ReadTodo(command, todos, statuses, dates, todoCount);
+
                 else if (commandName == "exit")
                 {
                     Exit();
@@ -352,6 +355,36 @@ namespace TodoListApp
             dates[index] = DateTime.Now;
 
             Console.WriteLine("Задача обновлена");
+        }
+
+        static void ReadTodo(string command, string[] todos,
+            bool[] statuses, DateTime[] dates, int todoCount)
+        {
+            string[] parts = command.Split(' ',
+                StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length != 2 ||
+                !int.TryParse(parts[1], out int index))
+            {
+                Console.WriteLine("Введите номер задачи");
+                return;
+            }
+
+            if (index < 1 || index > todoCount)
+            {
+                Console.WriteLine("Задача не найдена");
+                return;
+            }
+
+            index--;
+
+            string status = statuses[index]
+                ? "Выполнена" : "Не выполнена";
+
+            Console.WriteLine("Текст задачи:");
+            Console.WriteLine(todos[index]);
+            Console.WriteLine($"Статус: {status}");
+            Console.WriteLine($"Дата изменения: {dates[index]:dd.MM.yyyy HH:mm}");
         }
 
         static void Exit()
