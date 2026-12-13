@@ -20,6 +20,7 @@ namespace TodoListApp
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+            string[] todos = new string[2];
         }
     }
 } 
