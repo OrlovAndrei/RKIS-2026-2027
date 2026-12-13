@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace TodoListApp
 {
@@ -6,20 +7,43 @@ namespace TodoListApp
     {
         static void Main(string[] args)
         {
-            Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine() ?? "";
+            FileManager.EnsureDataDirectory(FileManager.DataDirectory);
 
-            Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine() ?? "";
+            Profile profile = null!;
+            if (File.Exists(FileManager.ProfileFilePath))
+            {
+                profile = FileManager.LoadProfile(FileManager.ProfileFilePath);
+            }
 
-            Console.Write("Введите год рождения: ");
-            int birthYear = int.TryParse(Console.ReadLine(), out int year) ? year : 2000;
+            if (profile == null)
+            {
+                Console.Write("Введите имя: ");
+                string firstName = Console.ReadLine() ?? "";
 
-            Profile profile = new Profile(firstName, lastName, birthYear);
+                Console.Write("Введите фамилию: ");
+                string lastName = Console.ReadLine() ?? "";
+
+                Console.Write("Введите год рождения: ");
+                int birthYear = int.TryParse(Console.ReadLine(), out int year) ? year : 2000;
+
+                profile = new Profile(firstName, lastName, birthYear);
+                FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
+            }
+
+            TodoList todoList;
+            if (File.Exists(FileManager.TodosFilePath))
+            {
+                todoList = FileManager.LoadTodos(FileManager.TodosFilePath);
+            }
+            else
+            {
+                todoList = new TodoList();
+                FileManager.SaveTodos(todoList, FileManager.TodosFilePath);
+            }
+
             Console.WriteLine("\nПрофиль: " + profile.GetInfo());
             Console.WriteLine("Введите 'help' для просмотра списка команд.");
 
-            TodoList todoList = new TodoList();
             CommandParser parser = new CommandParser(todoList, profile);
 
             while (true)
