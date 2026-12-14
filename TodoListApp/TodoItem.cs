@@ -21,16 +21,16 @@ class TodoItem(string text)
         LastUpdate = lastUpdate;
     }
 
-    public void SetStatus(TodoStatus status)
+    public void SetStatus(TodoStatus status, DateTime? time = null)
     {
         Status = status;
-        LastUpdate = DateTime.Now;
+        LastUpdate = time ?? DateTime.Now;
     }
 
-    public void UpdateText(string newText)
+    public void UpdateText(string newText, DateTime? time = null)
     {
         Text = newText;
-        LastUpdate = DateTime.Now;
+        LastUpdate = time ?? DateTime.Now;
     }
 
     public string GetShortInfo() => $"{Preview,-35}{StatusText,-15}{DateText}";
