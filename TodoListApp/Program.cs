@@ -21,7 +21,10 @@ while (true)
     switch (parts[0])
     {
         case "help":
-            Console.WriteLine("help — справка, exit — выход");
+            Console.WriteLine("help — справка, profile — профиль, exit — выход");
+            break;
+        case "profile":
+            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
             break;
         default:
             Console.WriteLine("Неизвестная команда. Введите help.");
