@@ -32,6 +32,7 @@ while (true)
         case "add": Add(arguments.Trim('"')); break;
         case "view": View(); break;
         case "done": Done(arguments); break;
+        case "delete": Delete(arguments); break;
         case "exit": return;
         default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
@@ -40,7 +41,7 @@ while (true)
 void ShowHelp()
 {
     Console.WriteLine("help — справка, profile — профиль, exit — выход");
-    Console.WriteLine("done <индекс> — выполнить задачу");
+    Console.WriteLine("done <индекс> — выполнить задачу, delete <индекс> — удалить");
     Console.WriteLine("add <текст> — добавить задачу, view — список задач");
 }
 
@@ -89,4 +90,17 @@ void Done(string value)
     if (!TryIndex(value, out int index)) return;
     completed[index] = true;
     updated[index] = DateTime.Now;
+}
+
+void Delete(string value)
+{
+    if (!TryIndex(value, out int index)) return;
+    count--;
+    for (int i = index; i < count; i++)
+    {
+        todos[i] = todos[i + 1];
+        completed[i] = completed[i + 1];
+        updated[i] = updated[i + 1];
+    }
+    todos[count] = string.Empty;
 }
