@@ -73,11 +73,10 @@ namespace TodoListApp
             {
                 FileManager.SaveTodos(
                     AppInfo.Todos,
-                    FileManager.TodosFilePath
+                    FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
                 );
 
                 WasSuccessful = true;
-
                 Console.WriteLine("Статус задачи успешно изменён.");
             }
         }
@@ -85,16 +84,14 @@ namespace TodoListApp
         public void Unexecute()
         {
             if (_item == null)
-            {
                 return;
-            }
 
             _item.Status = _oldStatus;
             _item.LastUpdate = _oldLastUpdate;
 
             FileManager.SaveTodos(
                 AppInfo.Todos,
-                FileManager.TodosFilePath
+                FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
             );
 
             Console.WriteLine("Изменение статуса отменено.");

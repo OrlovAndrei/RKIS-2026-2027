@@ -1,42 +1,38 @@
+
 using System;
 
 namespace TodoListApp
 {
     public class Profile
     {
-        private string _firstName;
-        private string _lastName;
-        private int _birthYear;
+        public Guid Id { get; set; }
+        public string Login { get; set; }
+        public string Password { get; set; }
 
-        public string FirstName
-        {
-            get => _firstName;
-            set => _firstName = value;
-        }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public int BirthYear { get; set; }
 
-        public string LastName
+        public Profile(
+            string firstName,
+            string lastName,
+            int birthYear,
+            string login = "",
+            string password = "")
         {
-            get => _lastName;
-            set => _lastName = value;
-        }
-
-        public int BirthYear
-        {
-            get => _birthYear;
-            set => _birthYear = value;
-        }
-
-        public Profile(string firstName, string lastName, int birthYear)
-        {
-            _firstName = firstName;
-            _lastName = lastName;
-            _birthYear = birthYear;
+            Id = Guid.NewGuid();
+            FirstName = firstName;
+            LastName = lastName;
+            BirthYear = birthYear;
+            Login = login;
+            Password = password;
         }
 
         public string GetInfo()
         {
-            int age = DateTime.Now.Year - _birthYear;
-            return $"{_firstName} {_lastName}, возраст {age}";
+            int age = DateTime.Now.Year - BirthYear;
+            return $"{FirstName} {LastName}, возраст {age}";
         }
     }
 }
+

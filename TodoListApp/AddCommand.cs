@@ -34,25 +34,21 @@ namespace TodoListApp
             }
 
             _addedItem = new TodoItem(taskText.Trim());
-
             AppInfo.Todos.Add(_addedItem);
 
             FileManager.SaveTodos(
                 AppInfo.Todos,
-                FileManager.TodosFilePath
+                FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
             );
 
             WasSuccessful = true;
-
             Console.WriteLine("Задача добавлена.");
         }
 
         public void Unexecute()
         {
             if (_addedItem == null)
-            {
                 return;
-            }
 
             int index = 0;
 
@@ -64,11 +60,10 @@ namespace TodoListApp
 
                     FileManager.SaveTodos(
                         AppInfo.Todos,
-                        FileManager.TodosFilePath
+                        FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
                     );
 
                     Console.WriteLine("Добавление задачи отменено.");
-
                     _addedItem = null!;
                     return;
                 }

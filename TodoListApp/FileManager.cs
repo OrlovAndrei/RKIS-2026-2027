@@ -12,10 +12,18 @@ namespace TodoListApp
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
 
         public static string ProfileFilePath =>
-            Path.Combine(DataDirectory, "profile.txt");
+            Path.Combine(DataDirectory, "profile.csv");
 
         public static string TodosFilePath =>
             Path.Combine(DataDirectory, "todo.csv");
+
+        public static string GetTodosFilePath(Guid profileId)
+        {
+            return Path.Combine(
+                DataDirectory,
+                "todos_" + profileId + ".csv"
+            );
+        }
 
         public static void EnsureDataDirectory(string dirPath)
         {
@@ -26,45 +34,88 @@ namespace TodoListApp
                 Directory.CreateDirectory(dirPath);
         }
 
-        public static void SaveProfile(Profile profile, string filePath)
+        public static void SaveProfiles(
+            List<Profile> profiles,
+            string filePath)
         {
-            if (profile == null || string.IsNullOrWhiteSpace(filePath))
+            if (profiles == null || string.IsNullOrWhiteSpace(filePath))
                 return;
 
-            string dir = Path.GetDirectoryName(filePath);
+            EnsureDataDirectory(DataDirectory);
 
-            if (!string.IsNullOrEmpty(dir))
-                EnsureDataDirectory(dir);
+            List<string> lines = new List<string>();
 
-            string[] lines =
+            foreach (Profile profile in profiles)
             {
-                profile.FirstName ?? "",
-                profile.LastName ?? "",
-                profile.BirthYear.ToString(CultureInfo.InvariantCulture)
-            };
+                lines.Add(string.Join(";",
+                    profile.Id,
+                    EscapeCsv(profile.Login),
+                    EscapeCsv(profile.Password),
+                    EscapeCsv(profile.FirstName),
+                    EscapeCsv(profile.LastName),
+                    profile.BirthYear.ToString(CultureInfo.InvariantCulture)
+                ));
+            }
 
             File.WriteAllLines(filePath, lines);
         }
 
+        public static List<Profile> LoadProfiles(string filePath)
+        {
+            List<Profile> profiles = new List<Profile>();
+
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                return profiles;
+
+            foreach (string line in File.ReadAllLines(filePath))
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                string[] parts = SplitCsvLine(line);
+
+                if (parts.Length < 6)
+                    continue;
+
+                if (!Guid.TryParse(parts[0], out Guid id))
+                    continue;
+
+                int birthYear = int.TryParse(
+                    parts[5],
+                    out int year
+                ) ? year : 2000;
+
+                Profile profile = new Profile(
+                    UnescapeCsv(parts[3]),
+                    UnescapeCsv(parts[4]),
+                    birthYear,
+                    UnescapeCsv(parts[1]),
+                    UnescapeCsv(parts[2])
+                );
+
+                profile.Id = id;
+                profiles.Add(profile);
+            }
+
+            return profiles;
+        }
+
+        public static void SaveProfile(Profile profile, string filePath)
+        {
+            if (profile == null)
+                return;
+
+            SaveProfiles(
+                new List<Profile> { profile },
+                filePath
+            );
+        }
+
         public static Profile LoadProfile(string filePath)
         {
-            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
-                return null!;
+            List<Profile> profiles = LoadProfiles(filePath);
 
-            string[] lines = File.ReadAllLines(filePath);
-
-            if (lines.Length < 3)
-                return null!;
-
-            string firstName = lines[0].Trim();
-            string lastName = lines[1].Trim();
-
-            int birthYear = int.TryParse(
-                lines[2].Trim(),
-                out int year
-            ) ? year : 2000;
-
-            return new Profile(firstName, lastName, birthYear);
+            return profiles.Count > 0 ? profiles[0] : null!;
         }
 
         public static void SaveTodos(TodoList todos, string filePath)
@@ -92,14 +143,12 @@ namespace TodoListApp
                     CultureInfo.InvariantCulture
                 );
 
-                lines.Add(
-                    $"{index}; {text}; {status}; {lastUpdate}"
-                );
+                lines.Add($"{index}; {text}; {status}; {lastUpdate}");
 
                 index++;
             }
 
-            File.WriteAllLines(filePath, lines.ToArray());
+            File.WriteAllLines(filePath, lines);
         }
 
         public static TodoList LoadTodos(string filePath)
@@ -109,9 +158,7 @@ namespace TodoListApp
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
                 return list;
 
-            string[] lines = File.ReadAllLines(filePath);
-
-            foreach (string rawLine in lines)
+            foreach (string rawLine in File.ReadAllLines(filePath))
             {
                 if (string.IsNullOrWhiteSpace(rawLine))
                     continue;
@@ -127,7 +174,6 @@ namespace TodoListApp
 
                 string statusText = parts[2].Trim();
 
-                // Поддержка новых статусов
                 if (Enum.TryParse<TodoStatus>(
                     statusText,
                     true,
@@ -136,7 +182,6 @@ namespace TodoListApp
                 {
                     item.Status = status;
                 }
-                // Поддержка старого формата true/false
                 else if (bool.TryParse(statusText, out bool isDone))
                 {
                     item.Status = isDone
@@ -148,7 +193,6 @@ namespace TodoListApp
                     item.Status = TodoStatus.NotStarted;
                 }
 
-                // Восстанавливаем дату последнего изменения
                 if (parts.Length >= 4 &&
                     DateTime.TryParse(
                         parts[3].Trim(),
@@ -168,7 +212,7 @@ namespace TodoListApp
         private static string EscapeCsv(string text)
         {
             return "\"" +
-                text.Replace("\"", "\"\"")
+                (text ?? "").Replace("\"", "\"\"")
                     .Replace("\n", "\\n")
                     .Replace("\r", "") +
                 "\"";

@@ -14,7 +14,25 @@ namespace TodoListApp
 
         public void Execute()
         {
-            if (_arg.Trim().Equals("edit", StringComparison.OrdinalIgnoreCase))
+            string arg = _arg.Trim();
+
+            if (arg.Equals("--out", StringComparison.OrdinalIgnoreCase) ||
+                arg.Equals("-o", StringComparison.OrdinalIgnoreCase))
+            {
+                FileManager.SaveTodos(
+                    AppInfo.Todos,
+                    FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
+                );
+
+                AppInfo.UndoStack.Clear();
+                AppInfo.RedoStack.Clear();
+                AppInfo.ShouldLogout = true;
+
+                Console.WriteLine("Выход из профиля.");
+                return;
+            }
+
+            if (arg.Equals("edit", StringComparison.OrdinalIgnoreCase))
             {
                 Console.Write("Введите новое имя: ");
                 string firstName = Console.ReadLine() ?? "";
@@ -23,6 +41,7 @@ namespace TodoListApp
                 string lastName = Console.ReadLine() ?? "";
 
                 Console.Write("Введите новый год рождения: ");
+
                 int birthYear = int.TryParse(
                     Console.ReadLine(),
                     out int year
@@ -32,8 +51,8 @@ namespace TodoListApp
                 AppInfo.CurrentProfile.LastName = lastName;
                 AppInfo.CurrentProfile.BirthYear = birthYear;
 
-                FileManager.SaveProfile(
-                    AppInfo.CurrentProfile,
+                FileManager.SaveProfiles(
+                    AppInfo.Profiles,
                     FileManager.ProfileFilePath
                 );
 
@@ -47,7 +66,6 @@ namespace TodoListApp
 
         public void Unexecute()
         {
-            // Изменение профиля не участвует в отмене команд.
         }
     }
 }
