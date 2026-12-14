@@ -26,5 +26,5 @@ class UpdateCommand(TodoList todos, int index, string text) : TaskCommand(todos)
 class DoneCommand(TodoList todos, int index) : TaskCommand(todos)
 {
     public int Index { get; } = index;
-    public override void Execute() => TodoList[Index].MarkDone();
+    public override void Execute() => TodoList.SetStatus(Index, TodoStatus.Completed);
 }

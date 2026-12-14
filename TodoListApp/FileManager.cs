@@ -42,7 +42,9 @@ static class FileManager
     {
         using var csv = new TextFieldParser(path) { TrimWhiteSpace = false };
         csv.SetDelimiters(";");
-        if (csv.ReadLine() != header) throw new InvalidDataException($"Ошибка заголовка {path}");
+        string? actual = csv.ReadLine();
+        if (actual != header && !(header == TodoHeader && actual == "Index;Text;IsDone;LastUpdate"))
+            throw new InvalidDataException($"Ошибка заголовка {path}");
         while (!csv.EndOfData)
         {
             string[]? fields = csv.ReadFields();
@@ -50,15 +52,15 @@ static class FileManager
         }
     }
 
-    private const string TodoHeader = "Index;Text;IsDone;LastUpdate";
+    private const string TodoHeader = "Index;Text;Status;LastUpdate";
 
     public static void SaveTodos(TodoList todos, string filePath)
     {
         var rows = new List<string> { TodoHeader };
-        for (int i = 0; i < todos.Count; i++)
+        int i = 0;
+        foreach (var item in todos)
         {
-            TodoItem item = todos[i];
-            rows.Add($"{i};{Encode(item.Text)};{item.IsDone.ToString().ToLowerInvariant()};{item.LastUpdate:O}");
+            rows.Add($"{i++};{Encode(item.Text)};{item.Status.ToString()};{item.LastUpdate:O}");
         }
         WriteLines(filePath, rows);
     }
@@ -74,10 +76,13 @@ static class FileManager
         foreach (string[] row in Rows(filePath, TodoHeader))
         {
             if (row.Length != 4 || !int.TryParse(row[0], out int index) || index != todos.Count ||
-                !bool.TryParse(row[2], out bool done) ||
                 !DateTime.TryParse(row[3], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime date))
                 throw new InvalidDataException($"Ошибка в записи задачи {todos.Count}.");
-            todos.Add(new TodoItem(Decode(row[1]), done, date));
+            if (bool.TryParse(row[2], out bool completed))
+                row[2] = completed ? nameof(TodoStatus.Completed) : nameof(TodoStatus.NotStarted);
+            if (!Enum.TryParse(row[2], true, out TodoStatus status) || !Enum.IsDefined(status))
+                throw new InvalidDataException("Некорректный статус задачи.");
+            todos.Add(new TodoItem(Decode(row[1]), status, date));
         }
         return todos;
     }

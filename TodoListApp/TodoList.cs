@@ -15,13 +15,15 @@ class TodoList : IEnumerable<TodoItem>
     public void Add(TodoItem item) => items.Add(item);
     public void Delete(int index) => items.RemoveAt(index);
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public void SetStatus(int index, TodoStatus status) => this[index].SetStatus(status);
+
+    public void View(bool showIndex, bool showStatus, bool showDate)
     {
         void Row(string index, string text, string status, string date)
         {
             if (showIndex) Console.Write($"{index,-8}");
             Console.Write($"{text,-35}");
-            if (showDone) Console.Write($"{status,-15}");
+            if (showStatus) Console.Write($"{status,-15}");
             if (showDate) Console.Write(date);
             Console.WriteLine();
         }
