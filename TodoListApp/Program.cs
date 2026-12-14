@@ -14,6 +14,8 @@ Console.WriteLine($"Добавлен пользователь {firstName} {lastN
 
 const int initialCapacity = 2;
 string[] todos = new string[initialCapacity];
+bool[] completed = new bool[initialCapacity];
+DateTime[] updated = new DateTime[initialCapacity];
 int count = 0;
 
 while (true)
@@ -51,6 +53,8 @@ void Add(string text)
     }
     if (count == todos.Length) IncreaseCapacity();
     todos[count] = text;
+    completed[count] = false;
+    updated[count] = DateTime.Now;
     count++;
 }
 
@@ -58,10 +62,15 @@ void IncreaseCapacity()
 {
     int capacity = todos.Length * 2;
     Array.Resize(ref todos, capacity);
+    Array.Resize(ref completed, capacity);
+    Array.Resize(ref updated, capacity);
 }
 
 void View()
 {
     for (int i = 0; i < count; i++)
-        Console.WriteLine(todos[i]);
+    {
+        string status = completed[i] ? "Сделано" : "Не сделано";
+        Console.WriteLine($"{i} {todos[i]} {status} {updated[i]:dd.MM.yyyy HH:mm:ss}");
+    }
 }
