@@ -9,3 +9,5 @@ if (!int.TryParse(Console.ReadLine(), out int birthYear) || birthYear < 1 || bir
     Console.WriteLine("Некорректный год рождения.");
     return;
 }
+int age = DateTime.Today.Year - birthYear;
+Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
