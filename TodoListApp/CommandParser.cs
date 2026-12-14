@@ -1,38 +1,38 @@
 static class CommandParser
 {
-    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    public static ICommand Parse(string inputString)
     {
         string[] parts = inputString.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
         string arguments = parts.Length == 2 ? parts[1] : "";
         return parts[0].ToLowerInvariant() switch
         {
             "help" => new HelpCommand(),
-            "profile" => new ProfileCommand(profile),
-            "add" => new AddCommand(todoList, Text(arguments)),
-            "view" => new ViewCommand(todoList, ViewOptions.Parse(arguments)),
-            "read" => new ReadCommand(todoList, Index(arguments)),
-            "status" => ParseStatus(todoList, arguments),
-            "delete" => new DeleteCommand(todoList, Index(arguments)),
-            "update" => ParseUpdate(todoList, arguments),
+            "profile" => new ProfileCommand(),
+            "add" => new AddCommand(Text(arguments)),
+            "view" => new ViewCommand(ViewOptions.Parse(arguments)),
+            "read" => new ReadCommand(Index(arguments)),
+            "status" => ParseStatus(arguments),
+            "delete" => new DeleteCommand(Index(arguments)),
+            "update" => ParseUpdate(arguments),
             "exit" => new ExitCommand(),
             _ => throw new ArgumentException("Неизвестная команда. Введите help.")
         };
     }
 
-    private static ICommand ParseStatus(TodoList todoList, string arguments)
+    private static ICommand ParseStatus(string arguments)
     {
         string[] fields = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
         if (fields.Length != 2 || !Enum.TryParse(fields[1], true, out TodoStatus status) ||
             !Enum.IsDefined(status) || !fields[1].Equals(status.ToString(), StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Укажите индекс и название статуса из help.");
-        return new StatusCommand(todoList, Index(fields[0]), status);
+        return new StatusCommand(Index(fields[0]), status);
     }
 
-    private static ICommand ParseUpdate(TodoList todoList, string arguments)
+    private static ICommand ParseUpdate(string arguments)
     {
         string[] fields = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
         if (fields.Length != 2) throw new ArgumentException("Укажите индекс и текст.");
-        return new UpdateCommand(todoList, Index(fields[0]), Text(fields[1]));
+        return new UpdateCommand(Index(fields[0]), Text(fields[1]));
     }
 
     private static int Index(string value)

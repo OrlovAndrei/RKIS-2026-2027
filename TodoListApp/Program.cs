@@ -15,7 +15,8 @@ try
         FileManager.SaveProfile(profile, profilePath);
         Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
     }
-    var todos = FileManager.LoadTodos(todoPath);
+    AppInfo.CurrentProfile = profile;
+    AppInfo.Todos = FileManager.LoadTodos(todoPath);
     while (true)
     {
         Console.Write("Команда: ");
@@ -23,10 +24,10 @@ try
         if (input == null) break;
         try
         {
-            ICommand command = CommandParser.Parse(input, todos, profile);
+            ICommand command = CommandParser.Parse(input);
             command.Execute();
             if (command is AddCommand or DeleteCommand or UpdateCommand or StatusCommand)
-                FileManager.SaveTodos(todos, todoPath);
+                FileManager.SaveTodos(AppInfo.Todos, todoPath);
             if (command is ExitCommand) break;
         }
         catch (ArgumentException error) { Console.WriteLine(error.Message); }
