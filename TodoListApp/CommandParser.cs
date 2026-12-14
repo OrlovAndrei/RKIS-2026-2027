@@ -1,0 +1,42 @@
+static class CommandParser
+{
+    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    {
+        string[] parts = inputString.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
+        string arguments = parts.Length == 2 ? parts[1] : "";
+        return parts[0].ToLowerInvariant() switch
+        {
+            "help" => new HelpCommand(),
+            "profile" => new ProfileCommand(profile),
+            "add" => new AddCommand(todoList, Text(arguments)),
+            "view" => new ViewCommand(todoList, ViewOptions.Parse(arguments)),
+            "read" => new ReadCommand(todoList, Index(arguments)),
+            "done" => new DoneCommand(todoList, Index(arguments)),
+            "delete" => new DeleteCommand(todoList, Index(arguments)),
+            "update" => ParseUpdate(todoList, arguments),
+            "exit" => new ExitCommand(),
+            _ => throw new ArgumentException("Неизвестная команда. Введите help.")
+        };
+    }
+
+    private static ICommand ParseUpdate(TodoList todoList, string arguments)
+    {
+        string[] fields = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
+        if (fields.Length != 2) throw new ArgumentException("Укажите индекс и текст.");
+        return new UpdateCommand(todoList, Index(fields[0]), Text(fields[1]));
+    }
+
+    private static int Index(string value)
+    {
+        if (!int.TryParse(value, out int index) || index < 0)
+            throw new ArgumentException("Укажите индекс задачи от нуля.");
+        return index;
+    }
+
+    private static string Text(string value)
+    {
+        string text = ConsoleInput.TaskText(value);
+        if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Введите текст задачи.");
+        return text;
+    }
+}
