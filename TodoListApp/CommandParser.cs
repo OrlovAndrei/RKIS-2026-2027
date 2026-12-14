@@ -7,7 +7,7 @@ static class CommandParser
         return parts[0].ToLowerInvariant() switch
         {
             "help" => new HelpCommand(),
-            "profile" => new ProfileCommand(),
+            "profile" => ParseProfile(arguments),
             "add" => new AddCommand(Text(arguments)),
             "view" => new ViewCommand(ViewOptions.Parse(arguments)),
             "read" => new ReadCommand(Index(arguments)),
@@ -19,6 +19,12 @@ static class CommandParser
             "exit" => new ExitCommand(),
             _ => throw new ArgumentException("Неизвестная команда. Введите help.")
         };
+    }
+
+    private static ICommand ParseProfile(string arguments)
+    {
+        if (arguments is not ("" or "-o" or "--out")) throw new ArgumentException("Используйте profile или profile -o.");
+        return new ProfileCommand(arguments.Length > 0);
     }
 
     private static ICommand ParseStatus(string arguments)
