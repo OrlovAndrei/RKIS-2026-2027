@@ -1,36 +1,19 @@
-class TodoList
+class TodoList : IEnumerable<TodoItem>
 {
-    private TodoItem[] items = new TodoItem[2];
-    public int Count { get; private set; }
+    private readonly List<TodoItem> items = new();
+    public int Count => items.Count;
+    public TodoItem this[int index] => index >= 0 && index < Count
+        ? items[index] : throw new ArgumentException("Задача не найдена.");
 
-    public void Add(TodoItem item)
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        if (Count == items.Length) IncreaseArray(items, item);
-        else items[Count] = item;
-        Count++;
+        foreach (TodoItem item in items) yield return item;
     }
 
-    private void IncreaseArray(TodoItem[] items, TodoItem item)
-    {
-        var larger = new TodoItem[items.Length * 2];
-        items.CopyTo(larger, 0);
-        larger[Count] = item;
-        this.items = larger;
-    }
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public TodoItem GetItem(int index)
-    {
-        if (index < 0 || index >= Count) throw new ArgumentException("Задача не найдена.");
-        return items[index];
-    }
-
-    public void Delete(int index)
-    {
-        GetItem(index);
-        Count--;
-        Array.Copy(items, index + 1, items, index, Count - index);
-        Array.Clear(items, Count, 1);
-    }
+    public void Add(TodoItem item) => items.Add(item);
+    public void Delete(int index) => items.RemoveAt(index);
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {

@@ -9,7 +9,7 @@ class ViewCommand(TodoList todos, ViewOptions flags) : TaskCommand(todos)
 class ReadCommand(TodoList todos, int index) : TaskCommand(todos)
 {
     public int Index { get; } = index;
-    public override void Execute() => Console.WriteLine(TodoList.GetItem(Index).GetFullInfo());
+    public override void Execute() => Console.WriteLine(TodoList[Index].GetFullInfo());
 }
 
 class ProfileCommand(Profile profile) : ICommand

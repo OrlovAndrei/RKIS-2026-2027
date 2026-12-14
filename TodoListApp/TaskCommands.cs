@@ -20,11 +20,11 @@ class UpdateCommand(TodoList todos, int index, string text) : TaskCommand(todos)
 {
     public int Index { get; } = index;
     public string Text { get; } = text;
-    public override void Execute() => TodoList.GetItem(Index).UpdateText(Text);
+    public override void Execute() => TodoList[Index].UpdateText(Text);
 }
 
 class DoneCommand(TodoList todos, int index) : TaskCommand(todos)
 {
     public int Index { get; } = index;
-    public override void Execute() => TodoList.GetItem(Index).MarkDone();
+    public override void Execute() => TodoList[Index].MarkDone();
 }
