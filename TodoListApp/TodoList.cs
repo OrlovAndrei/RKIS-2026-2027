@@ -13,12 +13,39 @@ class TodoList(List<TodoItem> tasks) : IEnumerable<TodoItem>
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public void Add(TodoItem item) => items.Add(item);
-    public void Delete(int index) => items.RemoveAt(index);
+    public event Action<TodoItem>? OnTodoAdded;
+    public event Action<TodoItem>? OnTodoDeleted;
+    public event Action<TodoItem>? OnTodoUpdated;
+    public event Action<TodoItem>? OnStatusChanged;
 
-    public void Insert(int index, TodoItem item) => items.Insert(index, item);
-    public void Update(int index, string text, DateTime? time = null) => this[index].UpdateText(text, time);
-    public void SetStatus(int index, TodoStatus status, DateTime? time = null) => this[index].SetStatus(status, time);
+    public void Add(TodoItem item) => Insert(Count, item);
+
+    public void Insert(int index, TodoItem item)
+    {
+        items.Insert(index, item);
+        OnTodoAdded?.Invoke(item);
+    }
+
+    public void Delete(int index)
+    {
+        TodoItem removed = this[index];
+        items.RemoveAt(index);
+        OnTodoDeleted?.Invoke(removed);
+    }
+
+    public void Update(int index, string text, DateTime? time = null)
+    {
+        TodoItem item = this[index];
+        item.UpdateText(text, time);
+        OnTodoUpdated?.Invoke(item);
+    }
+
+    public void SetStatus(int index, TodoStatus status, DateTime? time = null)
+    {
+        TodoItem item = this[index];
+        item.SetStatus(status, time);
+        OnStatusChanged?.Invoke(item);
+    }
 
     public void View(bool showIndex, bool showStatus, bool showDate)
     {
