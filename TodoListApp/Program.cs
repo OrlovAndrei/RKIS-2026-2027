@@ -31,7 +31,7 @@ try
                 AppInfo.UndoStack.Push(command);
                 AppInfo.RedoStack.Clear();
             }
-            if (command is TaskCommand or UndoCommand)
+            if (command is TaskCommand or UndoCommand or RedoCommand)
                 FileManager.SaveTodos(AppInfo.Todos, todoPath);
             if (command is ExitCommand) break;
         }

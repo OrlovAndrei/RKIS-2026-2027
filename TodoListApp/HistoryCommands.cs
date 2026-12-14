@@ -11,3 +11,17 @@ class UndoCommand : ICommand
         AppInfo.RedoStack.Push(AppInfo.UndoStack.Pop());
     }
 }
+
+class RedoCommand : ICommand
+{
+    public void Execute()
+    {
+        if (!AppInfo.RedoStack.TryPeek(out var command))
+        {
+            Console.WriteLine("Нет действий для повтора.");
+            return;
+        }
+        command.Execute();
+        AppInfo.UndoStack.Push(AppInfo.RedoStack.Pop());
+    }
+}
