@@ -34,7 +34,12 @@ while (true)
                 Console.WriteLine("Укажите текст задачи.");
                 break;
             }
-            if (count == todos.Length) break;
+            if (count == todos.Length)
+            {
+                string[] larger = new string[todos.Length * 2];
+                for (int i = 0; i < count; i++) larger[i] = todos[i];
+                todos = larger;
+            }
             todos[count++] = parts[1].Trim('"');
             break;
         case "view":
