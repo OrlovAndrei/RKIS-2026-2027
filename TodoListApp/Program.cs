@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Collections.Generic;
 
 class Program
 {
@@ -29,7 +30,12 @@ class Program
             Console.Write("\nВведите команду: ");
             string command = Console.ReadLine() ?? "";
 
-            string[] parts = command.Split(' ', 2);
+            if (string.IsNullOrWhiteSpace(command))
+                continue;
+
+            string[] parts = command.Split(
+                ' ', 2, StringSplitOptions.RemoveEmptyEntries);
+
             string action = parts[0].ToLower();
 
             switch (action)
@@ -47,7 +53,15 @@ class Program
                     break;
 
                 case "view":
-                    ViewTodos();
+                    string[] flags = parts.Length > 1
+                        ? parts[1].Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        : Array.Empty<string>();
+
+                    ViewTodos(flags);
+                    break;
+
+                case "read":
+                    ReadTodo(parts);
                     break;
 
                 case "done":
@@ -75,11 +89,17 @@ class Program
 
     static void ShowHelp()
     {
-        Console.WriteLine("Доступные команды:");
+        Console.WriteLine("\nДоступные команды:");
         Console.WriteLine("help - список команд");
         Console.WriteLine("profile - данные пользователя");
         Console.WriteLine("add \"текст задачи\" - добавить задачу");
-        Console.WriteLine("view - показать задачи");
+        Console.WriteLine("add --multiline или add -m - многострочная задача");
+        Console.WriteLine("view - показать только текст задач");
+        Console.WriteLine("view -i или --index - показать индексы");
+        Console.WriteLine("view -s или --status - показать статусы");
+        Console.WriteLine("view -d или --update-date - показать даты");
+        Console.WriteLine("view -a или --all - показать все данные");
+        Console.WriteLine("read <номер> - прочитать полную задачу");
         Console.WriteLine("done <номер> - выполнить задачу");
         Console.WriteLine("delete <номер> - удалить задачу");
         Console.WriteLine("update <номер> \"новый текст\" - изменить задачу");
@@ -93,15 +113,50 @@ class Program
 
     static void AddTodo(string[] parts)
     {
-        if (parts.Length < 2)
+        bool multiline = false;
+
+        if (parts.Length > 1)
         {
-            Console.WriteLine("Введите текст задачи.");
-            return;
+            string[] arguments = parts[1].Split(
+                ' ', StringSplitOptions.RemoveEmptyEntries);
+
+            multiline = Array.Exists(arguments,
+                arg => arg == "--multiline" || arg == "-m");
         }
 
-        string todo = parts[1].Trim().Trim('"');
+        string todo;
 
-        if (todo.Length == 0)
+        if (multiline)
+        {
+            Console.WriteLine("Вводите строки задачи. Для завершения введите !end.");
+
+            List<string> lines = new List<string>();
+
+            while (true)
+            {
+                Console.Write("> ");
+                string line = Console.ReadLine() ?? "";
+
+                if (line == "!end")
+                    break;
+
+                lines.Add(line);
+            }
+
+            todo = string.Join("\n", lines);
+        }
+        else
+        {
+            if (parts.Length < 2)
+            {
+                Console.WriteLine("Введите текст задачи.");
+                return;
+            }
+
+            todo = parts[1].Trim().Trim('"');
+        }
+
+        if (string.IsNullOrWhiteSpace(todo))
         {
             Console.WriteLine("Задача не может быть пустой.");
             return;
@@ -118,21 +173,125 @@ class Program
         Console.WriteLine("Задача добавлена.");
     }
 
-    static void ViewTodos()
+    static void ViewTodos(string[] flags)
     {
+        bool showIndex = false;
+        bool showStatus = false;
+        bool showDate = false;
+
+        foreach (string flag in flags)
+        {
+            switch (flag)
+            {
+                case "-a":
+                case "--all":
+                    showIndex = true;
+                    showStatus = true;
+                    showDate = true;
+                    break;
+
+                case "-i":
+                case "--index":
+                    showIndex = true;
+                    break;
+
+                case "-s":
+                case "--status":
+                    showStatus = true;
+                    break;
+
+                case "-d":
+                case "--update-date":
+                    showDate = true;
+                    break;
+
+                default:
+                    if (flag.StartsWith("-") && !flag.StartsWith("--"))
+                    {
+                        foreach (char symbol in flag.Substring(1))
+                        {
+                            if (symbol == 'i')
+                                showIndex = true;
+                            else if (symbol == 's')
+                                showStatus = true;
+                            else if (symbol == 'd')
+                                showDate = true;
+                            else
+                                Console.WriteLine($"Неизвестный флаг: -{symbol}");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Неизвестный флаг: {flag}");
+                    }
+                    break;
+            }
+        }
+
         if (count == 0)
         {
             Console.WriteLine("Список пуст.");
             return;
         }
 
-        Console.WriteLine("Список задач:");
+        Console.WriteLine();
+
+        string indexHeader = "Индекс";
+        string textHeader = "Текст задачи";
+        string statusHeader = "Статус";
+        string dateHeader = "Дата изменения";
+
+        Console.Write(
+            $"{(showIndex ? indexHeader + " | " : "")}" +
+            $"{textHeader.PadRight(30)}");
+
+        if (showStatus)
+            Console.Write($" | {statusHeader.PadRight(13)}");
+
+        if (showDate)
+            Console.Write($" | {dateHeader}");
+
+        Console.WriteLine();
+
+        Console.WriteLine(new string('-', 30 +
+            (showIndex ? 9 : 0) +
+            (showStatus ? 18 : 0) +
+            (showDate ? 22 : 0)));
 
         for (int i = 0; i < count; i++)
         {
-            string status = statuses[i] ? "Сделано" : "Не сделано";
-            Console.WriteLine($"{i + 1}. {todos[i]} | {status} | {dates[i]:dd.MM.yyyy HH:mm}");
+            string text = todos[i] ?? "";
+            text = text.Replace("\n", " ").Replace("\r", "");
+
+            if (text.Length > 30)
+                text = text.Substring(0, 30);
+
+            Console.Write(
+                $"{(showIndex ? (i + 1).ToString().PadRight(6) + " | " : "")}" +
+                $"{text.PadRight(30)}");
+
+            if (showStatus)
+            {
+                string status = statuses[i] ? "Выполнена" : "Не выполнена";
+                Console.Write($" | {status.PadRight(13)}");
+            }
+
+            if (showDate)
+                Console.Write($" | {dates[i]:dd.MM.yyyy HH:mm}");
+
+            Console.WriteLine();
         }
+    }
+
+    static void ReadTodo(string[] parts)
+    {
+        if (!TryGetIndex(parts, out int index))
+            return;
+
+        Console.WriteLine("\nПолный текст задачи:");
+        Console.WriteLine(todos[index]);
+        Console.WriteLine($"Статус: {(statuses[index] ? "Выполнена" : "Не выполнена")}");
+        Console.WriteLine($"Дата изменения: {dates[index]:dd.MM.yyyy HH:mm}");
     }
 
     static void DoneTodo(string[] parts)
@@ -180,7 +339,8 @@ class Program
         int index = number - 1;
         string newText = parts[2].Trim().Trim('"');
 
-        if (index < 0 || index >= count || newText.Length == 0)
+        if (index < 0 || index >= count ||
+            string.IsNullOrWhiteSpace(newText))
         {
             Console.WriteLine("Неверный номер или пустой текст.");
             return;
@@ -196,7 +356,8 @@ class Program
     {
         index = -1;
 
-        if (parts.Length < 2 || !int.TryParse(parts[1], out int number))
+        if (parts.Length < 2 ||
+            !int.TryParse(parts[1], out int number))
         {
             Console.WriteLine("Укажите номер задачи.");
             return false;
