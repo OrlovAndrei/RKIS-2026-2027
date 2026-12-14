@@ -1,0 +1,30 @@
+abstract class TaskCommand(TodoList todoList) : ICommand
+{
+    public TodoList TodoList { get; } = todoList;
+    public abstract void Execute();
+}
+
+class AddCommand(TodoList todos, string text) : TaskCommand(todos)
+{
+    public string Text { get; } = text;
+    public override void Execute() => TodoList.Add(new TodoItem(Text));
+}
+
+class DeleteCommand(TodoList todos, int index) : TaskCommand(todos)
+{
+    public int Index { get; } = index;
+    public override void Execute() => TodoList.Delete(Index);
+}
+
+class UpdateCommand(TodoList todos, int index, string text) : TaskCommand(todos)
+{
+    public int Index { get; } = index;
+    public string Text { get; } = text;
+    public override void Execute() => TodoList.GetItem(Index).UpdateText(Text);
+}
+
+class DoneCommand(TodoList todos, int index) : TaskCommand(todos)
+{
+    public int Index { get; } = index;
+    public override void Execute() => TodoList.GetItem(Index).MarkDone();
+}
