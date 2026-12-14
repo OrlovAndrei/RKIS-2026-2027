@@ -5,11 +5,9 @@ try
 {
     FileManager.EnsureDataDirectory(FileManager.DirectoryPath);
     AppInfo.Profiles.AddRange(FileManager.LoadProfiles());
-    AppInfo.CurrentProfile = ProfileMenu.Choose();
-    string todoPath = FileManager.TodoPath(AppInfo.CurrentProfile.Id);
-    AppInfo.Todos = FileManager.LoadTodos(todoPath);
     while (true)
     {
+        if (AppInfo.CurrentProfileId == null) AppInfo.SignIn(ProfileMenu.Choose());
         Console.Write("Команда: ");
         string? input = Console.ReadLine();
         if (input == null) break;
@@ -23,7 +21,7 @@ try
                 AppInfo.RedoStack.Clear();
             }
             if (command is TaskCommand or UndoCommand or RedoCommand)
-                FileManager.SaveTodos(AppInfo.Todos, todoPath);
+                FileManager.SaveTodos(AppInfo.Todos, FileManager.TodoPath(AppInfo.CurrentProfile.Id));
             if (command is ExitCommand) break;
         }
         catch (ArgumentException error) { Console.WriteLine(error.Message); }
