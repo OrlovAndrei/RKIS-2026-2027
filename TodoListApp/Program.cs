@@ -1,1 +1,1 @@
-﻿Console.WriteLine("Hello, World!");
+Console.WriteLine("Работу выполнил Никита Борщев, группа 3831.9");
