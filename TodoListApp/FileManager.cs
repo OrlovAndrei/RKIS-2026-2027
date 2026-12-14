@@ -22,14 +22,12 @@ namespace TodoListApp
             {
                 using (File.Create(filePath)) { }
             }
-
             string[] lines = new string[]
             {
                 profile.FirstName,
                 profile.LastName,
                 profile.BirthYear.ToString()
             };
-
             File.WriteAllLines(filePath, lines);
         }
 
@@ -39,13 +37,11 @@ namespace TodoListApp
             {
                 return new Profile("Неизвестно", "Неизвестно", DateTime.Now.Year);
             }
-
             string[] lines = File.ReadAllLines(filePath);
             if (lines.Length >= 3 && int.TryParse(lines[2], out int birthYear))
             {
                 return new Profile(lines[0], lines[1], birthYear);
             }
-
             return new Profile("Неизвестно", "Неизвестно", DateTime.Now.Year);
         }
 
@@ -55,60 +51,69 @@ namespace TodoListApp
             {
                 using (File.Create(filePath)) { }
             }
-
             List<string> lines = new List<string>
             {
-                "Index;Text;IsDone;LastUpdate"
+                "Index;Text;Status;LastUpdate"
             };
-
-            for (int i = 0; i < todos.Count; i++)
+            int index = 0;
+            foreach (TodoItem item in todos)
             {
-                TodoItem? item = todos.GetItem(i);
-                if (item == null) continue;
-
                 string escapedText = EscapeCsv(item.Text);
-                string isDoneStr = item.IsDone ? "true" : "false";
+                string statusStr = item.Status.ToString();
                 string dateStr = item.LastUpdate.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
-                lines.Add($"{i};{escapedText};{isDoneStr};{dateStr}");
+                lines.Add($"{index};{escapedText};{statusStr};{dateStr}");
+                index++;
             }
-
             File.WriteAllLines(filePath, lines);
         }
 
         public static TodoList LoadTodos(string filePath)
         {
             TodoList list = new TodoList();
-
             if (!File.Exists(filePath))
             {
                 return list;
             }
-
             string[] lines = File.ReadAllLines(filePath);
             for (int i = 1; i < lines.Length; i++)
             {
                 if (string.IsNullOrWhiteSpace(lines[i])) continue;
-
                 string[] parts = SplitCsvLine(lines[i]);
                 if (parts.Length < 4) continue;
-
                 string text = UnescapeCsv(parts[1]);
-                bool.TryParse(parts[2], out bool isDone);
 
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                TodoStatus status;
+                try
+                {
+                    status = Enum.Parse<TodoStatus>(parts[2], true);
+                    if (!Enum.IsDefined(typeof(TodoStatus), status))
+                    {
+                        status = TodoStatus.NotStarted;
+                    }
+                }
+                catch (ArgumentException)
+                {
+                    status = TodoStatus.NotStarted;
+                }
+                catch (OverflowException)
+                {
+                    status = TodoStatus.NotStarted;
+                }
                 if (!DateTime.TryParse(parts[3], CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime lastUpdate))
                 {
                     lastUpdate = DateTime.Now;
                 }
-
-                list.Add(new TodoItem(text, isDone, lastUpdate));
+                list.Add(new TodoItem(text, status, lastUpdate));
             }
-
             return list;
         }
 
         private static string EscapeCsv(string text)
         {
-            string normalized = text.Replace("\r\n", "\n").Replace("\n", "\\n");
+            string normalized = text.Replace("\\", "\\\\");
+            normalized = normalized.Replace("\r", "\\r");
+            normalized = normalized.Replace("\n", "\\n");
             normalized = normalized.Replace("\"", "\"\"");
             return $"\"{normalized}\"";
         }
@@ -118,9 +123,39 @@ namespace TodoListApp
             string result = field;
             if (result.Length >= 2 && result.StartsWith("\"") && result.EndsWith("\""))
             {
-                result = result.Substring(1, result.Length - 2).Replace("\"\"", "\"");
+                result = result.Substring(1, result.Length - 2);
             }
-            return result.Replace("\\n", "\n");
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < result.Length; i++)
+            {
+                if (result[i] == '\\' && i + 1 < result.Length)
+                {
+                    if (result[i + 1] == 'n')
+                    {
+                        sb.Append('\n');
+                        i++;
+                    }
+                    else if (result[i + 1] == 'r')
+                    {
+                        sb.Append('\r');
+                        i++;
+                    }
+                    else if (result[i + 1] == '\\')
+                    {
+                        sb.Append('\\');
+                        i++;
+                    }
+                    else
+                    {
+                        sb.Append(result[i]);
+                    }
+                }
+                else
+                {
+                    sb.Append(result[i]);
+                }
+            }
+            return sb.ToString();
         }
 
         private static string[] SplitCsvLine(string line)
@@ -128,11 +163,9 @@ namespace TodoListApp
             List<string> result = new List<string>();
             StringBuilder current = new StringBuilder();
             bool inQuotes = false;
-
             for (int i = 0; i < line.Length; i++)
             {
                 char c = line[i];
-
                 if (c == '"')
                 {
                     if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
@@ -156,7 +189,6 @@ namespace TodoListApp
                     current.Append(c);
                 }
             }
-
             result.Add(current.ToString());
             return result.ToArray();
         }
