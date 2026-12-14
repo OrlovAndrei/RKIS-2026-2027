@@ -71,11 +71,6 @@ namespace TodoListApp
 
             if (success)
             {
-                FileManager.SaveTodos(
-                    AppInfo.Todos,
-                    FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
-                );
-
                 WasSuccessful = true;
                 Console.WriteLine("Статус задачи успешно изменён.");
             }
@@ -89,14 +84,25 @@ namespace TodoListApp
             _item.Status = _oldStatus;
             _item.LastUpdate = _oldLastUpdate;
 
-            FileManager.SaveTodos(
-                AppInfo.Todos,
-                FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
+            AppInfo.Todos.SetStatus(
+                GetItemIndex(_item),
+                _oldStatus
             );
 
             Console.WriteLine("Изменение статуса отменено.");
 
             _item = null!;
+        }
+
+        private int GetItemIndex(TodoItem item)
+        {
+            for (int i = 0; i < AppInfo.Todos.Count; i++)
+            {
+                if (ReferenceEquals(AppInfo.Todos.GetItem(i), item))
+                    return i;
+            }
+
+            return -1;
         }
     }
 }

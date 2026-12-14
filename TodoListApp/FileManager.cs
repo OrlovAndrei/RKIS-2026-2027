@@ -19,10 +19,7 @@ namespace TodoListApp
 
         public static string GetTodosFilePath(Guid profileId)
         {
-            return Path.Combine(
-                DataDirectory,
-                "todos_" + profileId + ".csv"
-            );
+            return Path.Combine(DataDirectory, "todos_" + profileId + ".csv");
         }
 
         public static void EnsureDataDirectory(string dirPath)
@@ -34,9 +31,7 @@ namespace TodoListApp
                 Directory.CreateDirectory(dirPath);
         }
 
-        public static void SaveProfiles(
-            List<Profile> profiles,
-            string filePath)
+        public static void SaveProfiles(List<Profile> profiles, string filePath)
         {
             if (profiles == null || string.IsNullOrWhiteSpace(filePath))
                 return;
@@ -74,16 +69,12 @@ namespace TodoListApp
 
                 string[] parts = SplitCsvLine(line);
 
-                if (parts.Length < 6)
+                if (parts.Length < 6 ||
+                    !Guid.TryParse(parts[0], out Guid id))
                     continue;
 
-                if (!Guid.TryParse(parts[0], out Guid id))
-                    continue;
-
-                int birthYear = int.TryParse(
-                    parts[5],
-                    out int year
-                ) ? year : 2000;
+                int birthYear = int.TryParse(parts[5], out int year)
+                    ? year : 2000;
 
                 Profile profile = new Profile(
                     UnescapeCsv(parts[3]),
@@ -105,16 +96,12 @@ namespace TodoListApp
             if (profile == null)
                 return;
 
-            SaveProfiles(
-                new List<Profile> { profile },
-                filePath
-            );
+            SaveProfiles(new List<Profile> { profile }, filePath);
         }
 
         public static Profile LoadProfile(string filePath)
         {
             List<Profile> profiles = LoadProfiles(filePath);
-
             return profiles.Count > 0 ? profiles[0] : null!;
         }
 
@@ -129,13 +116,11 @@ namespace TodoListApp
                 EnsureDataDirectory(dir);
 
             List<string> lines = new List<string>();
-
             int index = 0;
 
             foreach (TodoItem item in todos)
             {
                 string text = EscapeCsv(item.Text ?? "");
-
                 string status = item.Status.ToString();
 
                 string lastUpdate = item.LastUpdate.ToString(
@@ -144,11 +129,19 @@ namespace TodoListApp
                 );
 
                 lines.Add($"{index}; {text}; {status}; {lastUpdate}");
-
                 index++;
             }
 
             File.WriteAllLines(filePath, lines);
+        }
+
+        // Обработчик событий TodoList
+        public static void SaveTodoList(TodoItem item)
+        {
+            SaveTodos(
+                AppInfo.Todos,
+                GetTodosFilePath(AppInfo.CurrentProfileId)
+            );
         }
 
         public static TodoList LoadTodos(string filePath)
@@ -169,15 +162,12 @@ namespace TodoListApp
                     continue;
 
                 string text = UnescapeCsv(parts[1].Trim());
-
                 TodoItem item = new TodoItem(text);
 
                 string statusText = parts[2].Trim();
 
                 if (Enum.TryParse<TodoStatus>(
-                    statusText,
-                    true,
-                    out TodoStatus status
+                    statusText, true, out TodoStatus status
                 ) && Enum.IsDefined(typeof(TodoStatus), status))
                 {
                     item.Status = status;
@@ -237,7 +227,6 @@ namespace TodoListApp
         private static string[] SplitCsvLine(string line)
         {
             List<string> fields = new List<string>();
-
             bool inQuotes = false;
             int start = 0;
 
@@ -266,7 +255,6 @@ namespace TodoListApp
             }
 
             fields.Add(line.Substring(start));
-
             return fields.ToArray();
         }
     }

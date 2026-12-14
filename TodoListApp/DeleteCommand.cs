@@ -46,11 +46,6 @@ namespace TodoListApp
 
             if (AppInfo.Todos.Delete(_deletedIndex))
             {
-                FileManager.SaveTodos(
-                    AppInfo.Todos,
-                    FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
-                );
-
                 WasSuccessful = true;
                 Console.WriteLine("Задача удалена.");
             }
@@ -85,11 +80,6 @@ namespace TodoListApp
 
             foreach (TodoItem item in restoredList)
                 AppInfo.Todos.Add(item);
-
-            FileManager.SaveTodos(
-                AppInfo.Todos,
-                FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
-            );
 
             Console.WriteLine("Удаление задачи отменено.");
 

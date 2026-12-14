@@ -36,11 +36,6 @@ namespace TodoListApp
             _addedItem = new TodoItem(taskText.Trim());
             AppInfo.Todos.Add(_addedItem);
 
-            FileManager.SaveTodos(
-                AppInfo.Todos,
-                FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
-            );
-
             WasSuccessful = true;
             Console.WriteLine("Задача добавлена.");
         }
@@ -57,11 +52,6 @@ namespace TodoListApp
                 if (ReferenceEquals(item, _addedItem))
                 {
                     AppInfo.Todos.Delete(index);
-
-                    FileManager.SaveTodos(
-                        AppInfo.Todos,
-                        FileManager.GetTodosFilePath(AppInfo.CurrentProfileId)
-                    );
 
                     Console.WriteLine("Добавление задачи отменено.");
                     _addedItem = null!;

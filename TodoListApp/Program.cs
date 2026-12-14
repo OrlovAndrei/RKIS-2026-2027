@@ -28,6 +28,12 @@ namespace TodoListApp
                     ? FileManager.LoadTodos(todosPath)
                     : new TodoList();
 
+                // Подписка на события списка задач
+                AppInfo.Todos.OnTodoAdded += FileManager.SaveTodoList;
+                AppInfo.Todos.OnTodoDeleted += FileManager.SaveTodoList;
+                AppInfo.Todos.OnTodoUpdated += FileManager.SaveTodoList;
+                AppInfo.Todos.OnStatusChanged += FileManager.SaveTodoList;
+
                 FileManager.SaveTodos(AppInfo.Todos, todosPath);
 
                 AppInfo.UndoStack.Clear();
