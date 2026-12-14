@@ -1,112 +1,102 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        private const int InitialSize = 2;
-        private TodoItem[] _items;
-        private int _count;
-
-        public int Count => _count;
+        private List<TodoItem> _items;
+        public int Count => _items.Count;
 
         public TodoList()
         {
-            _items = new TodoItem[InitialSize];
-            _count = 0;
+            _items = new List<TodoItem>();
+        }
+
+        public TodoItem this[int index]
+        {
+            get
+            {
+                if (index < 0 || index >= _items.Count)
+                    throw new ArgumentOutOfRangeException();
+                return _items[index];
+            }
         }
 
         public void Add(TodoItem item)
         {
-            if (_count == _items.Length)
-            {
-                IncreaseArray();
-            }
-
-            _items[_count] = item;
-            _count++;
+            if (item == null)
+                throw new ArgumentNullException(nameof(item));
+            _items.Add(item);
         }
 
         public bool Delete(int index)
         {
-            if (index < 0 || index >= _count)
+            if (index < 0 || index >= _items.Count)
             {
                 return false;
             }
-
-            for (int i = index; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
-
-            _items[_count - 1] = null!;
-            _count--;
+            _items.RemoveAt(index);
             return true;
         }
 
-        public TodoItem? GetItem(int index)
+        public bool SetStatus(int index, TodoStatus status)
         {
-            if (index < 0 || index >= _count)
+            if (index >= 0 && index < _items.Count)
             {
-                return null;
+                _items[index].SetStatus(status);
+                return true;
             }
-
-            return _items[index];
+            return false;
         }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public void View(bool showIndex, bool showStatus, bool showDate)
         {
-            if (_count == 0)
+            if (_items.Count == 0)
             {
                 Console.WriteLine("Список задач пуст.");
                 return;
             }
-
             string header = "";
             if (showIndex) header += $"{"Индекс",-8} | ";
-            if (showDone) header += $"{"Статус",-14} | ";
+            if (showStatus) header += $"{"Статус",-14} | ";
             if (showDate) header += $"{"Дата изменения",-18} | ";
             header += $"{"Задачи",-34}";
-
             Console.WriteLine(header);
             Console.WriteLine(new string('-', header.Length));
-
-            for (int i = 0; i < _count; i++)
+            int index = 1;
+            foreach (TodoItem current in _items)
             {
-                TodoItem current = _items[i];
                 string row = "";
-
                 if (showIndex)
-                    row += $"{i + 1,-8} | ";
-
-                if (showDone)
-                    row += $"{(current.IsDone ? "выполнена" : "не выполнена"),-14} | ";
-
+                    row += $"{index,-8} | ";
+                if (showStatus)
+                    row += $"{current.Status,-14} | ";
                 if (showDate)
                     row += $"{current.LastUpdate,-18:dd.MM.yyyy HH:mm} | ";
-
                 string taskText = current.Text.Replace("\n", " ");
                 if (taskText.Length > 30)
                 {
                     taskText = taskText.Substring(0, 30) + "...";
                 }
-
                 row += $"{taskText,-34}";
                 Console.WriteLine(row);
+                index++;
             }
         }
 
-        private void IncreaseArray()
+        public IEnumerator<TodoItem> GetEnumerator()
         {
-            int newSize = _items.Length * 2;
-            TodoItem[] newItems = new TodoItem[newSize];
-
-            for (int i = 0; i < _items.Length; i++)
+            for (int i = 0; i < _items.Count; i++)
             {
-                newItems[i] = _items[i];
+                yield return _items[i];
             }
+        }
 
-            _items = newItems;
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }

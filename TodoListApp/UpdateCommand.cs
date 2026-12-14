@@ -16,24 +16,29 @@ namespace TodoListApp
 
         public void Execute()
         {
-            TodoItem? item = TodoList.GetItem(TaskIndex);
-            if (item == null)
+            try
+            {
+                TodoItem item = TodoList[TaskIndex];
+                string cleanText = NewText.Trim(' ', '"');
+
+                if (string.IsNullOrWhiteSpace(cleanText))
+                {
+                    Console.WriteLine("Текст задачи не может быть пустым.");
+                    return;
+                }
+
+                item.UpdateText(cleanText);
+
+                if (!string.IsNullOrEmpty(FilePath))
+                {
+                    FileManager.SaveTodos(TodoList, FilePath);
+                }
+                Console.WriteLine($"Задача №{TaskIndex + 1} успешно обновлена.");
+            }
+            catch (ArgumentOutOfRangeException)
             {
                 Console.WriteLine("Задача с таким номером не найдена.");
-                return;
             }
-            string cleanText = NewText.Trim(' ', '"');
-            if (string.IsNullOrWhiteSpace(cleanText))
-            {
-                Console.WriteLine("Текст задачи не может быть пустым.");
-                return;
-            }
-            item.UpdateText(cleanText);
-            if (!string.IsNullOrEmpty(FilePath))
-            {
-                FileManager.SaveTodos(TodoList, FilePath);
-            }
-            Console.WriteLine($"Задача №{TaskIndex + 1} успешно обновлена.");
         }
     }
 }

@@ -14,13 +14,15 @@ namespace TodoListApp
 
         public void Execute()
         {
-            TodoItem? item = TodoList.GetItem(TaskIndex);
-            if (item == null)
+            try
+            {
+                TodoItem item = TodoList[TaskIndex];
+                Console.WriteLine(item.GetFullInfo());
+            }
+            catch (ArgumentOutOfRangeException)
             {
                 Console.WriteLine("Задача с таким номером не найдена.");
-                return;
             }
-            Console.WriteLine(item.GetFullInfo());
         }
     }
 }
