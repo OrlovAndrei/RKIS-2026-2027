@@ -23,7 +23,7 @@ while (true)
     switch (parts[0])
     {
         case "help":
-            Console.WriteLine("help — справка, profile — профиль, add — добавить, exit — выход");
+            Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, exit — выход");
             break;
         case "profile":
             Console.WriteLine($"{firstName} {lastName}, {birthYear}");
@@ -36,6 +36,9 @@ while (true)
             }
             if (count == todos.Length) break;
             todos[count++] = parts[1].Trim('"');
+            break;
+        case "view":
+            for (int i = 0; i < count; i++) Console.WriteLine(todos[i]);
             break;
         default:
             Console.WriteLine("Неизвестная команда. Введите help.");
