@@ -1,3 +1,5 @@
+Console.InputEncoding = System.Text.Encoding.UTF8;
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Работу выполнил Никита Борщев, группа 3831.9");
 try
 {
