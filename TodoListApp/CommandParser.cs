@@ -11,12 +11,21 @@ static class CommandParser
             "add" => new AddCommand(todoList, Text(arguments)),
             "view" => new ViewCommand(todoList, ViewOptions.Parse(arguments)),
             "read" => new ReadCommand(todoList, Index(arguments)),
-            "done" => new DoneCommand(todoList, Index(arguments)),
+            "status" => ParseStatus(todoList, arguments),
             "delete" => new DeleteCommand(todoList, Index(arguments)),
             "update" => ParseUpdate(todoList, arguments),
             "exit" => new ExitCommand(),
             _ => throw new ArgumentException("Неизвестная команда. Введите help.")
         };
+    }
+
+    private static ICommand ParseStatus(TodoList todoList, string arguments)
+    {
+        string[] fields = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
+        if (fields.Length != 2 || !Enum.TryParse(fields[1], true, out TodoStatus status) ||
+            !Enum.IsDefined(status) || !fields[1].Equals(status.ToString(), StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Укажите индекс и название статуса из help.");
+        return new StatusCommand(todoList, Index(fields[0]), status);
     }
 
     private static ICommand ParseUpdate(TodoList todoList, string arguments)
