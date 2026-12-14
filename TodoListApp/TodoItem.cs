@@ -5,51 +5,44 @@ namespace TodoListApp
     public class TodoItem
     {
         public string Text { get; private set; }
-        public bool IsDone { get; private set; }
+        public TodoStatus Status { get; private set; }
         public DateTime LastUpdate { get; private set; }
 
         public TodoItem(string text)
         {
+            if (string.IsNullOrWhiteSpace(text))
+                throw new ArgumentException("Текст задачи не может быть пустым.", nameof(text));
             Text = text;
-            IsDone = false;
+            Status = TodoStatus.NotStarted;
             LastUpdate = DateTime.Now;
         }
 
-        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
         {
+            if (string.IsNullOrWhiteSpace(text))
+                throw new ArgumentException("Текст задачи не может быть пустым.", nameof(text));
             Text = text;
-            IsDone = isDone;
+            Status = status;
             LastUpdate = lastUpdate;
         }
 
-        public void MarkDone()
+        public void SetStatus(TodoStatus status)
         {
-            IsDone = true;
+            Status = status;
             LastUpdate = DateTime.Now;
         }
 
         public void UpdateText(string newText)
         {
+            if (string.IsNullOrWhiteSpace(newText))
+                throw new ArgumentException("Текст задачи не может быть пустым.", nameof(newText));
             Text = newText;
             LastUpdate = DateTime.Now;
         }
 
-        public string GetShortInfo()
-        {
-            string cleanText = Text.Replace("\n", " ");
-            if (cleanText.Length > 30)
-            {
-                cleanText = cleanText.Substring(0, 30) + "...";
-            }
-
-            string status = IsDone ? "выполнена" : "не выполнена";
-            return $"{cleanText,-34} | {status,-14} | {LastUpdate:dd.MM.yyyy HH:mm}";
-        }
-
         public string GetFullInfo()
         {
-            string status = IsDone ? "выполнена" : "не выполнена";
-            return $"Полный текст задачи:\n{Text}\nСтатус: {status}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
+            return $"Полный текст задачи:\n{Text}\nСтатус: {Status}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
         }
     }
 }
