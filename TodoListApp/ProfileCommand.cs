@@ -1,15 +1,14 @@
+
 using System;
 
 namespace TodoListApp
 {
     public class ProfileCommand : ICommand
     {
-        private readonly Profile _profile;
         private readonly string _arg;
 
-        public ProfileCommand(Profile profile, string arg = "")
+        public ProfileCommand(string arg = "")
         {
-            _profile = profile;
             _arg = arg ?? "";
         }
 
@@ -24,17 +23,31 @@ namespace TodoListApp
                 string lastName = Console.ReadLine() ?? "";
 
                 Console.Write("Введите новый год рождения: ");
-                int birthYear = int.TryParse(Console.ReadLine(), out int year) ? year : _profile.BirthYear;
+                int birthYear = int.TryParse(
+                    Console.ReadLine(),
+                    out int year
+                ) ? year : AppInfo.CurrentProfile.BirthYear;
 
-                _profile.FirstName = firstName;
-                _profile.LastName = lastName;
-                _profile.BirthYear = birthYear;
+                AppInfo.CurrentProfile.FirstName = firstName;
+                AppInfo.CurrentProfile.LastName = lastName;
+                AppInfo.CurrentProfile.BirthYear = birthYear;
 
-                FileManager.SaveProfile(_profile, FileManager.ProfileFilePath);
+                FileManager.SaveProfile(
+                    AppInfo.CurrentProfile,
+                    FileManager.ProfileFilePath
+                );
+
                 Console.WriteLine("Профиль обновлён и сохранён.");
             }
 
-            Console.WriteLine("\nПрофиль: " + _profile.GetInfo());
+            Console.WriteLine(
+                "\nПрофиль: " + AppInfo.CurrentProfile.GetInfo()
+            );
+        }
+
+        public void Unexecute()
+        {
+            // Изменение профиля не участвует в отмене команд.
         }
     }
 }

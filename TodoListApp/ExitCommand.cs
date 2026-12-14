@@ -1,3 +1,4 @@
+
 namespace TodoListApp
 {
     public class ExitCommand : ICommand
@@ -7,6 +8,11 @@ namespace TodoListApp
         public void Execute()
         {
             ShouldExit = true;
+        }
+
+        public void Unexecute()
+        {
+            ShouldExit = false;
         }
     }
 }

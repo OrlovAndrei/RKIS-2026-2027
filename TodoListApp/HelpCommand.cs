@@ -16,6 +16,8 @@ namespace TodoListApp
             Console.WriteLine("  view -t                      - показать список задач (таблица)");
             Console.WriteLine("  status <номер> <статус>      - изменить статус задачи");
             Console.WriteLine("  delete <номер>               - удалить задачу");
+            Console.WriteLine("  undo                         - отменить последнее действие");
+            Console.WriteLine("  redo                         - повторить отменённое действие");
             Console.WriteLine("  exit                         - выйти из программы");
 
             Console.WriteLine();
@@ -26,6 +28,11 @@ namespace TodoListApp
             Console.WriteLine("  postponed");
             Console.WriteLine("  failed");
             Console.WriteLine();
+        }
+
+        public void Unexecute()
+        {
+            // Команда справки не изменяет данные.
         }
     }
 }

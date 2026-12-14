@@ -5,15 +5,6 @@ namespace TodoListApp
 {
     public class CommandParser
     {
-        private readonly TodoList _todoList;
-        private readonly Profile _profile;
-
-        public CommandParser(TodoList todoList, Profile profile)
-        {
-            _todoList = todoList;
-            _profile = profile;
-        }
-
         public ICommand Parse(string input)
         {
             string trimmed = (input ?? "").Trim();
@@ -39,10 +30,10 @@ namespace TodoListApp
                     return new HelpCommand();
 
                 case "profile":
-                    return new ProfileCommand(_profile);
+                    return new ProfileCommand(args);
 
                 case "add":
-                    return new AddCommand(_todoList, args);
+                    return new AddCommand(args);
 
                 case "view":
                     bool isTable =
@@ -50,20 +41,27 @@ namespace TodoListApp
                         || args.Equals("--table", StringComparison.OrdinalIgnoreCase)
                         || args.Equals("table", StringComparison.OrdinalIgnoreCase);
 
-                    return new ViewCommand(_todoList, isTable);
+                    return new ViewCommand(isTable);
 
                 case "status":
-                    return new StatusCommand(_todoList, args);
+                    return new StatusCommand(args);
 
                 case "delete":
-                    return new DeleteCommand(_todoList, args);
+                    return new DeleteCommand(args);
+
+                case "undo":
+                    return new UndoCommand();
+
+                case "redo":
+                    return new RedoCommand();
 
                 case "exit":
                     return new ExitCommand();
 
                 default:
                     Console.WriteLine(
-                        "Неизвестная команда. Введите 'help' для списка команд.");
+                        "Неизвестная команда. Введите 'help' для списка команд."
+                    );
 
                     return null!;
             }

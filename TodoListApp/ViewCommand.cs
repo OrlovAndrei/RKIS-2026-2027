@@ -5,45 +5,39 @@ namespace TodoListApp
 {
     public class ViewCommand : ICommand
     {
-        private readonly TodoList _todoList;
         private readonly bool _isTable;
 
-        public ViewCommand(TodoList todoList, bool isTable)
+        public ViewCommand(bool isTable = false)
         {
-            _todoList = todoList;
             _isTable = isTable;
         }
 
         public void Execute()
         {
-            if (_todoList.Count == 0)
+            if (AppInfo.Todos.Count == 0)
             {
                 Console.WriteLine("Список задач пуст.");
                 return;
             }
 
-            Console.WriteLine();
-
             if (_isTable)
             {
                 Console.WriteLine(
-                    "{0,-5} | {1,-15} | {2}",
-                    "ID", "Статус", "Задача"
+                    "{0,-5} {1,-15} {2}",
+                    "№", "Статус", "Задача"
                 );
 
-                Console.WriteLine(
-                    "-----------------------------------------------"
-                );
+                Console.WriteLine(new string('-', 60));
             }
 
             int index = 1;
 
-            foreach (TodoItem item in _todoList)
+            foreach (TodoItem item in AppInfo.Todos)
             {
                 if (_isTable)
                 {
                     Console.WriteLine(
-                        "{0,-5} | {1,-15} | {2}",
+                        "{0,-5} {1,-15} {2}",
                         index,
                         item.Status,
                         item.Text
@@ -58,8 +52,11 @@ namespace TodoListApp
 
                 index++;
             }
+        }
 
-            Console.WriteLine();
+        public void Unexecute()
+        {
+            // Команда просмотра не изменяет данные.
         }
     }
 }

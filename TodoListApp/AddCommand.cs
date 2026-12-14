@@ -1,21 +1,26 @@
+
 using System;
 
 namespace TodoListApp
 {
     public class AddCommand : ICommand
     {
-        private readonly TodoList _todoList;
         private readonly string _text;
+        private TodoItem _addedItem;
 
-        public AddCommand(TodoList todoList, string text)
+        public bool WasSuccessful { get; private set; }
+
+        public AddCommand(string text)
         {
-            _todoList = todoList;
             _text = text;
         }
 
         public void Execute()
         {
+            WasSuccessful = false;
+
             string taskText = _text;
+
             if (string.IsNullOrWhiteSpace(taskText))
             {
                 Console.Write("Введите текст задачи: ");
@@ -28,9 +33,48 @@ namespace TodoListApp
                 return;
             }
 
-            _todoList.Add(new TodoItem(taskText.Trim()));
-            FileManager.SaveTodos(_todoList, FileManager.TodosFilePath);
+            _addedItem = new TodoItem(taskText.Trim());
+
+            AppInfo.Todos.Add(_addedItem);
+
+            FileManager.SaveTodos(
+                AppInfo.Todos,
+                FileManager.TodosFilePath
+            );
+
+            WasSuccessful = true;
+
             Console.WriteLine("Задача добавлена.");
+        }
+
+        public void Unexecute()
+        {
+            if (_addedItem == null)
+            {
+                return;
+            }
+
+            int index = 0;
+
+            foreach (TodoItem item in AppInfo.Todos)
+            {
+                if (ReferenceEquals(item, _addedItem))
+                {
+                    AppInfo.Todos.Delete(index);
+
+                    FileManager.SaveTodos(
+                        AppInfo.Todos,
+                        FileManager.TodosFilePath
+                    );
+
+                    Console.WriteLine("Добавление задачи отменено.");
+
+                    _addedItem = null!;
+                    return;
+                }
+
+                index++;
+            }
         }
     }
 }

@@ -5,17 +5,23 @@ namespace TodoListApp
 {
     public class StatusCommand : ICommand
     {
-        private readonly TodoList _todoList;
         private readonly string _arg;
 
-        public StatusCommand(TodoList todoList, string arg)
+        private TodoItem _item;
+        private TodoStatus _oldStatus;
+        private DateTime _oldLastUpdate;
+
+        public bool WasSuccessful { get; private set; }
+
+        public StatusCommand(string arg)
         {
-            _todoList = todoList;
             _arg = arg;
         }
 
         public void Execute()
         {
+            WasSuccessful = false;
+
             string[] parts = _arg.Split(
                 (char[])null,
                 StringSplitOptions.RemoveEmptyEntries
@@ -50,21 +56,50 @@ namespace TodoListApp
                 return;
             }
 
-            bool success = _todoList.SetStatus(id - 1, status);
+            _item = AppInfo.Todos.GetItem(id - 1);
+
+            if (_item == null)
+            {
+                Console.WriteLine("Задача с таким номером не найдена.");
+                return;
+            }
+
+            _oldStatus = _item.Status;
+            _oldLastUpdate = _item.LastUpdate;
+
+            bool success = AppInfo.Todos.SetStatus(id - 1, status);
 
             if (success)
             {
                 FileManager.SaveTodos(
-                    _todoList,
+                    AppInfo.Todos,
                     FileManager.TodosFilePath
                 );
 
+                WasSuccessful = true;
+
                 Console.WriteLine("Статус задачи успешно изменён.");
             }
-            else
+        }
+
+        public void Unexecute()
+        {
+            if (_item == null)
             {
-                Console.WriteLine("Задача с таким номером не найдена.");
+                return;
             }
+
+            _item.Status = _oldStatus;
+            _item.LastUpdate = _oldLastUpdate;
+
+            FileManager.SaveTodos(
+                AppInfo.Todos,
+                FileManager.TodosFilePath
+            );
+
+            Console.WriteLine("Изменение статуса отменено.");
+
+            _item = null!;
         }
     }
 }
