@@ -31,6 +31,7 @@ while (true)
         case "profile": ShowProfile(); break;
         case "add": Add(arguments.Trim('"')); break;
         case "view": View(); break;
+        case "done": Done(arguments); break;
         case "exit": return;
         default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
@@ -39,6 +40,7 @@ while (true)
 void ShowHelp()
 {
     Console.WriteLine("help — справка, profile — профиль, exit — выход");
+    Console.WriteLine("done <индекс> — выполнить задачу");
     Console.WriteLine("add <текст> — добавить задачу, view — список задач");
 }
 
@@ -73,4 +75,18 @@ void View()
         string status = completed[i] ? "Сделано" : "Не сделано";
         Console.WriteLine($"{i} {todos[i]} {status} {updated[i]:dd.MM.yyyy HH:mm:ss}");
     }
+}
+
+bool TryIndex(string value, out int index)
+{
+    if (int.TryParse(value, out index) && index >= 0 && index < count) return true;
+    Console.WriteLine("Укажите индекс существующей задачи.");
+    return false;
+}
+
+void Done(string value)
+{
+    if (!TryIndex(value, out int index)) return;
+    completed[index] = true;
+    updated[index] = DateTime.Now;
 }
