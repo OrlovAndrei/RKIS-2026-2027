@@ -74,6 +74,8 @@ static class FileManager
 
     private const string TodoHeader = "Index;Text;Status;LastUpdate";
 
+    public static void SaveTodoList(TodoItem _) => SaveTodos(AppInfo.Todos, TodoPath(AppInfo.CurrentProfile.Id));
+
     public static void SaveTodos(TodoList todos, string filePath)
     {
         var rows = new List<string> { TodoHeader };
