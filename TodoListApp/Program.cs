@@ -1,122 +1,124 @@
 Console.WriteLine("Работу выполнил Никита Борщев, группа 3831.9");
-Console.Write("Имя: ");
-string? firstName = Console.ReadLine();
-Console.Write("Фамилия: ");
-string? lastName = Console.ReadLine();
-Console.Write("Год рождения: ");
-if (!int.TryParse(Console.ReadLine(), out int birthYear) || birthYear < 1 || birthYear > DateTime.Today.Year)
+try
 {
-    Console.WriteLine("Некорректный год рождения.");
-    return;
+    Run();
 }
-int age = DateTime.Today.Year - birthYear;
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+catch (EndOfStreamException) { }
 
-const int initialCapacity = 2;
-string[] todos = new string[initialCapacity];
-bool[] completed = new bool[initialCapacity];
-DateTime[] updated = new DateTime[initialCapacity];
-int count = 0;
-
-while (true)
+static void Run()
 {
-    Console.Write("Команда: ");
-    string? line = Console.ReadLine();
-    if (line == null) return;
-    string[] parts = line.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
-    string arguments = parts.Length == 2 ? parts[1] : "";
-    switch (parts[0].ToLowerInvariant())
+    string firstName = ConsoleInput.Required("Имя: ");
+    string lastName = ConsoleInput.Required("Фамилия: ");
+    int birthYear = ConsoleInput.BirthYear();
+    int age = DateTime.Today.Year - birthYear;
+    Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+
+    const int initialCapacity = 2;
+    string[] todos = new string[initialCapacity];
+    bool[] completed = new bool[initialCapacity];
+    DateTime[] updated = new DateTime[initialCapacity];
+    int count = 0;
+
+    while (true)
     {
-        case "help": ShowHelp(); break;
-        case "profile": ShowProfile(); break;
-        case "add": Add(arguments.Trim('"')); break;
-        case "view": View(); break;
-        case "done": Done(arguments); break;
-        case "delete": Delete(arguments); break;
-        case "update": Update(arguments); break;
-        case "exit": return;
-        default: Console.WriteLine("Неизвестная команда. Введите help."); break;
+        Console.Write("Команда: ");
+        string? line = Console.ReadLine();
+        if (line == null) return;
+        string[] parts = line.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
+        string arguments = parts.Length == 2 ? parts[1] : "";
+        switch (parts[0].ToLowerInvariant())
+        {
+            case "help": ShowHelp(); break;
+            case "profile": ShowProfile(); break;
+            case "add": Add(ConsoleInput.TaskText(arguments)); break;
+            case "view": View(); break;
+            case "done": Done(arguments); break;
+            case "delete": Delete(arguments); break;
+            case "update": Update(arguments); break;
+            case "exit": return;
+            default: Console.WriteLine("Неизвестная команда. Введите help."); break;
+        }
     }
-}
 
-void ShowHelp()
-{
-    Console.WriteLine("help — справка, profile — профиль, exit — выход");
-    Console.WriteLine("update <индекс> <текст> — изменить задачу");
-    Console.WriteLine("done <индекс> — выполнить задачу, delete <индекс> — удалить");
-    Console.WriteLine("add <текст> — добавить задачу, view — список задач");
-}
-
-void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-
-void Add(string text)
-{
-    if (string.IsNullOrWhiteSpace(text))
+    void ShowHelp()
     {
-        Console.WriteLine("Введите текст задачи.");
-        return;
+        Console.WriteLine("help — справка, profile — профиль, exit — выход");
+        Console.WriteLine("update <индекс> <текст> — изменить задачу");
+        Console.WriteLine("done <индекс> — выполнить задачу, delete <индекс> — удалить");
+        Console.WriteLine("add <текст> — добавить, add -m или --multiline — несколько строк, view — список задач");
     }
-    if (count == todos.Length) IncreaseCapacity();
-    todos[count] = text;
-    completed[count] = false;
-    updated[count] = DateTime.Now;
-    count++;
-}
 
-void IncreaseCapacity()
-{
-    int capacity = todos.Length * 2;
-    Array.Resize(ref todos, capacity);
-    Array.Resize(ref completed, capacity);
-    Array.Resize(ref updated, capacity);
-}
+    void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {birthYear}");
 
-void View()
-{
-    for (int i = 0; i < count; i++)
+    void Add(string text)
     {
-        string status = completed[i] ? "Сделано" : "Не сделано";
-        Console.WriteLine($"{i} {todos[i]} {status} {updated[i]:dd.MM.yyyy HH:mm:ss}");
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Console.WriteLine("Введите текст задачи.");
+            return;
+        }
+        if (count == todos.Length) IncreaseCapacity();
+        todos[count] = text;
+        completed[count] = false;
+        updated[count] = DateTime.Now;
+        count++;
     }
-}
 
-bool TryIndex(string value, out int index)
-{
-    if (int.TryParse(value, out index) && index >= 0 && index < count) return true;
-    Console.WriteLine("Укажите индекс существующей задачи.");
-    return false;
-}
-
-void Done(string value)
-{
-    if (!TryIndex(value, out int index)) return;
-    completed[index] = true;
-    updated[index] = DateTime.Now;
-}
-
-void Delete(string value)
-{
-    if (!TryIndex(value, out int index)) return;
-    count--;
-    for (int i = index; i < count; i++)
+    void IncreaseCapacity()
     {
-        todos[i] = todos[i + 1];
-        completed[i] = completed[i + 1];
-        updated[i] = updated[i + 1];
+        int capacity = todos.Length * 2;
+        Array.Resize(ref todos, capacity);
+        Array.Resize(ref completed, capacity);
+        Array.Resize(ref updated, capacity);
     }
-    todos[count] = string.Empty;
-}
 
-void Update(string arguments)
-{
-    string[] parts = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
-    if (!TryIndex(parts[0], out int index)) return;
-    string text = parts.Length == 2 ? parts[1].Trim('"') : "";
-    if (string.IsNullOrWhiteSpace(text))
+    void View()
     {
-        Console.WriteLine("Введите новый текст.");
-        return;
+        for (int i = 0; i < count; i++)
+        {
+            string status = completed[i] ? "Сделано" : "Не сделано";
+            Console.WriteLine($"{i} {todos[i]} {status} {updated[i]:dd.MM.yyyy HH:mm:ss}");
+        }
     }
-    todos[index] = text;
-    updated[index] = DateTime.Now;
+
+    bool TryIndex(string value, out int index)
+    {
+        if (int.TryParse(value, out index) && index >= 0 && index < count) return true;
+        Console.WriteLine("Укажите индекс существующей задачи.");
+        return false;
+    }
+
+    void Done(string value)
+    {
+        if (!TryIndex(value, out int index)) return;
+        completed[index] = true;
+        updated[index] = DateTime.Now;
+    }
+
+    void Delete(string value)
+    {
+        if (!TryIndex(value, out int index)) return;
+        count--;
+        for (int i = index; i < count; i++)
+        {
+            todos[i] = todos[i + 1];
+            completed[i] = completed[i + 1];
+            updated[i] = updated[i + 1];
+        }
+        todos[count] = string.Empty;
+    }
+
+    void Update(string arguments)
+    {
+        string[] parts = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
+        if (!TryIndex(parts[0], out int index)) return;
+        string text = parts.Length == 2 ? parts[1].Trim('"') : "";
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Console.WriteLine("Введите новый текст.");
+            return;
+        }
+        todos[index] = text;
+        updated[index] = DateTime.Now;
+    }
 }
