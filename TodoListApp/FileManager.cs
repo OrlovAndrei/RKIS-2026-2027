@@ -20,15 +20,35 @@ static class FileManager
         }
     }
 
-    public static void SaveProfile(Profile profile, string filePath) =>
-        WriteLines(filePath, [profile.FirstName, profile.LastName, profile.BirthYear.ToString()]);
+    public const string DirectoryPath = "data";
+    private static readonly string ProfilePath = Path.Combine(DirectoryPath, "profile.csv");
+    private const string ProfileHeader = "Id;Login;Password;FirstName;LastName;BirthYear";
 
-    public static Profile LoadProfile(string filePath)
+    public static string TodoPath(Guid id) => Path.Combine(DirectoryPath, $"todos_{id}.csv");
+
+    public static void SaveProfiles(IEnumerable<Profile> profiles)
     {
-        string[] lines = File.ReadAllLines(filePath);
-        if (lines.Length != 3 || !int.TryParse(lines[2], out int year))
-            throw new InvalidDataException("Ошибка в файле профиля.");
-        return new Profile(lines[0], lines[1], year);
+        var rows = new List<string> { ProfileHeader };
+        foreach (Profile profile in profiles)
+        {
+            rows.Add($"{profile.Id};{Quote(profile.Login)};{profile.Password};" +
+                     $"{Quote(profile.FirstName)};{Quote(profile.LastName)};{profile.BirthYear}");
+        }
+        WriteLines(ProfilePath, rows);
+    }
+
+    public static List<Profile> LoadProfiles()
+    {
+        var profiles = new List<Profile>();
+        if (!File.Exists(ProfilePath)) SaveProfiles(profiles);
+        foreach (string[] row in Rows(ProfilePath, ProfileHeader))
+        {
+            if (row.Length != 6 || !Guid.TryParse(row[0], out Guid id) || !int.TryParse(row[5], out int year) ||
+                profiles.Any(p => p.Id == id || p.Login.Equals(row[1], StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException("Некорректная запись в profile.csv.");
+            profiles.Add(new Profile(id, row[1], row[2], row[3], row[4], year));
+        }
+        return profiles;
     }
 
     private static string Quote(string text) => "\"" + text.Replace("\"", "\"\"") + "\"";
