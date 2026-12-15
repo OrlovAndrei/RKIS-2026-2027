@@ -41,6 +41,7 @@ namespace TodoListApp
         public void Execute()
         {
             Console.WriteLine(Profile.GetInfo());
+            FileManager.SaveProfile(Profile, FileManager.ProfilePath);
         }
     }
 
@@ -71,6 +72,7 @@ namespace TodoListApp
             {
                 item.MarkDone();
                 Console.WriteLine("Задача помечена как выполненная");
+                FileManager.SaveTodos(List, FileManager.TodosPath);
             }
         }
     }
@@ -87,6 +89,7 @@ namespace TodoListApp
             {
                 List.Delete(Index);
                 Console.WriteLine($"Задача {Index + 1} удалена");
+                FileManager.SaveTodos(List, FileManager.TodosPath);
             }
         }
     }
@@ -104,6 +107,7 @@ namespace TodoListApp
             {
                 item.UpdateText(NewText);
                 Console.WriteLine($"Задача {Index + 1} обновлена");
+                FileManager.SaveTodos(List, FileManager.TodosPath);
             }
         }
     }
@@ -167,6 +171,7 @@ namespace TodoListApp
             TodoItem newItem = new TodoItem(task);
             List.Add(newItem);
             Console.WriteLine("Задача добавлена");
+            FileManager.SaveTodos(List, FileManager.TodosPath);
         }
     }
 }

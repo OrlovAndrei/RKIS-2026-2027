@@ -29,10 +29,6 @@ namespace TodoListApp
                 Console.WriteLine();
             }
 
-            Profile user = new Profile(name1, name2, year);
-            Console.WriteLine("Добавлен пользователь " + user.GetInfo());
-            Console.WriteLine();
-
                         
             TodoList myList;
             if (File.Exists(FileManager.TodosPath))
@@ -59,7 +55,6 @@ namespace TodoListApp
                 }
             }
         }
-        
         static Profile AskForProfile()
         {
             Console.Write("Введите имя: ");
