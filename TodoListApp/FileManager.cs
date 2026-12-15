@@ -34,12 +34,13 @@ namespace TodoListApp
 
         public static void SaveTodos(TodoList todos, string filePath)
         {
+            
             string csv = "";
             for (int i = 0; i < todos.Count; i++)
             {
                 TodoItem item = todos.GetItem(i);
                 string escapedText = EscapeCsv(item.Text);
-                string status = item.IsDone ? "true" : "false";
+                string status = item.Status.ToString();
                 csv += $"{i};{escapedText};{status};{item.LastUpdate:O}\n";
             }
             File.WriteAllText(filePath, csv);
@@ -65,10 +66,9 @@ namespace TodoListApp
                 string text = UnescapeCsv(rest);
                 string statusStr = line.Substring(lastSemi + 1);
                 
-                bool isDone = statusStr == "true" || statusStr == "True";
-                
+                bool parsed = Enum.TryParse<TodoStatus>(statusStr, true, out TodoStatus st);
                 TodoItem item = new TodoItem(text);
-                if (isDone) item.MarkDone();
+                item.SetStatus(parsed ? st : TodoStatus.NotStarted);
                 
                 list.Add(item);
             }
