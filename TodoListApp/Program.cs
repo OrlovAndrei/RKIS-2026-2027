@@ -21,8 +21,6 @@ try
                 AppInfo.UndoStack.Push(command);
                 AppInfo.RedoStack.Clear();
             }
-            if (command is TaskCommand or UndoCommand or RedoCommand)
-                FileManager.SaveTodos(AppInfo.Todos, FileManager.TodoPath(AppInfo.CurrentProfile.Id));
             if (command is ExitCommand) break;
         }
         catch (ArgumentException error) { Console.WriteLine(error.Message); }

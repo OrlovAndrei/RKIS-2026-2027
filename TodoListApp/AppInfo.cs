@@ -14,6 +14,10 @@ static class AppInfo
         tasksByProfile[profile.Id] = FileManager.LoadTodos(path).ToList();
         CurrentProfileId = profile.Id;
         Todos = new TodoList(tasksByProfile[profile.Id]);
+        Todos.OnTodoAdded += FileManager.SaveTodoList;
+        Todos.OnTodoDeleted += FileManager.SaveTodoList;
+        Todos.OnTodoUpdated += FileManager.SaveTodoList;
+        Todos.OnStatusChanged += FileManager.SaveTodoList;
         UndoStack.Clear();
         RedoStack.Clear();
     }
