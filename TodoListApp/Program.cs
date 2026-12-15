@@ -23,11 +23,26 @@ namespace TodoListApp
         {
             Console.WriteLine("Работу выполнили Сотник и Шпак");
             Console.WriteLine("Введите своё имя пожалуйста: ");
-            string name = Console.ReadLine();
+            string? name = Console.ReadLine();
+            if (name == null)
+                return;
             Console.WriteLine("Введите свою фамилию пожалуйста: ");
-            string surname = Console.ReadLine();
+            string? surname = Console.ReadLine();
+            if (surname == null)
+                return;
             Console.WriteLine("Введите свой год рождения пожалуйста: ");
-            int birthYear = int.Parse(Console.ReadLine());
+            int birthYear;
+            while (true)
+            {
+                string? yearText = Console.ReadLine();
+                if (yearText == null)
+                    return;
+
+                if (int.TryParse(yearText, out birthYear))
+                    break;
+
+                Console.WriteLine("Введите год рождения числом: ");
+            }
             Console.WriteLine($"Добавлен пользователь: {name} {surname} возраст: {CurrentYear - birthYear}");
 
             string[] todos = new string[InitialCapacity];
@@ -37,8 +52,10 @@ namespace TodoListApp
 
             while (true)
             {
-                Console.WriteLine("Команды: profile, add, view, done, delete, update, help, exit");
-                string command = Console.ReadLine();
+                Console.WriteLine("Команды: profile, add, view, read, done, delete, update, help, exit");
+                string? command = Console.ReadLine();
+                if (command == null)
+                    break;
 
                 if (command == HelpCommand)
                     ShowHelp();
@@ -51,11 +68,11 @@ namespace TodoListApp
                 else if (command.StartsWith(ReadPrefix))
                     ReadTask(command, todos, statuses, dates, count);
                 else if (command.StartsWith(DonePrefix))
-                    DoneTask(command, statuses, dates);
+                    DoneTask(command, statuses, dates, count);
                 else if (command.StartsWith(DeletePrefix))
                     DeleteTask(command, todos, statuses, dates, ref count);
                 else if (command.StartsWith(UpdatePrefix))
-                    UpdateTask(command, todos, dates);
+                    UpdateTask(command, todos, dates, count);
                 else if (command == ExitCommand)
                 {
                     Exit();
@@ -147,6 +164,12 @@ namespace TodoListApp
             else
             {
                 string[] parts = arguments.Split(TextQuote);
+                if (parts.Length < 3)
+                {
+                    Console.WriteLine("Используй: add \"текст\" или add -m");
+                    return;
+                }
+
                 task = parts[1];
             }
 
@@ -230,9 +253,14 @@ namespace TodoListApp
             Console.WriteLine($"Дата последнего изменения: {dates[index]:dd.MM.yyyy HH:mm}");
         }
 
-        static void DoneTask(string command, bool[] statuses, DateTime[] dates)
+        static void DoneTask(string command, bool[] statuses, DateTime[] dates, int count)
         {
-            int index = int.Parse(command.Substring(DonePrefix.Length));
+            if (!int.TryParse(command.Substring(DonePrefix.Length), out int index)
+                || index < 0 || index >= count)
+            {
+                Console.WriteLine("Нет задачи с таким номером");
+                return;
+            }
             statuses[index] = true;
             dates[index] = DateTime.Now;
             Console.WriteLine("Задача выполнена");
@@ -241,7 +269,12 @@ namespace TodoListApp
         static void DeleteTask(string command, string[] todos, bool[] statuses,
                                DateTime[] dates, ref int count)
         {
-            int index = int.Parse(command.Substring(DeletePrefix.Length));
+            if (!int.TryParse(command.Substring(DeletePrefix.Length), out int index)
+                || index < 0 || index >= count)
+            {
+                Console.WriteLine("Нет задачи с таким номером");
+                return;
+            }
 
             for (int i = index; i < count - 1; i++)
             {
@@ -254,10 +287,21 @@ namespace TodoListApp
             Console.WriteLine("Задача удалена");
         }
 
-        static void UpdateTask(string command, string[] todos, DateTime[] dates)
+        static void UpdateTask(string command, string[] todos, DateTime[] dates, int count)
         {
             string[] parts = command.Split(TextQuote);
-            int index = int.Parse(parts[0].Substring(UpdatePrefix.Length));
+            if (parts.Length < 3)
+            {
+                Console.WriteLine("Используй: update <номер> \"новый текст\"");
+                return;
+            }
+
+            if (!int.TryParse(parts[0].Substring(UpdatePrefix.Length), out int index)
+                || index < 0 || index >= count)
+            {
+                Console.WriteLine("Нет задачи с таким номером");
+                return;
+            }
             todos[index] = parts[1];
             dates[index] = DateTime.Now;
             Console.WriteLine("Задача обновлена");
