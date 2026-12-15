@@ -57,7 +57,7 @@ static class FileManager
         var rows = new List<string> { TodoHeader };
         for (int i = 0; i < todos.Count; i++)
         {
-            TodoItem item = todos.GetItem(i);
+            TodoItem item = todos[i];
             rows.Add($"{i};{Encode(item.Text)};{item.IsDone.ToString().ToLowerInvariant()};{item.LastUpdate:O}");
         }
         WriteLines(filePath, rows);
