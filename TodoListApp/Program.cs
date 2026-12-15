@@ -45,8 +45,8 @@ namespace TodoListApp
                     ShowProfile(name, surname, birthYear);
                 else if (command.StartsWith(AddPrefix))
                     AddTask(command, ref todos, ref statuses, ref dates, ref count);
-                else if (command == ViewCommand)
-                    ViewTasks(todos, statuses, dates, count);
+                else if (command == ViewCommand || command.StartsWith(ViewCommand + " "))
+                    ViewTasks(command, todos, statuses, dates, count);
                 else if (command.StartsWith(DonePrefix))
                     DoneTask(command, statuses, dates);
                 else if (command.StartsWith(DeletePrefix))
@@ -100,7 +100,7 @@ namespace TodoListApp
         }
 
         static void AddTask(string command, ref string[] todos, ref bool[] statuses,
-                    ref DateTime[] dates, ref int count)
+                            ref DateTime[] dates, ref int count)
         {
             const string MultilineFlag = "--multiline";
             const char ShortMultilineFlag = 'm';
@@ -112,6 +112,7 @@ namespace TodoListApp
             if (arguments.StartsWith("-") && HasFlag(arguments, MultilineFlag, ShortMultilineFlag))
             {
                 var text = new System.Text.StringBuilder();
+                bool firstLine = true;
 
                 while (true)
                 {
@@ -124,10 +125,11 @@ namespace TodoListApp
                     if (line == EndOfTask)
                         break;
 
-                    if (text.Length > 0)
+                    if (!firstLine)
                         text.Append('\n');
 
                     text.Append(line);
+                    firstLine = false;
                 }
 
                 task = text.ToString();
@@ -148,12 +150,57 @@ namespace TodoListApp
             Console.WriteLine("Задача добавлена");
         }
 
-        static void ViewTasks(string[] todos, bool[] statuses, DateTime[] dates, int count)
+        static void ViewTasks(string command, string[] todos, bool[] statuses,
+                              DateTime[] dates, int count)
         {
+            const int PreviewLength = 30;
+            const int TaskWidth = 33;
+            const int IndexWidth = 6;
+            const int StatusWidth = 12;
+            const int DateWidth = 16;
+
+            string flags = command.Substring(ViewCommand.Length).Trim();
+            bool showAll = HasFlag(flags, "--all", 'a');
+            bool showIndex = showAll || HasFlag(flags, "--index", 'i');
+            bool showStatus = showAll || HasFlag(flags, "--status", 's');
+            bool showDate = showAll || HasFlag(flags, "--update-date", 'd');
+
+            string header = "";
+            if (showIndex)
+                header += $"{"Индекс",-IndexWidth} | ";
+
+            header += $"{"Задача",-TaskWidth}";
+
+            if (showStatus)
+                header += $" | {"Статус",-StatusWidth}";
+            if (showDate)
+                header += $" | {"Дата изменения",-DateWidth}";
+
+            Console.WriteLine(header);
+            Console.WriteLine(new string('-', header.Length));
+
             for (int i = 0; i < count; i++)
             {
-                string status = statuses[i] ? "сделано" : "не сделано";
-                Console.WriteLine($"{i} {todos[i]} {status} {dates[i]:dd.MM.yyyy HH:mm}");
+                string preview = todos[i].Replace('\r', ' ').Replace('\n', ' ');
+                if (preview.Length > PreviewLength)
+                    preview = preview.Substring(0, PreviewLength) + "...";
+
+                string row = "";
+                if (showIndex)
+                    row += $"{i,-IndexWidth} | ";
+
+                row += $"{preview,-TaskWidth}";
+
+                if (showStatus)
+                {
+                    string status = statuses[i] ? "сделано" : "не сделано";
+                    row += $" | {status,-StatusWidth}";
+                }
+
+                if (showDate)
+                    row += $" | {dates[i],-DateWidth:dd.MM.yyyy HH:mm}";
+
+                Console.WriteLine(row);
             }
         }
 
