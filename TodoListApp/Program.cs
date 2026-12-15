@@ -38,6 +38,7 @@ static void Run()
             case "done": Done(arguments); break;
             case "delete": Delete(arguments); break;
             case "update": Update(arguments); break;
+            case "read": Read(arguments); break;
             case "exit": return;
             default: Console.WriteLine("Неизвестная команда. Введите help."); break;
         }
@@ -47,6 +48,7 @@ static void Run()
     {
         Console.WriteLine("help — справка, profile — профиль, exit — выход");
         Console.WriteLine("view --index (-i) --status (-s) --update-date (-d) --all (-a), например view -is");
+        Console.WriteLine("read <индекс> — показать задачу полностью");
         Console.WriteLine("update <индекс> <текст> — изменить задачу");
         Console.WriteLine("done <индекс> — выполнить задачу, delete <индекс> — удалить");
         Console.WriteLine("add <текст> — добавить, add -m или --multiline — несколько строк, view — список задач");
@@ -107,6 +109,14 @@ static void Run()
         if (int.TryParse(value, out index) && index >= 0 && index < count) return true;
         Console.WriteLine("Укажите индекс существующей задачи.");
         return false;
+    }
+
+    void Read(string value)
+    {
+        if (!TryIndex(value, out int index)) return;
+        Console.WriteLine(todos[index]);
+        Console.WriteLine(completed[index] ? "Сделано" : "Не сделано");
+        Console.WriteLine(updated[index].ToString("dd.MM.yyyy HH:mm:ss"));
     }
 
     void Done(string value)
