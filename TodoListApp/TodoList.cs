@@ -1,114 +1,55 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace TodoListApp
 {
-    public class TodoList
+    public class TodoList : IEnumerable<TodoItem>
     {
-        private TodoItem[] _items;
-        private int _count;
-        private const int InitialSize = 2;
+        private List<TodoItem> _items;
 
-        public int Count
-        {
-            get { return _count; }
-        }
+        public int Count => _items.Count;
 
         public TodoList()
         {
-            _items = new TodoItem[InitialSize];
-            _count = 0;
+            _items = new List<TodoItem>();
         }
 
         public void Add(TodoItem item)
         {
-            if (_count >= _items.Length)
-            {
-                IncreaseArray();
-            }
-            else
-            {
-                _items[_count] = item;
-                _count++;
-            }
+            _items.Add(item);
         }
 
         public void Delete(int index)
         {
-            if (index < 0 || index >= _count)
+            if (index < 0 || index >= _items.Count)
             {
                 Console.WriteLine("Ошибка: неверный индекс.");
                 return;
             }
-
-            for (int i = index; i < _count - 1; i++)
-            {
-                _items[i] = _items[i + 1];
-            }
-            
-            _items[_count - 1] = null;
-            _count--;
+            _items.RemoveAt(index);
             Console.WriteLine($"Задача {index} удалена.");
         }
 
         public TodoItem GetItem(int index)
         {
-            if (index < 0 || index >= _count)
-            {
-                return null;
-            }
+            if (index < 0 || index >= _items.Count) return null;
             return _items[index];
         }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public TodoItem this[int index]
         {
-            Console.WriteLine("Ваши задачи:");
-            
-            if (showIndex) Console.Write($"{"Idx",-4} | ");
-            Console.Write($"{"Задача",-32} | ");
-            if (showDone) Console.Write($"{"Статус",-12} | ");
-            if (showDate) Console.Write($"{"Дата",-10} | ");
-            Console.WriteLine();
-            Console.WriteLine(new string('-', 75));
+            get => GetItem(index);
+        }
 
-            if (_count == 0)
+        public IEnumerator<TodoItem> GetEnumerator()
+        {
+            for (int i = 0; i < _items.Count; i++)
             {
-                Console.WriteLine("  (Список пуст)");
-                return;
-            }
-
-            for (int i = 0; i < _count; i++)
-            {
-                TodoItem item = _items[i];
-                
-                if (showIndex) Console.Write($"{i,-4} | ");
-
-                string shortText = item.Text.Replace("\r", " ").Replace("\n", " ");
-                if (shortText.Length > 30) shortText = shortText.Substring(0, 27) + "...";
-                
-                Console.Write($"{shortText,-32} | ");
-                
-                if (showDone) 
-                {
-                    string status = item.IsDone ? "сделано" : "не сделано";
-                    Console.Write($"{status,-12} | ");
-                }
-                if (showDate) 
-                {
-                    Console.Write($"{item.LastUpdate:dd.MM.yyyy,-10} | ");
-                }
-                Console.WriteLine();
+                yield return _items[i];
             }
         }
 
-        private void IncreaseArray()
-        {
-            TodoItem[] newItems = new TodoItem[_items.Length * 2];
-            for (int i = 0; i < _items.Length; i++)
-            {
-                newItems[i] = _items[i];
-            }
-            
-            _items = newItems;
-        }
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
