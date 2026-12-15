@@ -1,9 +1,9 @@
 class TodoItem(string text)
 {
     public string Text { get; private set; } = text;
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
     public DateTime LastUpdate { get; private set; } = DateTime.Now;
-    public string StatusText => IsDone ? "Сделано" : "Не сделано";
+    public string StatusText => Status.ToString();
     public string DateText => LastUpdate.ToString("dd.MM.yyyy HH:mm:ss");
 
     public string Preview
@@ -15,15 +15,15 @@ class TodoItem(string text)
         }
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate) : this(text)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate) : this(text)
     {
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
