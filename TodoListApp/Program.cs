@@ -27,7 +27,7 @@ namespace TodoListApp
             int count = 0;
             while (true)
             {
-                Console.WriteLine("Команды: add, done, view, help, exit");
+                Console.WriteLine("Команды: profile, add, done, delete, update, view, help, exit");
                 string command = Console.ReadLine();
 
                 if (command == "help")
@@ -35,8 +35,10 @@ namespace TodoListApp
                     Console.WriteLine("profile - выводит данные пользователя");
                     Console.WriteLine("add - добавляет новую задачу");
                     Console.WriteLine("view - выводит все задачи из массива");
-                    Console.WriteLine("exit - завершает цикл и останавливает выполнение программы");
                     Console.WriteLine("done <номер> - отмечает задачу выполненной");
+                    Console.WriteLine("delete <номер> - удаляет задачу");
+                    Console.WriteLine("update <номер> \"новый текст\" - изменяет задачу");
+                    Console.WriteLine("exit - завершает программу");
                 }
                 else if (command.StartsWith(AddPrefix))
                 {
@@ -80,6 +82,45 @@ namespace TodoListApp
                     else
                     {
                         Console.WriteLine("Нет задачи с таким номером");
+                    }
+                }
+                else if (command.StartsWith("delete "))
+                {
+                    if (int.TryParse(command.Substring("delete ".Length), out int index)
+                        && index >= 0 && index < count)
+                    {
+                        for (int i = index; i < count - 1; i++)
+                        {
+                            todos[i] = todos[i + 1];
+                            statuses[i] = statuses[i + 1];
+                            dates[i] = dates[i + 1];
+                        }
+
+                        count--;
+                        Console.WriteLine("Задача удалена");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Нет задачи с таким номером");
+                    }
+                }
+                else if (command.StartsWith("update "))
+                {
+                    string[] parts = command.Split('"');
+
+                    if (parts.Length == 3
+                        && parts[2].Trim() == ""
+                        && int.TryParse(parts[0].Substring("update ".Length).Trim(), out int index)
+                        && index >= 0 && index < count
+                        && !string.IsNullOrWhiteSpace(parts[1]))
+                    {
+                        todos[index] = parts[1];
+                        dates[index] = DateTime.Now;
+                        Console.WriteLine("Задача обновлена");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Используй: update <номер> \"новый текст\"");
                     }
                 }
                 else if (command == "exit")
