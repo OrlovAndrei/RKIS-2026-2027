@@ -34,7 +34,7 @@ static void Run()
             case "help": ShowHelp(); break;
             case "profile": ShowProfile(); break;
             case "add": Add(ConsoleInput.TaskText(arguments)); break;
-            case "view": View(); break;
+            case "view": View(arguments); break;
             case "done": Done(arguments); break;
             case "delete": Delete(arguments); break;
             case "update": Update(arguments); break;
@@ -46,6 +46,7 @@ static void Run()
     void ShowHelp()
     {
         Console.WriteLine("help — справка, profile — профиль, exit — выход");
+        Console.WriteLine("view --index (-i) --status (-s) --update-date (-d) --all (-a), например view -is");
         Console.WriteLine("update <индекс> <текст> — изменить задачу");
         Console.WriteLine("done <индекс> — выполнить задачу, delete <индекс> — удалить");
         Console.WriteLine("add <текст> — добавить, add -m или --multiline — несколько строк, view — список задач");
@@ -75,12 +76,29 @@ static void Run()
         Array.Resize(ref updated, capacity);
     }
 
-    void View()
+    void View(string arguments)
     {
+        ViewOptions flags;
+        try { flags = ViewOptions.Parse(arguments); }
+        catch (ArgumentException error)
+        {
+            Console.WriteLine(error.Message);
+            return;
+        }
+        void Row(string index, string text, string status, string date)
+        {
+            if (flags.Index) Console.Write($"{index,-8}");
+            Console.Write($"{text,-35}");
+            if (flags.Status) Console.Write($"{status,-15}");
+            if (flags.Date) Console.Write(date);
+            Console.WriteLine();
+        }
+        Row("Индекс", "Текст", "Статус", "Дата изменения");
         for (int i = 0; i < count; i++)
         {
-            string status = completed[i] ? "Сделано" : "Не сделано";
-            Console.WriteLine($"{i} {todos[i]} {status} {updated[i]:dd.MM.yyyy HH:mm:ss}");
+            string text = todos[i].Replace('\n', ' ').Replace('\t', ' ');
+            if (text.Length > 30) text = text[..30] + "...";
+            Row(i.ToString(), text, completed[i] ? "Сделано" : "Не сделано", updated[i].ToString("dd.MM.yyyy HH:mm:ss"));
         }
     }
 
