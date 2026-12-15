@@ -56,6 +56,16 @@ namespace TodoListApp
             _items.RemoveAt(index);
         }
 
+        public void SetStatus(int index, TodoStatus status)
+        {
+            if (index < 0 || index >= _items.Count)
+            {
+                Console.WriteLine("Задачи с таким номером нет");
+                return;
+            }
+            _items[index].SetStatus(status);
+        }
+
         public TodoItem GetItem(int index)
         {
             if (index < 0 || index >= _items.Count)
@@ -85,7 +95,7 @@ namespace TodoListApp
 
                 if (showStatus)
                 {
-                    string st = item.IsDone ? "Выполнена" : "Не выполнена";
+                    string st = GetStatusTranslate(_items[i].IsDone);
                     Console.Write($" {st,-12} ");
                 }
 
@@ -97,6 +107,19 @@ namespace TodoListApp
                 string shortInfo = item.GetShortInfo();
                 Console.WriteLine($" {shortInfo,-30} ");
                 i++;
+            }
+        }
+
+        private static string GetStatusTranslate(TodoStatus status)
+        {
+            switch (status)
+            {
+                case TodoStatus.NotStarted:  return "Не начато";
+                case TodoStatus.InProgress:  return "В процессе";
+                case TodoStatus.Completed:   return "Выполнено";
+                case TodoStatus.Postponed:   return "Отложено";
+                case TodoStatus.Failed:      return "Провалено";
+                default:                     return "Неизвестно";
             }
         }
         

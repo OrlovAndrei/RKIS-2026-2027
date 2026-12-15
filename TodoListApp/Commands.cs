@@ -12,7 +12,8 @@ namespace TodoListApp
             Console.WriteLine("profile - данные пользователя");
             Console.WriteLine("add \"текст\" - добавить задачу");
             Console.WriteLine("add -m / --multiline - добавить задачу в несколько строк (завершение !end)");
-            Console.WriteLine("done <номер> - пометить задачу выполненной");
+            Console.WriteLine("status <номер> <статус> - изменить статус задачи");
+            Console.WriteLine("(доступные статусы: notstarted, inprogress, completed, postponed, failed)");
             Console.WriteLine("update <номер> \"текст\" - обновляет текст задачи");
             Console.WriteLine("delete <номер> - удалить задачу");
             Console.WriteLine("view [флаги] - показывать задачи");
@@ -78,23 +79,6 @@ namespace TodoListApp
         }
     }
 
-    internal class DoneCommand : ICommand
-    {
-        public TodoList List { get; set; }
-        public int Index { get; set; }
-
-        public void Execute()
-        {
-            TodoItem item = List.GetItem(Index);
-            if (item != null)
-            {
-                item.MarkDone();
-                Console.WriteLine("Задача помечена как выполненная");
-                FileManager.SaveTodos(List, FileManager.TodosPath);
-            }
-        }
-    }
-
     internal class DeleteCommand : ICommand
     {
         public TodoList List { get; set; }
@@ -143,13 +127,13 @@ namespace TodoListApp
         }
     }
 
-        internal class AddCommand : ICommand
+    internal class AddCommand : ICommand
     {
         public TodoList List { get; set; }
         public string Text { get; set; }
         public bool IsMultiline { get; set; }
 
-    public void Execute()
+        public void Execute()
         {
             string task = "";
 

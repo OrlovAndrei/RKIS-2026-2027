@@ -57,7 +57,7 @@ namespace TodoListApp
 
                 sb.Append(i).Append(';')
                   .Append(EscapeCsv(item.Text)).Append(';')
-                  .Append(item.IsDone ? "true" : "false").Append(';')
+                  .Append(item.IsDone.ToString()).Append(';')
                   .Append(item.LastUpdate.ToString("yyyy-MM-ddTHH:mm:ss"))
                   .AppendLine();
             }
@@ -78,9 +78,12 @@ namespace TodoListApp
                 if (parts.Length < 4) continue;
 
                 string text = UnescapeCsv(parts[1]);
-                bool isDone;
+                TodoStatus isDone;
                 DateTime lastUpd;
-                if (!bool.TryParse(parts[2], out isDone)) continue;
+                if (!Enum.TryParse<TodoStatus>(parts[2], true, out isDone))
+                {
+                    continue;
+                }
                 if (!DateTime.TryParse(parts[3], out lastUpd)) continue;
 
                 TodoItem item = new TodoItem(text);

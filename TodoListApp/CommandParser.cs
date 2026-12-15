@@ -52,7 +52,6 @@ namespace TodoListApp
                 case "add":     return ParseAdd(argsString, todoList);
                 case "view":    return ParseView(argsString, todoList);
                 case "read":    return ParseRead(argsString, todoList);
-                case "done":    return ParseDone(argsString, todoList);
                 case "delete":  return ParseDelete(argsString, todoList);
                 case "update":  return ParseUpdate(argsString, todoList);
                 case "status":  return ParseStatus(argsString, todoList);
@@ -95,12 +94,6 @@ namespace TodoListApp
         {
             if (!TryParseIndex(argsString, todoList, out int index)) return null;
             return new ReadCommand { Index = index, List = todoList };
-        }
-
-        private static ICommand ParseDone(string argsString, TodoList todoList)
-        {
-            if (!TryParseIndex(argsString, todoList, out int index)) return null;
-            return new DoneCommand { Index = index, List = todoList };
         }
 
         private static ICommand ParseDelete(string argsString, TodoList todoList)
