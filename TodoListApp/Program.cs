@@ -15,41 +15,56 @@ if (!int.TryParse(Console.ReadLine(), out int birthYear) || birthYear < 1 || bir
 int age = DateTime.Today.Year - birthYear;
 Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
-string[] todos = new string[2];
+const int initialCapacity = 2;
+string[] todos = new string[initialCapacity];
 int count = 0;
+
 while (true)
 {
     Console.Write("Команда: ");
     string? line = Console.ReadLine();
-    if (line == null || line == "exit") break;
-    string[] parts = line.Split(' ', 2, StringSplitOptions.TrimEntries);
-    switch (parts[0])
+    if (line == null) return;
+    string[] parts = line.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
+    string arguments = parts.Length == 2 ? parts[1] : "";
+    switch (parts[0].ToLowerInvariant())
     {
-        case "help":
-            Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, exit — выход");
-            break;
-        case "profile":
-            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-            break;
-        case "add":
-            if (parts.Length != 2 || parts[1].Trim('"', ' ').Length == 0)
-            {
-                Console.WriteLine("Укажите текст задачи.");
-                break;
-            }
-            if (count == todos.Length)
-            {
-                string[] larger = new string[todos.Length * 2];
-                for (int i = 0; i < count; i++) larger[i] = todos[i];
-                todos = larger;
-            }
-            todos[count++] = parts[1].Trim('"');
-            break;
-        case "view":
-            for (int i = 0; i < count; i++) Console.WriteLine(todos[i]);
-            break;
-        default:
-            Console.WriteLine("Неизвестная команда. Введите help.");
-            break;
+        case "help": ShowHelp(); break;
+        case "profile": ShowProfile(); break;
+        case "add": Add(arguments.Trim('"')); break;
+        case "view": View(); break;
+        case "exit": return;
+        default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
+}
+
+void ShowHelp()
+{
+    Console.WriteLine("help — справка, profile — профиль, exit — выход");
+    Console.WriteLine("add <текст> — добавить задачу, view — список задач");
+}
+
+void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+
+void Add(string text)
+{
+    if (string.IsNullOrWhiteSpace(text))
+    {
+        Console.WriteLine("Введите текст задачи.");
+        return;
+    }
+    if (count == todos.Length) IncreaseCapacity();
+    todos[count] = text;
+    count++;
+}
+
+void IncreaseCapacity()
+{
+    int capacity = todos.Length * 2;
+    Array.Resize(ref todos, capacity);
+}
+
+void View()
+{
+    for (int i = 0; i < count; i++)
+        Console.WriteLine(todos[i]);
 }
