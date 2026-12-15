@@ -1,6 +1,7 @@
-class TodoList : IEnumerable<TodoItem>
+class TodoList(List<TodoItem> tasks) : IEnumerable<TodoItem>
 {
-    private readonly List<TodoItem> items = new();
+    private readonly List<TodoItem> items = tasks;
+    public TodoList() : this(new List<TodoItem>()) { }
     public int Count => items.Count;
     public TodoItem this[int index] => index >= 0 && index < Count
         ? items[index] : throw new ArgumentException("Задача не найдена.");
