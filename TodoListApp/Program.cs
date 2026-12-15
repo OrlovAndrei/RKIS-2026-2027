@@ -100,13 +100,48 @@ namespace TodoListApp
         }
 
         static void AddTask(string command, ref string[] todos, ref bool[] statuses,
-                            ref DateTime[] dates, ref int count)
+                    ref DateTime[] dates, ref int count)
         {
+            const string MultilineFlag = "--multiline";
+            const char ShortMultilineFlag = 'm';
+            const string EndOfTask = "!end";
+
+            string arguments = command.Substring(AddPrefix.Length).Trim();
+            string task;
+
+            if (arguments.StartsWith("-") && HasFlag(arguments, MultilineFlag, ShortMultilineFlag))
+            {
+                var text = new System.Text.StringBuilder();
+
+                while (true)
+                {
+                    Console.Write("> ");
+                    string? line = Console.ReadLine();
+
+                    if (line == null)
+                        return;
+
+                    if (line == EndOfTask)
+                        break;
+
+                    if (text.Length > 0)
+                        text.Append('\n');
+
+                    text.Append(line);
+                }
+
+                task = text.ToString();
+            }
+            else
+            {
+                string[] parts = arguments.Split(TextQuote);
+                task = parts[1];
+            }
+
             if (count == todos.Length)
                 ExpandArrays(ref todos, ref statuses, ref dates);
 
-            string[] parts = command.Split(TextQuote);
-            todos[count] = parts[1];
+            todos[count] = task;
             statuses[count] = false;
             dates[count] = DateTime.Now;
             count++;
