@@ -17,6 +17,8 @@ namespace TodoListApp
             Console.WriteLine("  status <idx> <st> - Сменить статус (notstarted/inprogress/completed/postponed/failed)");
             Console.WriteLine("  delete <idx>    - Удалить задачу");
             Console.WriteLine("  update <idx> \"т\" - Обновить текст задачи");
+            Console.WriteLine("  undo            - Отменить последнее действие");
+            Console.WriteLine("  redo            - Повторить отменённое действие");
             Console.WriteLine("  exit            - Выход");
         }
 

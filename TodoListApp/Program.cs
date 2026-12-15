@@ -20,7 +20,7 @@ namespace TodoListApp
             {
                 profile = FileManager.LoadProfile(profilePath);
             }
-            
+
             if (profile == null)
             {
                 Console.Write("Введите ваше имя: ");
@@ -32,6 +32,7 @@ namespace TodoListApp
                 profile = new Profile(firstName, lastName, birthYear);
                 FileManager.SaveProfile(profile, profilePath);
             }
+            AppInfo.CurrentProfile = profile;
 
             TodoList todoList = new TodoList();
             if (File.Exists(todoPath))
@@ -42,6 +43,7 @@ namespace TodoListApp
             {
                 File.WriteAllText(todoPath, "");
             }
+            AppInfo.Todos = todoList;
 
             Console.WriteLine("\nДля списка команд введите 'help'\n");
 
@@ -49,16 +51,20 @@ namespace TodoListApp
             {
                 Console.Write("> ");
                 string input = Console.ReadLine();
-                
-                ICommand command = CommandParser.Parse(input, todoList, profile);
-                
+
+                ICommand command = CommandParser.Parse(input, AppInfo.Todos, AppInfo.CurrentProfile);
+
                 if (command != null)
                 {
                     command.Execute();
-                    
-                    if (command is AddCommand || command is StatusCommand || command is DeleteCommand || command is UpdateCommand)
+
+                    if (command is AddCommand || command is StatusCommand ||
+                        command is DeleteCommand || command is UpdateCommand)
                     {
-                        FileManager.SaveTodos(todoList, todoPath);
+                        AppInfo.UndoStack.Push(command);
+                        AppInfo.RedoStack.Clear();
+
+                        FileManager.SaveTodos(AppInfo.Todos, todoPath);
                     }
 
                     if (command is ExitCommand) break;

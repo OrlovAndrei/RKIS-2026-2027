@@ -80,6 +80,14 @@ namespace TodoListApp
                     return new ReadCommand { Index = idx, TodoList = todoList };
                 }
             }
+            else if (command == "undo")
+            {
+                return new UndoCommand();
+            }
+            else if (command == "redo")
+            {
+                return new RedoCommand();
+            }
             else if (command == "exit")
             {
                 return new ExitCommand();
