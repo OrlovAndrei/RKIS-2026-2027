@@ -15,7 +15,9 @@ class TodoList : IEnumerable<TodoItem>
     public void Add(TodoItem item) => items.Add(item);
     public void Delete(int index) => items.RemoveAt(index);
 
-    public void SetStatus(int index, TodoStatus status) => this[index].SetStatus(status);
+    public void Insert(int index, TodoItem item) => items.Insert(index, item);
+    public void Update(int index, string text, DateTime? time = null) => this[index].UpdateText(text, time);
+    public void SetStatus(int index, TodoStatus status, DateTime? time = null) => this[index].SetStatus(status, time);
 
     public void View(bool showIndex, bool showStatus, bool showDate)
     {
