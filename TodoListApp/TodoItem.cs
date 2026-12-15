@@ -8,11 +8,11 @@ namespace TodoListApp
         public bool IsDone { get; private set; }
         public DateTime LastUpdate { get; private set; }
 
-        public TodoItem(string text)
+        public TodoItem(string text, bool isDone = false, DateTime? lastUpdate = null)
         {
             Text = text;
-            IsDone = false;
-            LastUpdate = DateTime.Now;
+            IsDone = isDone;
+            LastUpdate = lastUpdate ?? DateTime.Now;
         }
 
         public void MarkDone()
@@ -43,5 +43,15 @@ namespace TodoListApp
             string status = IsDone ? "выполнена" : "не выполнена";
             return $"Текст:\n{Text}\n\nСтатус: {status}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
         }
+
+
+
+
     }
+
+
+
+
+
+
 }
