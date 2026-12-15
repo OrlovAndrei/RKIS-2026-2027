@@ -4,9 +4,19 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Вогуль Григорий, группа 3831.9");
 try
 {
-    var profile = new Profile(ConsoleInput.Required("Имя: "), ConsoleInput.Required("Фамилия: "), ConsoleInput.BirthYear());
-    Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-    var todos = new TodoList();
+    const string directory = "data";
+    FileManager.EnsureDataDirectory(directory);
+    string profilePath = Path.Combine(directory, "profile.txt");
+    string todoPath = Path.Combine(directory, "todo.csv");
+    Profile profile;
+    if (File.Exists(profilePath)) profile = FileManager.LoadProfile(profilePath);
+    else
+    {
+        profile = new Profile(ConsoleInput.Required("Имя: "), ConsoleInput.Required("Фамилия: "), ConsoleInput.BirthYear());
+        FileManager.SaveProfile(profile, profilePath);
+        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
+    }
+    var todos = FileManager.LoadTodos(todoPath);
     while (true)
     {
         Console.Write("Команда: ");
@@ -16,9 +26,17 @@ try
         {
             ICommand command = CommandParser.Parse(input, todos, profile);
             command.Execute();
+            if (command is AddCommand or DeleteCommand or UpdateCommand or DoneCommand)
+                FileManager.SaveTodos(todos, todoPath);
             if (command is ExitCommand) break;
         }
         catch (ArgumentException error) { Console.WriteLine(error.Message); }
     }
 }
 catch (EndOfStreamException) { }
+catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
+                              or Microsoft.VisualBasic.FileIO.MalformedLineException)
+{
+    Console.Error.WriteLine($"Ошибка работы с данными: {error.Message}");
+    Environment.ExitCode = 1;
+}
