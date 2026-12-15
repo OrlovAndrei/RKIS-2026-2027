@@ -1,5 +1,1 @@
-{
-    "terminal.integrated.env.windows": {
-        "PATH": "C:\\Users\\ПК\\.dotnet;${env:PATH}"
-    }
-}
+{}
