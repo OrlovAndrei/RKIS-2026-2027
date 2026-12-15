@@ -61,6 +61,25 @@ namespace TodoListApp
             }
         }
 
+        static bool HasFlag(string flags, string longFlag, char shortFlag)
+        {
+            string[] parts = flags.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string part in parts)
+            {
+                if (part == longFlag)
+                    return true;
+
+                if (part.StartsWith("-") && !part.StartsWith("--")
+                    && part.Substring(1).Contains(shortFlag))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         static void ShowHelp()
         {
             Console.WriteLine("profile - выводит данные пользователя");
