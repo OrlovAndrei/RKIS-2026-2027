@@ -40,5 +40,7 @@ namespace TodoListApp
                 i++;
             }
         }
+
+        public void Unexecute() { }
     }
 }

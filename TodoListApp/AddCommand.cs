@@ -7,20 +7,31 @@ namespace TodoListApp
         public string TaskText { get; set; } = "";
         public bool IsMultiline { get; set; } = false;
         public TodoList TodoList { get; set; }
+        private TodoItem _addedItem;
 
         public void Execute()
         {
             string text = TaskText;
-            
-            if (IsMultiline)
-            {
-                text = ReadMultiline();
-            }
+            if (IsMultiline) text = ReadMultiline();
 
             if (!string.IsNullOrEmpty(text) && TodoList != null)
             {
-                TodoList.Add(new TodoItem(text));
+                _addedItem = new TodoItem(text);
+                TodoList.Add(_addedItem);
                 Console.WriteLine("Задача добавлена.");
+            }
+        }
+
+        public void Unexecute()
+        {
+            if (_addedItem != null && TodoList != null)
+            {
+                int idx = -1;
+                for (int i = 0; i < TodoList.Count; i++)
+                {
+                    if (TodoList.GetItem(i) == _addedItem) { idx = i; break; }
+                }
+                if (idx >= 0) TodoList.Delete(idx);
             }
         }
 

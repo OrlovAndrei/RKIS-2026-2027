@@ -42,6 +42,16 @@ namespace TodoListApp
             get => GetItem(index);
         }
 
+        public void Insert(int index, TodoItem item)
+        {
+            if (index < 0 || index > _items.Count)
+            {
+                Console.WriteLine("Ошибка: неверный индекс.");
+                return;
+            }
+            _items.Insert(index, item);
+        }
+
         public IEnumerator<TodoItem> GetEnumerator()
         {
             for (int i = 0; i < _items.Count; i++)

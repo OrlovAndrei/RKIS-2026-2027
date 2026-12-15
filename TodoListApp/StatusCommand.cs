@@ -7,6 +7,7 @@ namespace TodoListApp
         public int Index { get; set; }
         public TodoStatus NewStatus { get; set; }
         public TodoList TodoList { get; set; }
+        private TodoStatus _oldStatus;
 
         public void Execute()
         {
@@ -20,6 +21,12 @@ namespace TodoListApp
             {
                 Console.WriteLine("Ошибка: неверный индекс.");
             }
+        }
+
+         public void Unexecute()
+        {
+            TodoItem item = TodoList?.GetItem(Index);
+            if (item != null) item.SetStatus(_oldStatus);
         }
     }
 }

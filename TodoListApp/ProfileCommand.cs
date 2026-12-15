@@ -13,5 +13,7 @@ namespace TodoListApp
                 Console.WriteLine(Profile.GetInfo());
             }
         }
+
+        public void Unexecute() { }
     }
 }
