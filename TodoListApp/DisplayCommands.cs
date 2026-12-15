@@ -12,9 +12,14 @@ class ReadCommand(int index) : ICommand
     public void Execute() => Console.WriteLine(AppInfo.Todos[Index].GetFullInfo());
 }
 
-class ProfileCommand : ICommand
+class ProfileCommand(bool signOut) : ICommand
 {
-    public void Execute() => Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+    public bool SignOut { get; } = signOut;
+    public void Execute()
+    {
+        if (SignOut) AppInfo.SignOut();
+        else Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
+    }
 }
 
 class ExitCommand : ICommand
@@ -25,7 +30,7 @@ class ExitCommand : ICommand
 class HelpCommand : ICommand
 {
     public void Execute() => Console.WriteLine("""
-        help — справка, profile — профиль, exit — выход
+        help — справка, profile — профиль, profile --out (-o) — сменить профиль, exit — выход
         add <текст> — добавить задачу, add -m или --multiline — ввод до !end
         view — таблица, --index (-i), --status (-s), --update-date (-d), --all (-a)
         undo — отменить изменение, redo — повторить
