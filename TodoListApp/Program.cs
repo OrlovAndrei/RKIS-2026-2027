@@ -86,8 +86,15 @@ namespace TodoListApp
         static void ShowHelp()
         {
             Console.WriteLine("profile - выводит данные пользователя");
-            Console.WriteLine("add \"текст\" - добавляет новую задачу");
-            Console.WriteLine("view - выводит все задачи");
+            Console.WriteLine("add \"текст\" - добавляет однострочную задачу");
+            Console.WriteLine("add --multiline или add -m - вводит строки до !end");
+            Console.WriteLine("view - показывает только текст задач");
+            Console.WriteLine("  --index, -i - номер задачи");
+            Console.WriteLine("  --status, -s - статус задачи");
+            Console.WriteLine("  --update-date, -d - дата последнего изменения");
+            Console.WriteLine("  --all, -a - все колонки");
+            Console.WriteLine("  Флаги можно объединять: view -i -s или view -is");
+            Console.WriteLine("read <номер> - показывает полный текст, статус и дату");
             Console.WriteLine("done <номер> - отмечает задачу выполненной");
             Console.WriteLine("delete <номер> - удаляет задачу");
             Console.WriteLine("update <номер> \"новый текст\" - изменяет задачу");
