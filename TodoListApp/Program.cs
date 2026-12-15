@@ -27,7 +27,7 @@ namespace TodoListApp
             int count = 0;
             while (true)
             {
-                Console.WriteLine("Команды: add, view, help, exit");
+                Console.WriteLine("Команды: add, done, view, help, exit");
                 string command = Console.ReadLine();
 
                 if (command == "help")
@@ -36,6 +36,7 @@ namespace TodoListApp
                     Console.WriteLine("add - добавляет новую задачу");
                     Console.WriteLine("view - выводит все задачи из массива");
                     Console.WriteLine("exit - завершает цикл и останавливает выполнение программы");
+                    Console.WriteLine("done <номер> - отмечает задачу выполненной");
                 }
                 else if (command.StartsWith(AddPrefix))
                 {
@@ -48,6 +49,8 @@ namespace TodoListApp
                     }
 
                     todos[count] = task;
+                    statuses[count] = false;
+                    dates[count] = DateTime.Now;
                     count++;
                     Console.WriteLine("Задача добавлена");
                 }
@@ -61,7 +64,22 @@ namespace TodoListApp
                 {
                     for (int i = 0; i < count; i++)
                     {
-                        Console.WriteLine(todos[i]);
+                        string status = statuses[i] ? "Выполнена" : "Не выполнена";
+                        Console.WriteLine($"{i}. {todos[i]} | {status} | {dates[i]:dd.MM.yyyy HH:mm}");
+                    }
+                }
+                else if (command.StartsWith("done "))
+                {
+                    if (int.TryParse(command.Substring("done ".Length), out int index)
+                        && index >= 0 && index < count)
+                    {
+                        statuses[index] = true;
+                        dates[index] = DateTime.Now;
+                        Console.WriteLine("Задача выполнена");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Нет задачи с таким номером");
                     }
                 }
                 else if (command == "exit")
