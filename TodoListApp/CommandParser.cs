@@ -2,7 +2,7 @@ using System;
 
 namespace TodoListApp
 {
-    public static class CommandParser
+    internal static class CommandParser
     {
         public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
         {
@@ -41,9 +41,9 @@ namespace TodoListApp
 
             return new AddCommand
             {
-                Multiline = isMultiline,
+                IsMultiline = isMultiline,
                 Text = text,
-                TodoList = todoList
+                List = todoList
             };
         }
 
@@ -55,26 +55,26 @@ namespace TodoListApp
                 ShowIndex  = all || HasFlag(argsString, "i", "--index"),
                 ShowStatus = all || HasFlag(argsString, "s", "--status"),
                 ShowDate   = all || HasFlag(argsString, "d", "--update-date"),
-                TodoList   = todoList
+                List   = todoList
             };
         }
 
         private static ICommand ParseRead(string argsString, TodoList todoList)
         {
             if (!TryParseIndex(argsString, todoList, out int index)) return null;
-            return new ReadCommand { Index = index, TodoList = todoList };
+            return new ReadCommand { Index = index, List = todoList };
         }
 
         private static ICommand ParseDone(string argsString, TodoList todoList)
         {
             if (!TryParseIndex(argsString, todoList, out int index)) return null;
-            return new DoneCommand { Index = index, TodoList = todoList };
+            return new DoneCommand { Index = index, List = todoList };
         }
 
         private static ICommand ParseDelete(string argsString, TodoList todoList)
         {
             if (!TryParseIndex(argsString, todoList, out int index)) return null;
-            return new DeleteCommand { Index = index, TodoList = todoList };
+            return new DeleteCommand { Index = index, List = todoList };
         }
 
         private static ICommand ParseUpdate(string argsString, TodoList todoList)
@@ -90,8 +90,8 @@ namespace TodoListApp
             return new UpdateCommand
             {
                 Index = index,
-                Text = parts[1].Trim('"'),
-                TodoList = todoList
+                NewText = parts[1].Trim('"'),
+                List = todoList
             };
         }
 
@@ -106,7 +106,6 @@ namespace TodoListApp
             index = number - 1;
             if (list.GetItem(index) == null)
             {
-                Console.WriteLine("Задача не найдена");
                 return false;
             }
             return true;
