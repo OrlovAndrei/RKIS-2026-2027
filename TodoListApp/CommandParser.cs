@@ -1,24 +1,30 @@
 static class CommandParser
 {
+    private static readonly Dictionary<string, Func<string, ICommand>> handlers =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    static CommandParser()
+    {
+        handlers["help"] = _ => new HelpCommand();
+        handlers["profile"] = ParseProfile;
+        handlers["add"] = args => new AddCommand(Text(args));
+        handlers["view"] = args => new ViewCommand(ViewOptions.Parse(args));
+        handlers["read"] = args => new ReadCommand(Index(args));
+        handlers["status"] = ParseStatus;
+        handlers["delete"] = args => new DeleteCommand(Index(args));
+        handlers["update"] = ParseUpdate;
+        handlers["undo"] = _ => new UndoCommand();
+        handlers["redo"] = _ => new RedoCommand();
+        handlers["exit"] = _ => new ExitCommand();
+    }
+
     public static ICommand Parse(string inputString)
     {
         string[] parts = inputString.Trim().Split(' ', 2, StringSplitOptions.TrimEntries);
         string arguments = parts.Length == 2 ? parts[1] : "";
-        return parts[0].ToLowerInvariant() switch
-        {
-            "help" => new HelpCommand(),
-            "profile" => ParseProfile(arguments),
-            "add" => new AddCommand(Text(arguments)),
-            "view" => new ViewCommand(ViewOptions.Parse(arguments)),
-            "read" => new ReadCommand(Index(arguments)),
-            "status" => ParseStatus(arguments),
-            "delete" => new DeleteCommand(Index(arguments)),
-            "update" => ParseUpdate(arguments),
-            "undo" => new UndoCommand(),
-            "redo" => new RedoCommand(),
-            "exit" => new ExitCommand(),
-            _ => throw new ArgumentException("Неизвестная команда. Введите help.")
-        };
+        if (handlers.TryGetValue(parts[0], out var handler)) return handler(arguments);
+        Console.WriteLine("Неизвестная команда.");
+        return new HelpCommand();
     }
 
     private static ICommand ParseProfile(string arguments)
