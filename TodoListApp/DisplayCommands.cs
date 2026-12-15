@@ -1,21 +1,20 @@
-class ViewCommand(TodoList todos, ViewOptions flags) : TaskCommand(todos)
+class ViewCommand(ViewOptions flags) : ICommand
 {
     public bool ShowIndex { get; } = flags.Index;
     public bool ShowStatus { get; } = flags.Status;
     public bool ShowDate { get; } = flags.Date;
-    public override void Execute() => TodoList.View(ShowIndex, ShowStatus, ShowDate);
+    public void Execute() => AppInfo.Todos.View(ShowIndex, ShowStatus, ShowDate);
 }
 
-class ReadCommand(TodoList todos, int index) : TaskCommand(todos)
+class ReadCommand(int index) : ICommand
 {
     public int Index { get; } = index;
-    public override void Execute() => Console.WriteLine(TodoList[Index].GetFullInfo());
+    public void Execute() => Console.WriteLine(AppInfo.Todos[Index].GetFullInfo());
 }
 
-class ProfileCommand(Profile profile) : ICommand
+class ProfileCommand : ICommand
 {
-    public Profile Profile { get; } = profile;
-    public void Execute() => Console.WriteLine(Profile.GetInfo());
+    public void Execute() => Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
 }
 
 class ExitCommand : ICommand

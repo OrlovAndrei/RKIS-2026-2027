@@ -1,29 +1,29 @@
-abstract class TaskCommand(TodoList todoList) : ICommand
+abstract class TaskCommand : ICommand
 {
-    public TodoList TodoList { get; } = todoList;
+    protected TodoList TodoList => AppInfo.Todos;
     public abstract void Execute();
 }
 
-class AddCommand(TodoList todos, string text) : TaskCommand(todos)
+class AddCommand(string text) : TaskCommand
 {
     public string Text { get; } = text;
     public override void Execute() => TodoList.Add(new TodoItem(Text));
 }
 
-class DeleteCommand(TodoList todos, int index) : TaskCommand(todos)
+class DeleteCommand(int index) : TaskCommand
 {
     public int Index { get; } = index;
     public override void Execute() => TodoList.Delete(Index);
 }
 
-class UpdateCommand(TodoList todos, int index, string text) : TaskCommand(todos)
+class UpdateCommand(int index, string text) : TaskCommand
 {
     public int Index { get; } = index;
     public string Text { get; } = text;
     public override void Execute() => TodoList[Index].UpdateText(Text);
 }
 
-class StatusCommand(TodoList todos, int index, TodoStatus status) : TaskCommand(todos)
+class StatusCommand(int index, TodoStatus status) : TaskCommand
 {
     public int Index { get; } = index;
     public TodoStatus Status { get; } = status;
