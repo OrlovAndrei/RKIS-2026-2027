@@ -14,6 +14,7 @@ static class CommandParser
             "status" => ParseStatus(arguments),
             "delete" => new DeleteCommand(Index(arguments)),
             "update" => ParseUpdate(arguments),
+            "undo" => new UndoCommand(),
             "exit" => new ExitCommand(),
             _ => throw new ArgumentException("Неизвестная команда. Введите help.")
         };

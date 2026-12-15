@@ -27,7 +27,12 @@ try
         {
             ICommand command = CommandParser.Parse(input);
             command.Execute();
-            if (command is AddCommand or DeleteCommand or UpdateCommand or StatusCommand)
+            if (command is TaskCommand)
+            {
+                AppInfo.UndoStack.Push(command);
+                AppInfo.RedoStack.Clear();
+            }
+            if (command is TaskCommand or UndoCommand)
                 FileManager.SaveTodos(AppInfo.Todos, todoPath);
             if (command is ExitCommand) break;
         }
