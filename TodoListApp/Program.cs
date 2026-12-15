@@ -13,6 +13,7 @@ namespace TodoListApp
         const string ViewCommand = "view";
         const string ExitCommand = "exit";
         const string AddPrefix = "add ";
+        const string ReadPrefix = "read ";
         const string DonePrefix = "done ";
         const string DeletePrefix = "delete ";
         const string UpdatePrefix = "update ";
@@ -47,6 +48,8 @@ namespace TodoListApp
                     AddTask(command, ref todos, ref statuses, ref dates, ref count);
                 else if (command == ViewCommand || command.StartsWith(ViewCommand + " "))
                     ViewTasks(command, todos, statuses, dates, count);
+                else if (command.StartsWith(ReadPrefix))
+                    ReadTask(command, todos, statuses, dates, count);
                 else if (command.StartsWith(DonePrefix))
                     DoneTask(command, statuses, dates);
                 else if (command.StartsWith(DeletePrefix))
@@ -202,6 +205,22 @@ namespace TodoListApp
 
                 Console.WriteLine(row);
             }
+        }
+
+        static void ReadTask(string command, string[] todos, bool[] statuses,
+                             DateTime[] dates, int count)
+        {
+            if (!int.TryParse(command.Substring(ReadPrefix.Length), out int index)
+                || index < 0 || index >= count)
+            {
+                Console.WriteLine("Нет задачи с таким номером");
+                return;
+            }
+
+            string status = statuses[index] ? "выполнена" : "не выполнена";
+            Console.WriteLine(todos[index]);
+            Console.WriteLine($"Статус: {status}");
+            Console.WriteLine($"Дата последнего изменения: {dates[index]:dd.MM.yyyy HH:mm}");
         }
 
         static void DoneTask(string command, bool[] statuses, DateTime[] dates)
