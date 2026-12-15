@@ -36,6 +36,7 @@ while (true)
         case "view": View(); break;
         case "done": Done(arguments); break;
         case "delete": Delete(arguments); break;
+        case "update": Update(arguments); break;
         case "exit": return;
         default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
@@ -44,6 +45,7 @@ while (true)
 void ShowHelp()
 {
     Console.WriteLine("help — справка, profile — профиль, exit — выход");
+    Console.WriteLine("update <индекс> <текст> — изменить задачу");
     Console.WriteLine("done <индекс> — выполнить задачу, delete <индекс> — удалить");
     Console.WriteLine("add <текст> — добавить задачу, view — список задач");
 }
@@ -106,4 +108,18 @@ void Delete(string value)
         updated[i] = updated[i + 1];
     }
     todos[count] = string.Empty;
+}
+
+void Update(string arguments)
+{
+    string[] parts = arguments.Split(' ', 2, StringSplitOptions.TrimEntries);
+    if (!TryIndex(parts[0], out int index)) return;
+    string text = parts.Length == 2 ? parts[1].Trim('"') : "";
+    if (string.IsNullOrWhiteSpace(text))
+    {
+        Console.WriteLine("Введите новый текст.");
+        return;
+    }
+    todos[index] = text;
+    updated[index] = DateTime.Now;
 }
