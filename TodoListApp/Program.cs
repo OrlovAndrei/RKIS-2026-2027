@@ -4,19 +4,10 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Вогуль Григорий, группа 3831.9");
 try
 {
-    const string directory = "data";
-    FileManager.EnsureDataDirectory(directory);
-    string profilePath = Path.Combine(directory, "profile.txt");
-    string todoPath = Path.Combine(directory, "todo.csv");
-    Profile profile;
-    if (File.Exists(profilePath)) profile = FileManager.LoadProfile(profilePath);
-    else
-    {
-        profile = new Profile(ConsoleInput.Required("Имя: "), ConsoleInput.Required("Фамилия: "), ConsoleInput.BirthYear());
-        FileManager.SaveProfile(profile, profilePath);
-        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-    }
-    AppInfo.CurrentProfile = profile;
+    FileManager.EnsureDataDirectory(FileManager.DirectoryPath);
+    AppInfo.Profiles.AddRange(FileManager.LoadProfiles());
+    AppInfo.CurrentProfile = ProfileMenu.Choose();
+    string todoPath = FileManager.TodoPath(AppInfo.CurrentProfile.Id);
     AppInfo.Todos = FileManager.LoadTodos(todoPath);
     while (true)
     {
@@ -40,7 +31,7 @@ try
     }
 }
 catch (EndOfStreamException) { }
-catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException
+catch (Exception error) when (error is IOException or InvalidDataException or FormatException or UnauthorizedAccessException
                               or Microsoft.VisualBasic.FileIO.MalformedLineException)
 {
     Console.Error.WriteLine($"Ошибка работы с данными: {error.Message}");
