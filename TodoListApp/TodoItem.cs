@@ -15,6 +15,12 @@ class TodoItem(string text)
         }
     }
 
+    public TodoItem(string text, bool isDone, DateTime lastUpdate) : this(text)
+    {
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
+    }
+
     public void MarkDone()
     {
         IsDone = true;
