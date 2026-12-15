@@ -38,10 +38,10 @@ namespace TodoListApp
 
                 if (string.IsNullOrEmpty(inputLine)) continue;
 
-                ICommand cmd = CommandParser.Parse(inputLine, myList, user);
-                if (cmd != null)
+                ICommand command = CommandParser.Parse(inputLine, myList, user);
+                if (command != null)
                 {
-                    cmd.Execute();
+                    command.Execute();
                 }
             }
         }
