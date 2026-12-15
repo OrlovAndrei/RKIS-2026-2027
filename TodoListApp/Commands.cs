@@ -21,6 +21,7 @@ namespace TodoListApp
             Console.WriteLine("  -d, --update-date - показать дату изменения");
             Console.WriteLine("  -a, --all         - показать все данные");
             Console.WriteLine("read <idx> - прочитать полный текст задачи");
+            Console.WriteLine("status <номер> <статус> - изменить статус задачи");
             Console.WriteLine("exit - выход");
         }
     }
@@ -56,6 +57,23 @@ namespace TodoListApp
             if (item != null)
             {
                 Console.WriteLine(item.GetFullInfo());
+            }
+        }
+    }
+
+    internal class StatusCommand : ICommand
+    {
+        public TodoList List { get; set; }
+        public int Index { get; set; }
+        public TodoStatus NewStatus { get; set; }
+        public void Execute()
+        {
+            TodoItem item = List.GetItem(Index);
+            if (item != null)
+            {
+                item.SetStatus(NewStatus);
+                Console.WriteLine($"Статус задачи {Index + 1} изменён на {NewStatus}");
+                FileManager.SaveTodos(List, FileManager.TodosPath);
             }
         }
     }

@@ -4,6 +4,37 @@ namespace TodoListApp
 {
     internal static class CommandParser
     {
+        private static ICommand ParseStatus(string argsString, TodoList todoList)
+        {
+            string[] parts = argsString.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+    
+            if (parts.Length < 2)
+            {
+                Console.WriteLine("Использование: status <номер> <статус>");
+                Console.WriteLine("Статусы: notstarted, inprogress, completed, postponed, failed");
+                return null;
+            }
+
+            if (!TryParseIndex(parts[0], todoList, out int index))
+            {
+                return null;
+            }
+
+            if (!Enum.TryParse<TodoStatus>(parts[1], true, out TodoStatus status))
+            {
+                Console.WriteLine($"Неизвестный статус: {parts[1]}");
+                Console.WriteLine("Допустимые значения: notstarted, inprogress, completed, postponed, failed");
+                return null;
+            }
+
+            return new StatusCommand
+            {
+                Index = index,
+                NewStatus = status,
+                List = todoList
+            };
+        }
+
         public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
         {
             if (string.IsNullOrWhiteSpace(inputString)) return null;
@@ -24,6 +55,7 @@ namespace TodoListApp
                 case "done":    return ParseDone(argsString, todoList);
                 case "delete":  return ParseDelete(argsString, todoList);
                 case "update":  return ParseUpdate(argsString, todoList);
+                case "status":  return ParseStatus(argsString, todoList);
                 default:
                     Console.WriteLine("Неизвестная команда. Введите help");
                     return null;
