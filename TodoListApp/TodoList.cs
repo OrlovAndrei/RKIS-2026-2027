@@ -7,6 +7,11 @@ namespace TodoListApp
         private TodoItem[] _items;
         private int _count;
 
+        public int Count
+        {
+            get { return _count; }
+        }
+
         public TodoList(int initialCapacity = 2)
         {
             _items = new TodoItem[initialCapacity];

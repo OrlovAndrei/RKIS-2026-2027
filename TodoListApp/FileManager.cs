@@ -48,20 +48,19 @@ namespace TodoListApp
         public static void SaveTodos(TodoList todos, string filePath)
         {
             if (todos == null) return;
-
             var sb = new StringBuilder();
-            int i = 0;
-            TodoItem item;
-            while ((item = todos.GetItem(i)) != null)
+
+            for (int i = 0; i < todos.Count; i++)
             {
+                TodoItem item = todos.GetItem(i);
+                if (item == null) continue;
+
                 sb.Append(i).Append(';')
                   .Append(EscapeCsv(item.Text)).Append(';')
                   .Append(item.IsDone ? "true" : "false").Append(';')
                   .Append(item.LastUpdate.ToString("yyyy-MM-ddTHH:mm:ss"))
                   .AppendLine();
-                i++;
             }
-
             File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
         }
 
