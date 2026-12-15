@@ -60,5 +60,11 @@ namespace TodoListApp
             string status = _isDone ? "Выполнена" : "Не выполнена";
             return $"Текст: {_text}\nСтатус: {status}\nДата изменения: {_lastUpdate:dd.MM.yyyy HH.mm}";
         }
+
+        public void RestoreState(bool isDone, DateTime lastUpdate)
+        {
+            _isDone = isDone;
+            _lastUpdate = lastUpdate;
+        }
     }
 }
