@@ -29,7 +29,8 @@ class HelpCommand : ICommand
         help — справка, profile — профиль, exit — выход
         add <текст> — добавить задачу, add -m или --multiline — ввод до !end
         view — таблица, --index (-i), --status (-s), --update-date (-d), --all (-a)
-        read <индекс> — подробности, done <индекс> — выполнить
+        read <индекс> — подробности
+        status <индекс> <статус> — NotStarted, InProgress, Completed, Postponed, Failed
         update <индекс> <текст> — изменить, delete <индекс> — удалить
         """);
 }
