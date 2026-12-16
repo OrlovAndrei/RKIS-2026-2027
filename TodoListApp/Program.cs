@@ -28,7 +28,7 @@ while (true)
         case "help": Help(); break;
         case "profile": Profile(); break;
         case "add": Add(argsText); break;
-        case "view": View(); break;
+        case "view": View(argsText); break;
         case "done": Done(Index(argsText)); break;
         case "delete": Delete(Index(argsText)); break;
         case "update": Update(argsText); break;
@@ -67,6 +67,7 @@ void Help()
     Console.WriteLine("done N — отметить выполненной");
     Console.WriteLine("delete N — удалить задачу");
     Console.WriteLine("update N \"текст\" — изменить задачу");
+    Console.WriteLine("view -i (--index), -s (--status), -d (--update-date), -a (--all). Пример: view -is");
     Console.WriteLine("profile — профиль, help — справка, exit — выход");
 }
 
@@ -102,11 +103,55 @@ void Add(string text)
     Console.WriteLine("Задача добавлена");
 }
 
-void View()
+void View(string options)
 {
-    for (int i = 0; i < count; i++)
-        Console.WriteLine($"{i + 1} {todos[i]} {State(i)} {dates[i]:dd.MM.yyyy HH:mm}");
+    string flags = "";
+    foreach (string part in options.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+    {
+        switch (part)
+        {
+            case "--index": flags += "i"; break;
+            case "--status": flags += "s"; break;
+            case "--update-date": flags += "d"; break;
+            case "--all": flags += "a"; break;
+            default:
+                if (!part.StartsWith('-') || part.Length == 1 || part[1..].Any(c => !"isda".Contains(c)))
+                {
+                    Console.WriteLine("Неизвестный флаг view");
+                    return;
+                }
+                flags += part[1..];
+                break;
+        }
+    }
+    bool all = flags.Contains('a');
+    ShowTable(all || flags.Contains('i'), all || flags.Contains('s'), all || flags.Contains('d'));
+}
 
+void ShowTable(bool showIndex, bool showStatus, bool showDate)
+{
+    if (count == 0)
+    {
+        Console.WriteLine("Список пуст");
+        return;
+    }
+    PrintRow("№", "Задача", "Статус", "Изменена");
+    for (int i = 0; i < count; i++)
+    {
+        string preview = todos[i].Replace('\n', ' ');
+        if (preview.Length > 30) preview = preview[..30] + "...";
+        PrintRow((i + 1).ToString(), preview, State(i), dates[i].ToString("dd.MM.yyyy HH:mm"));
+    }
+
+    void PrintRow(string number, string text, string status, string date)
+    {
+        string row = "";
+        if (showIndex) row += number.PadRight(5);
+        row += text.PadRight(35);
+        if (showStatus) row += status.PadRight(18);
+        if (showDate) row += date;
+        Console.WriteLine(row.TrimEnd());
+    }
 }
 
 string State(int i)
