@@ -1,2 +1,6 @@
 TodoListApp/bin/
 TodoListApp/obj/
+
+TodoListApp/data/
+**/bin/
+**/obj/

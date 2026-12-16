@@ -1,81 +1,54 @@
-﻿using System;
+string Ask(string prompt)
+{
+    Console.Write(prompt + " ");
+    return Console.ReadLine()?.Trim() ?? "";
+}
 
-string name;
-string lastName;
-int yearOfBirth;
-int year = DateTime.Now.Year;
+string firstName = Ask("Имя");
+string lastName = Ask("Фамилия");
+int year;
+while (!int.TryParse(Ask("Год рождения"), out year) || year < 1 || year > DateTime.Now.Year)
+{
+    if (Console.IsInputRedirected && Console.In.Peek() == -1) return;
+    Console.WriteLine("Проверьте год рождения.");
+}
 
-Console.Write("Работу выполнил Короткий Дмитрий\n");
-Console.Write("Введите свое имя: ");
-name = Console.ReadLine();
-
-Console.Write("Введите свою фамилию: ");
-lastName = Console.ReadLine();
-
-Console.Write("Введите свой год рождения: ");
-yearOfBirth = int.Parse(Console.ReadLine());
-int age = year - yearOfBirth;
-
-Console.Write($"Добавлен пользователь с именем: {name} {lastName}\nВ возрасте: {age} \n");
-
-
-<<<<<<< HEAD
-string[] toDos = new string[2];
-bool running = true;
-=======
-// Работа 3
 string[] todos = new string[2];
-int todoCount = 0;
-bool running = true; //нужно для того чтобы exit останавливал работу, еще можно было сделать метод и через return
->>>>>>> 1dba62c (добавил работу команд view и add, но они не работают нормально. Пока что закомичу потом пофикшу.)
-
-while (running){
-    Console.Write("Введите команду: ");
-    string userInput = Console.ReadLine();
-
-    switch (userInput){
-        case "exit":
-            Console.WriteLine("Завершение работы программы");
-            running = false;
-            break;
-
+int count = 0;
+while (true)
+{
+    Console.Write("> ");
+    string? input = Console.ReadLine();
+    if (input == null || input == "exit") break;
+    switch (input.Split(' ')[0])
+    {
         case "help":
-            Console.WriteLine("help — выводит это сообщение.");
-            Console.WriteLine("profile — выводит данные пользователя в формате: <Имя> <Фамилия>, <Год рождения> .");
-            Console.WriteLine("add — добавляет новую задачу. Формат ввода: add  \"текст задачи\".");
-            Console.WriteLine("view — выводит все задачи из массива.");
-            Console.WriteLine("exit — завершает цикл и останавливает выполнение программы.");
+            Console.WriteLine("add — добавить, view — список, help — справка, profile — профиль, exit — выход");
             break;
-
         case "profile":
-            Console.WriteLine($"{name} {lastName}, {age}");
+            Console.WriteLine($"{firstName} {lastName}, {year}");
             break;
-
-        case string s when s.StartsWith("add "):
-            string task = s.Substring(5).TrimEnd('"');
-            if (todoCount >= todos.Length){
-                string[] newTodos = new string[todos.Length * 2];
-                for (int i = 0; i < todos.Length; i++)
+        case "add":
+            string[] parts = input.Split('"');
+            if (parts.Length != 3 || string.IsNullOrWhiteSpace(parts[1]))
+                Console.WriteLine("Нужно ввести задачу в кавычках.");
+            else
+            {
+                if (count == todos.Length)
                 {
-                    newTodos[i] = todos[i];
+                    string[] bigger = new string[count * 2];
+                    for (int i = 0; i < count; i++) bigger[i] = todos[i];
+                    todos = bigger;
                 }
-                todos = newTodos;
+                todos[count++] = parts[1];
             }
-            todos[todoCount] = task;
-            todoCount++;
-            Console.WriteLine($"Добавлено: {task}");
             break;
-
         case "view":
-            for (int i = 0; i < todos.Length; i++){
-                if (!string.IsNullOrEmpty(todos[i])){
-                    Console.WriteLine($"[{i + 1}] {todos[i]}");
-                }
-            }
+            foreach (string task in todos)
+                if (!string.IsNullOrEmpty(task)) Console.WriteLine(task);
             break;
-            
         default:
-            Console.WriteLine("Неизвестная команда, введите help для вывода списка команд");
+            Console.WriteLine("Неизвестная команда.");
             break;
     }
 }
