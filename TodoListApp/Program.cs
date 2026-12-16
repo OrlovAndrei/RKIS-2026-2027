@@ -24,15 +24,24 @@ namespace TodoListApp
             Console.OutputEncoding = Encoding.UTF8;
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
 
-            Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine() ?? "";
+            string? firstName = ReadName("Введите имя: ");
+            string? lastName = ReadName("Введите фамилию: ");
+            if (firstName == null || lastName == null)
+                return;
 
-            Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine() ?? "";
+            int birthYear;
+            while (true)
+            {
+                Console.Write("Введите год рождения: ");
+                string? input = Console.ReadLine();
+                if (input == null)
+                    return;
+                if (int.TryParse(input, out birthYear) && birthYear > 0 && birthYear <= DateTime.Now.Year)
+                    break;
 
-            Console.Write("Введите год рождения: ");
-            var yearInput = Console.ReadLine();
-            var birthYear = int.Parse(yearInput ?? "");
+                Console.WriteLine("Неверный год рождения.");
+            }
+
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
@@ -318,6 +327,17 @@ namespace TodoListApp
             string status = statuses[index] ? "выполнена" : "не выполнена";
             Console.WriteLine($"Статус: {status}");
             Console.WriteLine($"Дата изменения: {dates[index]:dd.MM.yyyy HH:mm:ss}");
+        }
+
+        static string? ReadName(string prompt)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string? name = Console.ReadLine()?.Trim();
+                if (name != "")
+                    return name;
+            }
         }
     }
 }
