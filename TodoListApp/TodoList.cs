@@ -53,5 +53,10 @@ namespace TodoListApp
         {
             return GetEnumerator();
         }
+
+        public void SetStatus(int index, TodoStatus status)
+        {
+            this[index]?.SetStatus(status);
+        }
     }
 }

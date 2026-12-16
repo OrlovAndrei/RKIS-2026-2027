@@ -19,7 +19,7 @@ namespace TodoListApp
                 return;
             }
 
-            item.SetStatus(TodoStatus.Completed);
+            TodoList.SetStatus(Index, TodoStatus.Completed);
             FileManager.SaveTodos(TodoList, FileManager.TodoPath);
         }
     }
