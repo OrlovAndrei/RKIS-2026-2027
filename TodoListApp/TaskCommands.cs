@@ -10,7 +10,7 @@ public class ReadCommand : TaskCommand
 {
     public override void Execute()
     {
-        Console.WriteLine(List.GetItem(Index)!.GetFullInfo());
+        Console.WriteLine(List[Index].GetFullInfo());
     }
 }
 
@@ -20,8 +20,7 @@ public class UpdateCommand : TaskCommand
 
     public override void Execute()
     {
-        List.GetItem(Index)!.UpdateText(Text);
-        List.Save();
+        List.Update(Index, Text);
         Console.WriteLine("Текст изменён");
     }
 }
@@ -39,8 +38,7 @@ public class DoneCommand : TaskCommand
 {
     public override void Execute()
     {
-        List.GetItem(Index)!.MarkDone();
-        List.Save();
+        List.Done(Index);
         Console.WriteLine("Задача выполнена");
     }
 }

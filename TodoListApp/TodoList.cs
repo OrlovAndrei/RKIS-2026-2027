@@ -1,7 +1,22 @@
-public class TodoList
+using System.Collections;
+
+public class TodoList : IEnumerable<TodoItem>
 {
-    private TodoItem[] items = new TodoItem[2];
-    public int Count { get; private set; }
+    private readonly List<TodoItem> items = new List<TodoItem>();
+
+    public int Count => items.Count;
+    public TodoItem this[int index] => items[index];
+
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        foreach (TodoItem item in items)
+            yield return item;
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
 
     public string? FilePath { get; set; }
 
@@ -12,30 +27,25 @@ public class TodoList
 
     public void Add(TodoItem item)
     {
-        if (Count == items.Length) IncreaseArray();
-        items[Count] = item;
-        Count++;
+        items.Add(item);
         Save();
-    }
-
-    private void IncreaseArray()
-    {
-        Array.Resize(ref items, items.Length * 2);
-    }
-
-    public TodoItem? GetItem(int index)
-    {
-        if (index < 0 || index >= Count) return null;
-        return items[index];
     }
 
     public void Delete(int index)
     {
-        if (GetItem(index) == null) return;
-        for (int i = index; i < Count - 1; i++)
-            items[i] = items[i + 1];
-        Count--;
-        Array.Clear(items, Count, 1);
+        items.RemoveAt(index);
+        Save();
+    }
+
+    public void Update(int index, string text)
+    {
+        items[index].UpdateText(text);
+        Save();
+    }
+
+    public void Done(int index)
+    {
+        items[index].MarkDone();
         Save();
     }
 
