@@ -62,6 +62,10 @@ namespace TodoListApp
                         count++;
                         Console.WriteLine("Задача добавлена.");
                         break;
+                    case "view":
+                        for (int i = 0; i < count; i++)
+                            Console.WriteLine(todos[i]);
+                        break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
                         break;
