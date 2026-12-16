@@ -20,6 +20,7 @@ namespace TodoListApp
             Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
 
             var todos = new string[2];
+            int count = 0;
 
             while (true)
             {
@@ -42,6 +43,24 @@ namespace TodoListApp
                         break;
                     case "profile":
                         Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
+                        break;
+                    case "add":
+                        string[] parts = input.Split('"');
+                        if (parts.Length != 3 || parts[0] != "add " || parts[1] == "" || parts[2] != "")
+                        {
+                            Console.WriteLine("Формат: add \"текст задачи\"");
+                            break;
+                        }
+
+                        if (count == todos.Length)
+                        {
+                            Console.WriteLine("Массив заполнен.");
+                            break;
+                        }
+
+                        todos[count] = parts[1];
+                        count++;
+                        Console.WriteLine("Задача добавлена.");
                         break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
