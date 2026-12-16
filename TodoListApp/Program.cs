@@ -22,6 +22,7 @@ try
     }
 
     TodoList list = FileManager.LoadTodos(todoPath);
+    Console.WriteLine($"Загружено задач: {list.Count}");
     list.FilePath = todoPath;
     if (!File.Exists(todoPath)) list.Save();
     Console.WriteLine("Для справки введите help.");
