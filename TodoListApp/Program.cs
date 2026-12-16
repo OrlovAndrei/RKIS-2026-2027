@@ -6,7 +6,6 @@ namespace TodoListApp
     {
         const int StartSize = 2;
         const int SizeMultiplier = 2;
-        const int QuotedPartCount = 3;
         const char Separator = ' ';
         const char Quote = '"';
 
@@ -116,8 +115,8 @@ namespace TodoListApp
 
         static void AddTodo(string input)
         {
-            string[] parts = input.Split(Quote);
-            if (parts.Length != QuotedPartCount || parts[0] != "" || parts[1] == "" || parts[2] != "")
+            string text = GetText(input);
+            if (string.IsNullOrWhiteSpace(text))
             {
                 Console.WriteLine("Формат: add \"текст задачи\"");
                 return;
@@ -126,7 +125,7 @@ namespace TodoListApp
             if (todoCount == todos.Length)
                 ExpandArrays();
 
-            todos[todoCount] = parts[1];
+            todos[todoCount] = text;
             statuses[todoCount] = false;
             dates[todoCount] = DateTime.Now;
             todoCount++;
@@ -200,15 +199,23 @@ namespace TodoListApp
                 return;
             }
 
-            string[] parts = arguments.Length == 2 ? arguments[1].Trim().Split(Quote) : new string[0];
-            if (parts.Length != QuotedPartCount || parts[0] != "" || parts[1] == "" || parts[2] != "")
+            string text = GetText(arguments.Length == 2 ? arguments[1].Trim() : "");
+            if (string.IsNullOrWhiteSpace(text))
             {
                 Console.WriteLine("Формат: update <idx> \"текст\"");
                 return;
             }
 
-            todos[index] = parts[1];
+            todos[index] = text;
             dates[index] = DateTime.Now;
+        }
+
+        static string GetText(string argument)
+        {
+            if (argument.Length < 2 || argument[0] != Quote || argument[^1] != Quote)
+                return "";
+
+            return argument[1..^1];
         }
     }
 }
