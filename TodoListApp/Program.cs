@@ -41,11 +41,7 @@ namespace TodoListApp
                 switch (input.Split(Separator)[0])
                 {
                     case "help":
-                        Console.WriteLine("help - список команд");
-                        Console.WriteLine("profile - данные пользователя");
-                        Console.WriteLine("add \"текст задачи\" - добавить задачу");
-                        Console.WriteLine("view - показать задачи");
-                        Console.WriteLine("exit - выйти");
+                        ShowHelp();
                         break;
                     case "profile":
                         Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
@@ -83,6 +79,15 @@ namespace TodoListApp
                 larger[i] = todos[i];
 
             todos = larger;
+        }
+
+        static void ShowHelp()
+        {
+            Console.WriteLine("help - список команд");
+            Console.WriteLine("profile - данные пользователя");
+            Console.WriteLine("add \"текст задачи\" - добавить задачу");
+            Console.WriteLine("view - показать задачи");
+            Console.WriteLine("exit - выйти");
         }
     }
 }
