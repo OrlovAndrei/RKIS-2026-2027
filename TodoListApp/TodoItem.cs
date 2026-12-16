@@ -12,5 +12,11 @@ namespace TodoListApp
             IsDone = false;
             LastUpdate = DateTime.Now;
         }
+
+        public void MarkDone()
+        {
+            IsDone = true;
+            LastUpdate = DateTime.Now;
+        }
     }
 }
