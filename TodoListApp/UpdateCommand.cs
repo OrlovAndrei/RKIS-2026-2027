@@ -21,6 +21,7 @@ namespace TodoListApp
             }
 
             item.UpdateText(Text);
+            FileManager.SaveTodos(TodoList, FileManager.TodoPath);
         }
     }
 }
