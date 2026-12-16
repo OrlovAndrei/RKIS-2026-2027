@@ -416,3 +416,5 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+# TodoListApp: local profile and tasks
+TodoListApp/data/
