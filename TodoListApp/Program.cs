@@ -10,6 +10,8 @@ namespace TodoListApp
             Console.OutputEncoding = Encoding.UTF8;
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
 
+            FileManager.EnsureDataDirectory(FileManager.DataDirectory);
+
             string? firstName = ReadName("Введите имя: ");
             string? lastName = ReadName("Введите фамилию: ");
             if (firstName == null || lastName == null)
