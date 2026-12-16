@@ -46,8 +46,8 @@ namespace TodoListApp
             var lines = new List<string>();
             foreach (TodoItem item in todos)
             {
-                string done = item.Status == TodoStatus.Completed ? "true" : "false";
-                lines.Add($"{lines.Count};{EscapeCsv(item.Text)};{done};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}");
+                string status = item.Status.ToString();
+                lines.Add($"{lines.Count};{EscapeCsv(item.Text)};{status};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}");
             }
 
             File.WriteAllLines(filePath, lines);
@@ -71,14 +71,14 @@ namespace TodoListApp
                     continue;
 
                 string[] fields = line[(end + 2)..].Split(';');
-                if (fields.Length != 2 || !bool.TryParse(fields[0], out bool isDone))
+                if (fields.Length != 2 || !Enum.IsDefined(typeof(TodoStatus), fields[0]))
                     continue;
                 if (!DateTime.TryParse(fields[1], out DateTime lastUpdate))
                     continue;
 
                 string text = UnescapeCsv(line[start..(end + 1)]);
                 if (!string.IsNullOrWhiteSpace(text))
-                    todos.Add(new TodoItem(text, isDone ? TodoStatus.Completed : TodoStatus.NotStarted, lastUpdate));
+                    todos.Add(new TodoItem(text, Enum.Parse<TodoStatus>(fields[0]), lastUpdate));
             }
 
             return todos;
