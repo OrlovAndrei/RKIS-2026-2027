@@ -236,3 +236,12 @@ Struct, Record, Boxing/Unboxing
 - Команды `add`, `done`, `update` и `delete` сохраняют изменения в `todo.csv`; команда `profile` сохраняет профиль в `profile.txt`.
 - Текст с `;`, кавычками и переводами строк экранируется и восстанавливается при чтении.
 - Каталог данных и пути к файлам создаются с помощью `Directory` и `Path`.
+
+## Возможности TodoListApp после занятия 9
+
+- Задачи хранятся в закрытом списке `List<TodoItem>`, доступ к задаче по индексу предоставляется через индексатор.
+- `TodoList` реализует `IEnumerable<TodoItem>` с помощью итератора на `yield return` и перебирается через `foreach`.
+- У каждой задачи есть статус `NotStarted`, `InProgress`, `Completed`, `Postponed` или `Failed`.
+- Команда `status <idx> <status>` изменяет статус задачи; например, `status 2 inprogress` или `status 1 completed`. Вместо прежней команды `done` используется `status`.
+- `view --status` показывает текстовый статус задачи.
+- `todo.csv` сохраняет статус в формате `Index;Text;Status;LastUpdate`. При загрузке также поддерживается прежний формат с `IsDone`, который преобразуется в `NotStarted` или `Completed`.
