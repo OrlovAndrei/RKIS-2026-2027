@@ -17,8 +17,7 @@ public sealed class UpdateCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item is null)
+        if (Index < 0 || Index >= TodoList.Count)
         {
             Console.WriteLine("Задачи с таким индексом не существует.");
             return;
@@ -30,7 +29,7 @@ public sealed class UpdateCommand : ICommand
             return;
         }
 
-        item.UpdateText(Text);
+        TodoList[Index].UpdateText(Text);
         FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
         Console.WriteLine($"Задача {Index} обновлена.");
     }

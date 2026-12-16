@@ -6,20 +6,20 @@ public sealed class ViewCommand : ICommand
 
     public bool ShowIndex { get; }
 
-    public bool ShowDone { get; }
+    public bool ShowStatus { get; }
 
     public bool ShowDate { get; }
 
-    public ViewCommand(TodoList todoList, bool showIndex, bool showDone, bool showDate)
+    public ViewCommand(TodoList todoList, bool showIndex, bool showStatus, bool showDate)
     {
         TodoList = todoList;
         ShowIndex = showIndex;
-        ShowDone = showDone;
+        ShowStatus = showStatus;
         ShowDate = showDate;
     }
 
     public void Execute()
     {
-        TodoList.View(ShowIndex, ShowDone, ShowDate);
+        TodoList.View(ShowIndex, ShowStatus, ShowDate);
     }
 }

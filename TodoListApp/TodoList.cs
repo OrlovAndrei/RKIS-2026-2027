@@ -1,39 +1,33 @@
+using System.Collections;
 using System.Text;
 
 namespace TodoListApp;
 
-public sealed class TodoList
+public sealed class TodoList : IEnumerable<TodoItem>
 {
-    private TodoItem?[] _items = new TodoItem?[2];
+    private readonly List<TodoItem> _items = new();
+
+    public int Count => _items.Count;
+
+    public TodoItem this[int index] => _items[index];
 
     public void Add(TodoItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-
-        for (int i = 0; i < _items.Length; i++)
-        {
-            if (_items[i] is null)
-            {
-                _items[i] = item;
-                return;
-            }
-        }
-
-        _items = IncreaseArray(_items, item);
+        _items.Add(item);
     }
 
     public void Delete(int index)
     {
-        if (GetItem(index) is null)
-            throw new ArgumentOutOfRangeException(nameof(index), "Задачи с таким индексом не существует.");
-
-        for (int i = index; i < _items.Length - 1; i++)
-            _items[i] = _items[i + 1];
-
-        _items[^1] = null;
+        _items.RemoveAt(index);
     }
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public void SetStatus(int index, TodoStatus status)
+    {
+        this[index].SetStatus(status);
+    }
+
+    public void View(bool showIndex, bool showStatus, bool showDate)
     {
         List<string> headers = new();
         if (showIndex)
@@ -41,18 +35,16 @@ public sealed class TodoList
 
         headers.Add("Текст задачи");
 
-        if (showDone)
+        if (showStatus)
             headers.Add("Статус");
 
         if (showDate)
             headers.Add("Дата изменения");
 
         List<string[]> rows = new();
-        for (int i = 0; i < _items.Length; i++)
+        for (int i = 0; i < _items.Count; i++)
         {
-            TodoItem? item = _items[i];
-            if (item is null)
-                continue;
+            TodoItem item = _items[i];
 
             List<string> cells = new();
             if (showIndex)
@@ -60,8 +52,8 @@ public sealed class TodoList
 
             cells.Add(item.GetTextPreview());
 
-            if (showDone)
-                cells.Add(item.IsDone ? "выполнена" : "не выполнена");
+            if (showStatus)
+                cells.Add(item.Status.ToString());
 
             if (showDate)
                 cells.Add(item.LastUpdate.ToString("dd.MM.yyyy HH:mm"));
@@ -94,23 +86,13 @@ public sealed class TodoList
         Console.WriteLine(BuildTableBorder(widths));
     }
 
-    public TodoItem? GetItem(int index)
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        if (index < 0 || index >= _items.Length)
-            return null;
-
-        return _items[index];
+        foreach (TodoItem item in _items)
+            yield return item;
     }
 
-    private static TodoItem?[] IncreaseArray(TodoItem?[] items, TodoItem item)
-    {
-        TodoItem?[] biggerItems = new TodoItem?[items.Length * 2];
-        for (int i = 0; i < items.Length; i++)
-            biggerItems[i] = items[i];
-
-        biggerItems[items.Length] = item;
-        return biggerItems;
-    }
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private static string BuildTableBorder(int[] widths)
     {

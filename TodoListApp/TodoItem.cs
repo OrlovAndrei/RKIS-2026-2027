@@ -1,31 +1,45 @@
 namespace TodoListApp;
 
+public enum TodoStatus
+{
+    NotStarted,
+    InProgress,
+    Completed,
+    Postponed,
+    Failed
+}
+
 public sealed class TodoItem
 {
     public string Text { get; private set; }
 
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
 
     public DateTime LastUpdate { get; private set; }
 
     public TodoItem(string text)
-        : this(text, false, DateTime.Now)
+        : this(text, TodoStatus.NotStarted, DateTime.Now)
     {
     }
 
-    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
+    internal TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         if (string.IsNullOrWhiteSpace(text))
             throw new ArgumentException("Текст задачи не может быть пустым.", nameof(text));
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
 
         Text = text;
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
+
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
@@ -41,14 +55,12 @@ public sealed class TodoItem
     public string GetShortInfo()
     {
         string preview = GetTextPreview();
-        string status = IsDone ? "выполнена" : "не выполнена";
-        return $"{preview} | {status} | {LastUpdate:dd.MM.yyyy HH:mm}";
+        return $"{preview} | {Status} | {LastUpdate:dd.MM.yyyy HH:mm}";
     }
 
     public string GetFullInfo()
     {
-        string status = IsDone ? "выполнена" : "не выполнена";
-        return $"{Text}{Environment.NewLine}Статус: {status}{Environment.NewLine}Дата последнего изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
+        return $"{Text}{Environment.NewLine}Статус: {Status}{Environment.NewLine}Дата последнего изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
     }
 
     internal string GetTextPreview()

@@ -23,7 +23,7 @@ public static class CommandParser
             "add" => ParseAdd(arguments, todoList),
             "view" => ParseView(arguments, todoList),
             "read" => ParseIndex(arguments, todoList, static (list, index) => new ReadCommand(list, index), "read"),
-            "done" => ParseIndex(arguments, todoList, static (list, index) => new DoneCommand(list, index), "done"),
+            "status" => ParseStatus(arguments, todoList),
             "delete" => ParseIndex(arguments, todoList, static (list, index) => new DeleteCommand(list, index), "delete"),
             "update" => ParseUpdate(arguments, todoList),
             "exit" => ParseNoArguments(arguments, new ExitCommand(), "exit"),
@@ -56,7 +56,7 @@ public static class CommandParser
     private static ICommand ParseView(string arguments, TodoList todoList)
     {
         bool showIndex = false;
-        bool showDone = false;
+        bool showStatus = false;
         bool showDate = false;
 
         string[] flags = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -65,7 +65,7 @@ public static class CommandParser
             if (flag == "--all" || flag == "-a")
             {
                 showIndex = true;
-                showDone = true;
+                showStatus = true;
                 showDate = true;
             }
             else if (flag == "--index" || flag == "-i")
@@ -74,7 +74,7 @@ public static class CommandParser
             }
             else if (flag == "--status" || flag == "-s")
             {
-                showDone = true;
+                showStatus = true;
             }
             else if (flag == "--update-date" || flag == "-d")
             {
@@ -87,13 +87,13 @@ public static class CommandParser
                     if (shortFlag == 'i')
                         showIndex = true;
                     else if (shortFlag == 's')
-                        showDone = true;
+                        showStatus = true;
                     else if (shortFlag == 'd')
                         showDate = true;
                     else if (shortFlag == 'a')
                     {
                         showIndex = true;
-                        showDone = true;
+                        showStatus = true;
                         showDate = true;
                     }
                     else
@@ -108,7 +108,7 @@ public static class CommandParser
             }
         }
 
-        return new ViewCommand(todoList, showIndex, showDone, showDate);
+        return new ViewCommand(todoList, showIndex, showStatus, showDate);
     }
 
     private static ICommand ParseIndex(
@@ -121,6 +121,29 @@ public static class CommandParser
             return new MessageCommand($"Используйте формат: {commandName} <idx>, где idx — неотрицательное целое число.");
 
         return createCommand(todoList, index);
+    }
+
+    private static ICommand ParseStatus(string arguments, TodoList todoList)
+    {
+        string[] statusParts = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (statusParts.Length != 2 ||
+            !int.TryParse(statusParts[0], out int index) ||
+            index < 0)
+        {
+            return new MessageCommand("Используйте формат: status <idx> <notstarted|inprogress|completed|postponed|failed>.");
+        }
+
+        string normalizedStatus = statusParts[1]
+            .Replace("-", string.Empty, StringComparison.Ordinal)
+            .Replace("_", string.Empty, StringComparison.Ordinal);
+        if (!Enum.TryParse(normalizedStatus, true, out TodoStatus status) ||
+            !Enum.IsDefined(status) ||
+            !string.Equals(Enum.GetName(status), normalizedStatus, StringComparison.OrdinalIgnoreCase))
+        {
+            return new MessageCommand("Неизвестный статус. Допустимые значения: notstarted, inprogress, completed, postponed, failed.");
+        }
+
+        return new StatusCommand(todoList, index, status);
     }
 
     private static ICommand ParseUpdate(string arguments, TodoList todoList)

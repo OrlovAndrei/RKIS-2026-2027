@@ -14,13 +14,12 @@ public sealed class ReadCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item is null)
+        if (Index < 0 || Index >= TodoList.Count)
         {
             Console.WriteLine("Задачи с таким индексом не существует.");
             return;
         }
 
-        Console.WriteLine(item.GetFullInfo());
+        Console.WriteLine(TodoList[Index].GetFullInfo());
     }
 }
