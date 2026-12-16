@@ -20,6 +20,19 @@ namespace TodoListApp
             Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
 
             var todos = new string[2];
+
+            while (true)
+            {
+                Console.Write("> ");
+                var input = Console.ReadLine();
+                if (input == null || input == "exit")
+                    break;
+
+                if (input == "")
+                    continue;
+
+                Console.WriteLine("Неизвестная команда.");
+            }
         }
     }
 }
