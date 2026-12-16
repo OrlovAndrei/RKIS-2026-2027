@@ -58,11 +58,11 @@ public class TodoItem
 
     public string GetShortInfo()
     {
-        return $"{Preview(),-35}{StatusText,-18}{LastUpdate:dd.MM.yyyy HH:mm}";
+        return $"{Preview(),-35}{StatusText,-18}{LastUpdate:dd.MM.yyyy HH:mm:ss}";
     }
 
     public string GetFullInfo()
     {
-        return $"{Text}\nСтатус: {StatusText}\nИзменена: {LastUpdate:dd.MM.yyyy HH:mm}";
+        return $"{Text}\nСтатус: {StatusText}\nИзменена: {LastUpdate:dd.MM.yyyy HH:mm:ss}";
     }
 }

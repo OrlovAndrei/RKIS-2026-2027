@@ -72,7 +72,7 @@ public class TodoList : IEnumerable<TodoItem>
             {
                 row += item.Preview().PadRight(35);
                 if (showStatus) row += item.StatusText.PadRight(18);
-                if (showDate) row += item.LastUpdate.ToString("dd.MM.yyyy HH:mm");
+                if (showDate) row += item.LastUpdate.ToString("dd.MM.yyyy HH:mm:ss");
             }
             Console.WriteLine(row.TrimEnd());
         }

@@ -61,8 +61,8 @@ int ReadYear()
         Console.Write("Год рождения: ");
         string? value = Console.ReadLine();
         if (value == null) Environment.Exit(0);
-        if (int.TryParse(value, out int year) && year >= 1 && year <= DateTime.Now.Year)
+        if (int.TryParse(value, out int year) && year >= 1900 && year <= DateTime.Now.Year)
             return year;
-        Console.WriteLine("Проверьте год рождения");
+        Console.WriteLine($"Введите год от 1900 до {DateTime.Now.Year}");
     }
 }
