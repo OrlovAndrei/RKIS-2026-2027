@@ -1,6 +1,5 @@
-TodoListApp/bin/
-TodoListApp/obj/
-
-TodoListApp/data/
 **/bin/
 **/obj/
+TodoListApp/data/
+.vs/
+*.user
