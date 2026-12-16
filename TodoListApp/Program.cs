@@ -2,6 +2,12 @@ namespace TodoListApp
 {
     internal class Program
     {
+        const int StartSize = 2;
+        const int SizeMultiplier = 2;
+        const int QuotedPartCount = 3;
+        const char Separator = ' ';
+        const char Quote = '"';
+
         static void Main(string[] args)
         {
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
@@ -19,8 +25,8 @@ namespace TodoListApp
 
             Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
 
-            var todos = new string[2];
-            int count = 0;
+            var todos = new string[StartSize];
+            int todoCount = 0;
 
             while (true)
             {
@@ -32,7 +38,7 @@ namespace TodoListApp
                 if (input == "")
                     continue;
 
-                switch (input.Split(' ')[0])
+                switch (input.Split(Separator)[0])
                 {
                     case "help":
                         Console.WriteLine("help - список команд");
@@ -45,28 +51,28 @@ namespace TodoListApp
                         Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
                         break;
                     case "add":
-                        string[] parts = input.Split('"');
-                        if (parts.Length != 3 || parts[0] != "add " || parts[1] == "" || parts[2] != "")
+                        string[] parts = input.Split(Quote);
+                        if (parts.Length != QuotedPartCount || parts[0] != "add " || parts[1] == "" || parts[2] != "")
                         {
                             Console.WriteLine("Формат: add \"текст задачи\"");
                             break;
                         }
 
-                        if (count == todos.Length)
+                        if (todoCount == todos.Length)
                         {
-                            var larger = new string[todos.Length * 2];
-                            for (int i = 0; i < count; i++)
+                            var larger = new string[todos.Length * SizeMultiplier];
+                            for (int i = 0; i < todoCount; i++)
                                 larger[i] = todos[i];
 
                             todos = larger;
                         }
 
-                        todos[count] = parts[1];
-                        count++;
+                        todos[todoCount] = parts[1];
+                        todoCount++;
                         Console.WriteLine("Задача добавлена.");
                         break;
                     case "view":
-                        for (int i = 0; i < count; i++)
+                        for (int i = 0; i < todoCount; i++)
                             Console.WriteLine(todos[i]);
                         break;
                     default:
