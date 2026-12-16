@@ -51,7 +51,9 @@ public class TodoItem
     {
         string line = Text.Replace('\n', ' ').Replace('\t', ' ');
         if (line.Length <= PreviewLength) return line;
-        return line[..PreviewLength] + "...";
+        int length = PreviewLength;
+        if (char.IsHighSurrogate(line[length - 1])) length--;
+        return line[..length] + "...";
     }
 
     public string GetShortInfo()
