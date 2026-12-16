@@ -47,19 +47,7 @@ namespace TodoListApp
                         ShowProfile(firstName, lastName, birthYear);
                         break;
                     case "add":
-                        string[] parts = input.Split(Quote);
-                        if (parts.Length != QuotedPartCount || parts[0] != "add " || parts[1] == "" || parts[2] != "")
-                        {
-                            Console.WriteLine("Формат: add \"текст задачи\"");
-                            break;
-                        }
-
-                        if (todoCount == todos.Length)
-                            ExpandArrays();
-
-                        todos[todoCount] = parts[1];
-                        todoCount++;
-                        Console.WriteLine("Задача добавлена.");
+                        AddTodo(input);
                         break;
                     case "view":
                         for (int i = 0; i < todoCount; i++)
@@ -93,6 +81,23 @@ namespace TodoListApp
         static void ShowProfile(string? firstName, string? lastName, int birthYear)
         {
             Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
+        }
+
+        static void AddTodo(string input)
+        {
+            string[] parts = input.Split(Quote);
+            if (parts.Length != QuotedPartCount || parts[0] != "add " || parts[1] == "" || parts[2] != "")
+            {
+                Console.WriteLine("Формат: add \"текст задачи\"");
+                return;
+            }
+
+            if (todoCount == todos.Length)
+                ExpandArrays();
+
+            todos[todoCount] = parts[1];
+            todoCount++;
+            Console.WriteLine("Задача добавлена.");
         }
     }
 }
