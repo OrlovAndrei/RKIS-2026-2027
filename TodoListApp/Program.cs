@@ -1,14 +1,23 @@
-﻿Console.WriteLine("Работу выполнили Сатыров и Гапченко");
+namespace TodoListApp
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Работу выполнили Сатыров и Гапченко");
 
-Console.Write("Введите имя: ");
-string firstName = Console.ReadLine() ?? "";
+            Console.Write("Введите имя: ");
+            var firstName = Console.ReadLine();
 
-Console.Write("Введите фамилию: ");
-string lastName = Console.ReadLine() ?? "";
+            Console.Write("Введите фамилию: ");
+            var lastName = Console.ReadLine();
 
-Console.Write("Введите год рождения: ");
-int birthYear = int.Parse(Console.ReadLine() ?? "");
+            Console.Write("Введите год рождения: ");
+            var yearInput = Console.ReadLine();
+            var birthYear = int.Parse(yearInput ?? "");
+            int age = DateTime.Now.Year - birthYear;
 
-int age = DateTime.Now.Year - birthYear;
-
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+            Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
+        }
+    }
+}
