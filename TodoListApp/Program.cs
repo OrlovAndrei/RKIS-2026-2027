@@ -116,7 +116,10 @@ namespace TodoListApp
         static void ViewTodos()
         {
             for (int i = 0; i < todoCount; i++)
-                Console.WriteLine(todos[i]);
+            {
+                string status = statuses[i] ? "сделано" : "не сделано";
+                Console.WriteLine(i + " " + todos[i] + " " + status + " " + dates[i]);
+            }
         }
 
         static bool IsExitCommand(string input)
