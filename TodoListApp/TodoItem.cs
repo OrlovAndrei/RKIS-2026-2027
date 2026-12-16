@@ -5,19 +5,19 @@ namespace TodoListApp
         private const int PreviewLength = 30;
 
         public string Text { get; private set; }
-        public bool IsDone { get; private set; }
+        public TodoStatus Status { get; private set; }
         public DateTime LastUpdate { get; private set; }
 
         public TodoItem(string text)
         {
             Text = text;
-            IsDone = false;
+            Status = TodoStatus.NotStarted;
             LastUpdate = DateTime.Now;
         }
 
-        public void MarkDone()
+        public void SetStatus(TodoStatus status)
         {
-            IsDone = true;
+            Status = status;
             LastUpdate = DateTime.Now;
         }
 
@@ -49,7 +49,7 @@ namespace TodoListApp
 
         private string GetStatusText()
         {
-            return IsDone ? "выполнена" : "не выполнена";
+            return Status == TodoStatus.Completed ? "выполнена" : "не выполнена";
         }
 
         public string GetFullInfo()
@@ -57,10 +57,10 @@ namespace TodoListApp
             return $"{Text}\nСтатус: {GetStatusText()}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm:ss}";
         }
 
-        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
         {
             Text = text;
-            IsDone = isDone;
+            Status = status;
             LastUpdate = lastUpdate;
         }
     }

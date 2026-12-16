@@ -46,7 +46,7 @@ namespace TodoListApp
             var lines = new List<string>();
             foreach (TodoItem item in todos)
             {
-                string done = item.IsDone ? "true" : "false";
+                string done = item.Status == TodoStatus.Completed ? "true" : "false";
                 lines.Add($"{lines.Count};{EscapeCsv(item.Text)};{done};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}");
             }
 
@@ -78,7 +78,7 @@ namespace TodoListApp
 
                 string text = UnescapeCsv(line[start..(end + 1)]);
                 if (!string.IsNullOrWhiteSpace(text))
-                    todos.Add(new TodoItem(text, isDone, lastUpdate));
+                    todos.Add(new TodoItem(text, isDone ? TodoStatus.Completed : TodoStatus.NotStarted, lastUpdate));
             }
 
             return todos;
