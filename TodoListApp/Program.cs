@@ -13,42 +13,66 @@ while (!int.TryParse(Ask("Год рождения"), out year) || year < 1 || ye
     Console.WriteLine("Проверьте год рождения.");
 }
 
-string[] todos = new string[2];
+const int InitialSize = 2;
+string[] todos = new string[InitialSize];
+bool[] statuses = new bool[InitialSize];
+DateTime[] dates = new DateTime[InitialSize];
 int count = 0;
+
 while (true)
 {
     Console.Write("> ");
     string? input = Console.ReadLine();
     if (input == null || input == "exit") break;
-    switch (input.Split(' ')[0])
+    string[] parts = input.Trim().Split(' ', 2);
+    string argsText = parts.Length == 2 ? parts[1].Trim() : "";
+    try
     {
-        case "help":
-            Console.WriteLine("add — добавить, view — список, help — справка, profile — профиль, exit — выход");
-            break;
-        case "profile":
-            Console.WriteLine($"{firstName} {lastName}, {year}");
-            break;
-        case "add":
-            string[] parts = input.Split('"');
-            if (parts.Length != 3 || string.IsNullOrWhiteSpace(parts[1]))
-                Console.WriteLine("Нужно ввести задачу в кавычках.");
-            else
-            {
-                if (count == todos.Length)
-                {
-                    string[] bigger = new string[count * 2];
-                    for (int i = 0; i < count; i++) bigger[i] = todos[i];
-                    todos = bigger;
-                }
-                todos[count++] = parts[1];
-            }
-            break;
-        case "view":
-            foreach (string task in todos)
-                if (!string.IsNullOrEmpty(task)) Console.WriteLine(task);
-            break;
-        default:
-            Console.WriteLine("Неизвестная команда.");
-            break;
+        switch (parts[0])
+        {
+            case "help": Help(); break;
+            case "profile": ShowProfile(); break;
+            case "add": Add(Quoted(argsText)); break;
+            case "view": View(); break;
+            default: Console.WriteLine("Неизвестная команда."); break;
+        }
     }
+    catch (FormatException error)
+    {
+        Console.WriteLine(error.Message);
+    }
+}
+
+void Help() => Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, exit — выход");
+void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {year}");
+
+string Quoted(string text)
+{
+    if (text.Length < 3 || !text.StartsWith('"') || !text.EndsWith('"') ||
+        string.IsNullOrWhiteSpace(text[1..^1]))
+        throw new FormatException("Введите текст в кавычках.");
+    return text[1..^1];
+}
+
+void Expand()
+{
+    int size = count * 2;
+    Array.Resize(ref todos, size);
+    Array.Resize(ref statuses, size);
+    Array.Resize(ref dates, size);
+}
+
+void Add(string text)
+{
+    if (count == todos.Length) Expand();
+    todos[count] = text;
+    statuses[count] = false;
+    dates[count] = DateTime.Now;
+    count++;
+}
+
+void View()
+{
+    for (int i = 0; i < count; i++)
+        Console.WriteLine($"{i} {todos[i]} {(statuses[i] ? "сделано" : "не сделано")} {dates[i]}");
 }
