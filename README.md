@@ -59,3 +59,10 @@
 
 * `Profile` дополнен полями `Id` (`Guid`), `Login`, `Password`.
 * Все профили хранятся в `profile.csv` в формате `Id;Login;Password;FirstName;LastName;BirthYear`.
+
+- `CommandParser` переведён на словарь делегатов `Dictionary<string, Func<string, ICommand>>`:
+  каждый обработчик — отдельный метод `ParseAdd`, `ParseDelete` и т.д.
+- В `TodoList` добавлены события `OnTodoAdded`, `OnTodoDeleted`, `OnTodoUpdated`, `OnStatusChanged`.
+- `TodoList` не знает о `FileManager` — он только сообщает о изменениях через события.
+- `FileManager` подписан на события в `Program.cs` и сохраняет данные автоматически.
+- `UpdateCommand` и `StatusCommand` вызывают `NotifyUpdated`/`NotifyStatusChanged`.
