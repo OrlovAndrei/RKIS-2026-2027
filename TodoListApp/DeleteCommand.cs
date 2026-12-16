@@ -20,6 +20,7 @@ namespace TodoListApp
             }
 
             TodoList.Delete(Index);
+            FileManager.SaveTodos(TodoList, FileManager.TodoPath);
         }
     }
 }
