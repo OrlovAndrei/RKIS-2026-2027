@@ -1,3 +1,6 @@
+Console.InputEncoding = System.Text.Encoding.UTF8;
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
 FileManager.EnsureDataDirectory(FileManager.Data);
 Profile profile;
 if (File.Exists(FileManager.ProfilePath))
