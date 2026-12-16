@@ -18,5 +18,11 @@ namespace TodoListApp
             IsDone = true;
             LastUpdate = DateTime.Now;
         }
+
+        public void UpdateText(string newText)
+        {
+            Text = newText;
+            LastUpdate = DateTime.Now;
+        }
     }
 }
