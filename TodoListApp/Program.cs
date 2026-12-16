@@ -32,7 +32,7 @@ namespace TodoListApp
             {
                 Console.Write("> ");
                 var input = Console.ReadLine();
-                if (input == null || input == "exit")
+                if (input == null || IsExitCommand(input))
                     break;
 
                 if (input == "")
@@ -103,6 +103,11 @@ namespace TodoListApp
         {
             for (int i = 0; i < todoCount; i++)
                 Console.WriteLine(todos[i]);
+        }
+
+        static bool IsExitCommand(string input)
+        {
+            return input == "exit";
         }
     }
 }
