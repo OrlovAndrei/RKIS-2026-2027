@@ -29,6 +29,7 @@ while (true)
         case "profile": Profile(); break;
         case "add": Add(argsText); break;
         case "view": View(); break;
+        case "done": Done(Index(argsText)); break;
         default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
 }
@@ -60,6 +61,7 @@ int ReadYear()
 void Help()
 {
     Console.WriteLine("add \"текст\" — добавить задачу, view — список");
+    Console.WriteLine("done N — отметить выполненной");
     Console.WriteLine("profile — профиль, help — справка, exit — выход");
 }
 
@@ -110,4 +112,12 @@ int Index(string value)
         return number - 1;
     Console.WriteLine("Нет задачи с таким номером");
     return -1;
+}
+
+void Done(int i)
+{
+    if (i < 0) return;
+    statuses[i] = true;
+    dates[i] = DateTime.Now;
+    Console.WriteLine("Задача выполнена");
 }
