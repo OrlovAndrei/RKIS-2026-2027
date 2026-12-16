@@ -3,16 +3,9 @@ Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Работу выполнил Балтабаев, группа ИСИТ-2122");
 
 
-const int StartSize = 2;
-const int Growth = 2;
-string[] todos = new string[StartSize];
-bool[] statuses = new bool[StartSize];
-DateTime[] dates = new DateTime[StartSize];
-int count = 0;
-string firstName = ReadName("Имя");
-string lastName = ReadName("Фамилия");
-int birthYear = ReadYear();
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {DateTime.Now.Year - birthYear}");
+TodoList list = new TodoList();
+Profile profile = new Profile(ReadName("Имя"), ReadName("Фамилия"), ReadYear());
+Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
 Help();
 while (true)
 {
@@ -26,7 +19,7 @@ while (true)
     {
         case "exit": return;
         case "help": Help(); break;
-        case "profile": Profile(); break;
+        case "profile": Console.WriteLine(profile.GetInfo()); break;
         case "add": Add(argsText); break;
         case "view": View(argsText); break;
         case "done": Done(Index(argsText)); break;
@@ -73,19 +66,6 @@ void Help()
     Console.WriteLine("profile — профиль, help — справка, exit — выход");
 }
 
-void Profile()
-{
-    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-}
-
-void Grow()
-{
-    int size = todos.Length * Growth;
-    Array.Resize(ref todos, size);
-    Array.Resize(ref statuses, size);
-    Array.Resize(ref dates, size);
-}
-
 void Add(string text)
 {
     if (text == "-m" || text == "--multiline" || text == "--multi-line")
@@ -97,11 +77,8 @@ void Add(string text)
         Console.WriteLine("Введите текст задачи");
         return;
     }
-    if (count == todos.Length) Grow();
-    todos[count] = text;
-    statuses[count] = false;
-    dates[count] = DateTime.Now;
-    count++;
+
+    list.Add(new TodoItem(text));
     Console.WriteLine("Задача добавлена");
 }
 
@@ -127,43 +104,12 @@ void View(string options)
         }
     }
     bool all = flags.Contains('a');
-    ShowTable(all || flags.Contains('i'), all || flags.Contains('s'), all || flags.Contains('d'));
-}
-
-void ShowTable(bool showIndex, bool showStatus, bool showDate)
-{
-    if (count == 0)
-    {
-        Console.WriteLine("Список пуст");
-        return;
-    }
-    PrintRow("№", "Задача", "Статус", "Изменена");
-    for (int i = 0; i < count; i++)
-    {
-        string preview = todos[i].Replace('\n', ' ');
-        if (preview.Length > 30) preview = preview[..30] + "...";
-        PrintRow((i + 1).ToString(), preview, State(i), dates[i].ToString("dd.MM.yyyy HH:mm"));
-    }
-
-    void PrintRow(string number, string text, string status, string date)
-    {
-        string row = "";
-        if (showIndex) row += number.PadRight(5);
-        row += text.PadRight(35);
-        if (showStatus) row += status.PadRight(18);
-        if (showDate) row += date;
-        Console.WriteLine(row.TrimEnd());
-    }
-}
-
-string State(int i)
-{
-    return statuses[i] ? "Выполнена" : "Не выполнена";
+    list.View(all || flags.Contains('i'), all || flags.Contains('s'), all || flags.Contains('d'));
 }
 
 int Index(string value)
 {
-    if (int.TryParse(value, out int number) && number >= 1 && number <= count)
+    if (int.TryParse(value, out int number) && number >= 1 && number <= list.Count)
         return number - 1;
     Console.WriteLine("Нет задачи с таким номером");
     return -1;
@@ -172,24 +118,14 @@ int Index(string value)
 void Done(int i)
 {
     if (i < 0) return;
-    statuses[i] = true;
-    dates[i] = DateTime.Now;
+    list.GetItem(i)!.MarkDone();
     Console.WriteLine("Задача выполнена");
 }
 
 void Delete(int i)
 {
     if (i < 0) return;
-    for (int j = i; j < count - 1; j++)
-    {
-        todos[j] = todos[j + 1];
-        statuses[j] = statuses[j + 1];
-        dates[j] = dates[j + 1];
-    }
-    count--;
-    todos[count] = "";
-    statuses[count] = false;
-    dates[count] = default;
+    list.Delete(i);
     Console.WriteLine("Задача удалена");
 }
 
@@ -204,8 +140,8 @@ void Update(string value)
         Console.WriteLine("Введите новый текст");
         return;
     }
-    todos[i] = text;
-    dates[i] = DateTime.Now;
+
+    list.GetItem(i)!.UpdateText(text);
     Console.WriteLine("Текст изменён");
 }
 
@@ -228,4 +164,9 @@ void Read(int i)
     Console.WriteLine(todos[i]);
     Console.WriteLine($"Статус: {State(i)}");
     Console.WriteLine($"Изменена: {dates[i]:dd.MM.yyyy HH:mm}");
+}
+
+void Read(int i)
+{
+    if (i >= 0) Console.WriteLine(list.GetItem(i)!.GetFullInfo());
 }
