@@ -4,7 +4,8 @@ public class HelpCommand : ICommand
     {
         Console.WriteLine("add \"текст\" — добавить задачу, view — список");
         Console.WriteLine("add -m или --multiline — ввод нескольких строк до !end");
-        Console.WriteLine("done N — отметить выполненной");
+        Console.WriteLine("status N значение — изменить статус. Пример: status 1 completed");
+        Console.WriteLine("Статусы: notstarted, inprogress, completed, postponed, failed");
         Console.WriteLine("delete N — удалить задачу");
         Console.WriteLine("update N \"текст\" — изменить задачу");
         Console.WriteLine("view -i (--index), -s (--status), -d (--update-date), -a (--all). Пример: view -is");

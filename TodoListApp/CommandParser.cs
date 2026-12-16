@@ -26,7 +26,7 @@ public static class CommandParser
                 return ParseView(args, todoList);
             case "read":
             case "delete":
-            case "done":
+            case "status":
             case "update":
                 return ParseTask(name, args, todoList);
             default:
@@ -48,9 +48,16 @@ public static class CommandParser
             if (text == "") return Error("Введите новый текст");
             return new UpdateCommand { List = list, Index = index, Text = text };
         }
+        if (name == "status")
+        {
+            if (!Enum.TryParse<TodoStatus>(value, true, out var status) ||
+                !string.Equals(status.ToString(), value, StringComparison.OrdinalIgnoreCase) ||
+                !Enum.IsDefined(status))
+                return Error("Укажите статус: notstarted, inprogress, completed, postponed или failed");
+            return new StatusCommand { List = list, Index = index, Status = status };
+        }
         if (value != "") return Error($"Формат: {name} N");
         if (name == "read") return new ReadCommand { List = list, Index = index };
-        if (name == "done") return new DoneCommand { List = list, Index = index };
         return new DeleteCommand { List = list, Index = index };
     }
 
