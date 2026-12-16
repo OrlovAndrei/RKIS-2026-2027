@@ -8,6 +8,9 @@ namespace TodoListApp
         const char Separator = ' ';
         const char Quote = '"';
 
+        static string[] todos = new string[StartSize];
+        static int todoCount;
+
         static void Main(string[] args)
         {
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
@@ -24,9 +27,6 @@ namespace TodoListApp
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
-
-            var todos = new string[StartSize];
-            int todoCount = 0;
 
             while (true)
             {
