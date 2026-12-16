@@ -38,7 +38,7 @@ public class DoneCommand : TaskCommand
 {
     public override void Execute()
     {
-        List.Done(Index);
+        List.SetStatus(Index, TodoStatus.Completed);
         Console.WriteLine("Задача выполнена");
     }
 }
