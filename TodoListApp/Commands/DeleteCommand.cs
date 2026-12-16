@@ -14,7 +14,7 @@ public sealed class DeleteCommand : ICommand
 
     public void Execute()
     {
-        if (TodoList.GetItem(Index) is null)
+        if (Index < 0 || Index >= TodoList.Count)
         {
             Console.WriteLine("Задачи с таким индексом не существует.");
             return;

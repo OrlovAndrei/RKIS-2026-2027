@@ -11,7 +11,7 @@ public sealed class HelpCommand : ICommand
         Console.WriteLine("add --multiline, --multi-line (-m) - добавить многострочную задачу; завершите ввод строкой !end");
         Console.WriteLine("view [--index (-i)] [--status (-s)] [--update-date (-d)] [--all (-a)] - вывести задачи");
         Console.WriteLine("read <idx> - вывести полную информацию о задаче");
-        Console.WriteLine("done <idx> - отметить задачу выполненной");
+        Console.WriteLine("status <idx> <notstarted|inprogress|completed|postponed|failed> - изменить статус задачи");
         Console.WriteLine("delete <idx> - удалить задачу");
         Console.WriteLine("update <idx> \"новый текст\" - обновить задачу");
         Console.WriteLine("exit - завершить программу");
