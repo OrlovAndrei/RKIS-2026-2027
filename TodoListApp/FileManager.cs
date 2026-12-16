@@ -70,20 +70,35 @@ public static class FileManager
         csv.SetDelimiters(";");
         csv.HasFieldsEnclosedInQuotes = true;
         csv.TrimWhiteSpace = false;
+        string? header = csv.ReadLine();
+        bool oldFormat = header == "Index;Text;IsDone;LastUpdate";
+        if (!oldFormat && header != "Index;Text;Status;LastUpdate")
+            throw new InvalidDataException("Проверьте заголовок todo.csv");
+
         while (!csv.EndOfData)
         {
+            long line = csv.LineNumber;
             string[]? fields = csv.ReadFields();
-            if (fields == null || fields[0] == "Index") continue;
-            if (fields.Length != 4 || !int.TryParse(fields[0], out int index) || index < 0 ||
-                !DateTime.TryParse(fields[3], CultureInfo.InvariantCulture,
-                    DateTimeStyles.RoundtripKind, out DateTime date))
-                throw new InvalidDataException("Проверьте строку задачи в todo.csv");
-            string value = fields[2];
-            if (bool.TryParse(value, out bool completed))
-                value = completed ? "Completed" : "NotStarted";
-            if (!Enum.IsDefined(typeof(TodoStatus), value))
-                throw new InvalidDataException("Неверный статус в todo.csv");
-            TodoStatus status = Enum.Parse<TodoStatus>(value);
+            if (fields == null || fields.Length != 4 ||
+                fields[0] != list.Count.ToString(CultureInfo.InvariantCulture) ||
+                string.IsNullOrWhiteSpace(DecodeText(fields[1])) ||
+                !DateTime.TryParseExact(fields[3], "O", CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind, out DateTime date) || date == default)
+                throw new InvalidDataException($"Ошибка в строке {line} файла todo.csv");
+
+            TodoStatus status;
+            if (oldFormat)
+            {
+                if (!bool.TryParse(fields[2], out bool done))
+                    throw new InvalidDataException($"Неверная отметка в строке {line} файла todo.csv");
+                status = done ? TodoStatus.Completed : TodoStatus.NotStarted;
+            }
+            else
+            {
+                if (!Enum.IsDefined(typeof(TodoStatus), fields[2]))
+                    throw new InvalidDataException($"Неверный статус в строке {line} файла todo.csv");
+                status = Enum.Parse<TodoStatus>(fields[2]);
+            }
             list.Add(new TodoItem(DecodeText(fields[1]), status, date));
         }
         return list;
