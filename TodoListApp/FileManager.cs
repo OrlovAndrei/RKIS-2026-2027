@@ -62,10 +62,17 @@ public static class FileManager
             int end = line.LastIndexOf(';');
             int status = end > 0 ? line.LastIndexOf(';', end - 1) : -1;
             if (start < 0 || status <= start ||
-                !Enum.TryParse<TodoStatus>(line[(status + 1)..end], true, out var state) || !Enum.IsDefined(state) ||
                 !DateTime.TryParse(line[(end + 1)..], CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind, out DateTime updated))
                 throw new InvalidDataException("Ошибка в файле задач.");
+
+            string value = line[(status + 1)..end];
+            // В задании 8 статус хранился как true или false.
+            if (bool.TryParse(value, out bool completed))
+                value = completed ? nameof(TodoStatus.Completed) : nameof(TodoStatus.NotStarted);
+            if (!Enum.GetNames<TodoStatus>().Contains(value, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidDataException("Неизвестный статус задачи.");
+            TodoStatus state = Enum.Parse<TodoStatus>(value, true);
 
             string text = line[(start + 1)..status];
             if (text.Length >= 2 && text.StartsWith('"') && text.EndsWith('"'))
