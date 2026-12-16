@@ -154,14 +154,14 @@ namespace TodoListApp
 
         static void MarkDone(string input)
         {
-            int index = GetIndex(input);
-            if (index == InvalidIndex)
+            TodoItem? item = FindTodo(input);
+            if (item == null)
             {
                 Console.WriteLine("Неверный индекс.");
                 return;
             }
 
-            todos.GetItem(index)?.MarkDone();
+            item.MarkDone();
         }
 
         static void DeleteTodo(string input)
@@ -274,6 +274,14 @@ namespace TodoListApp
                 if (name != "")
                     return name;
             }
+        }
+
+        static TodoItem? FindTodo(string input)
+        {
+            if (!int.TryParse(input, out int index))
+                return null;
+
+            return todos.GetItem(index);
         }
     }
 }
