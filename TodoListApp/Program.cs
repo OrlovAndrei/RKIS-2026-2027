@@ -22,7 +22,10 @@ namespace TodoListApp
                 FileManager.SaveProfile(profile, FileManager.ProfilePath);
             }
 
-            var todos = new TodoList();
+            if (!File.Exists(FileManager.TodoPath))
+                File.WriteAllText(FileManager.TodoPath, "");
+
+            TodoList todos = FileManager.LoadTodos(FileManager.TodoPath);
             while (true)
             {
                 Console.Write("> ");
