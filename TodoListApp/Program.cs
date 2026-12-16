@@ -50,8 +50,7 @@ namespace TodoListApp
                         AddTodo(input);
                         break;
                     case "view":
-                        for (int i = 0; i < todoCount; i++)
-                            Console.WriteLine(todos[i]);
+                        ViewTodos();
                         break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
@@ -98,6 +97,12 @@ namespace TodoListApp
             todos[todoCount] = parts[1];
             todoCount++;
             Console.WriteLine("Задача добавлена.");
+        }
+
+        static void ViewTodos()
+        {
+            for (int i = 0; i < todoCount; i++)
+                Console.WriteLine(todos[i]);
         }
     }
 }
