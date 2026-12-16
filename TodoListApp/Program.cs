@@ -31,7 +31,19 @@ namespace TodoListApp
                 if (input == "")
                     continue;
 
-                Console.WriteLine("Неизвестная команда.");
+                switch (input.Split(' ')[0])
+                {
+                    case "help":
+                        Console.WriteLine("help - список команд");
+                        Console.WriteLine("profile - данные пользователя");
+                        Console.WriteLine("add \"текст задачи\" - добавить задачу");
+                        Console.WriteLine("view - показать задачи");
+                        Console.WriteLine("exit - выйти");
+                        break;
+                    default:
+                        Console.WriteLine("Неизвестная команда. Введите help.");
+                        break;
+                }
             }
         }
     }
