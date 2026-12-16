@@ -36,7 +36,7 @@ while (true)
     {
         ICommand command = CommandParser.Parse(input, todos, profile);
         command.Execute();
-        if (command is AddCommand or DeleteCommand or UpdateCommand or DoneCommand)
+        if (command is AddCommand or DeleteCommand or UpdateCommand or StatusCommand)
             FileManager.SaveTodos(todos, FileManager.TodoPath);
         if (command is ExitCommand) break;
     }

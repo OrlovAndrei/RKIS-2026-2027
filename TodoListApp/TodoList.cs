@@ -12,6 +12,8 @@ public class TodoList
     public void Add(TodoItem item) => items.Add(item);
     public void Delete(int index) => items.RemoveAt(index);
 
+    public void SetStatus(int index, TodoStatus status) => items[index].SetStatus(status);
+
     public void View(bool showIndex, bool showDone, bool showDate)
     {
         void Row(string index, string text, string status, string date)

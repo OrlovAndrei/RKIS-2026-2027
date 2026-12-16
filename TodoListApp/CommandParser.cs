@@ -23,7 +23,16 @@ public static class CommandParser
                 };
             case "read": return new ReadCommand { Todos = todoList, Index = Index(args, todoList) };
             case "delete": return new DeleteCommand { Todos = todoList, Index = Index(args, todoList) };
-            case "done": return new DoneCommand { Todos = todoList, Index = Index(args, todoList) };
+            case "status":
+                string[] fields = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (fields.Length != 2 || !Enum.GetNames<TodoStatus>().Contains(fields[1], StringComparer.OrdinalIgnoreCase))
+                    throw new FormatException("Проверьте индекс и название статуса.");
+                return new StatusCommand
+                {
+                    Todos = todoList,
+                    Index = Index(fields[0], todoList),
+                    Status = Enum.Parse<TodoStatus>(fields[1], true)
+                };
             case "update":
                 string[] values = args.Split(' ', 2);
                 if (values.Length != 2) throw new FormatException("Нужны индекс и текст.");

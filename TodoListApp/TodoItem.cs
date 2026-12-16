@@ -1,9 +1,17 @@
 public class TodoItem
 {
     public string Text { get; private set; }
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
     public DateTime LastUpdate { get; private set; }
-    public string StatusText => IsDone ? "выполнена" : "не выполнена";
+    public string StatusText => Status switch
+    {
+        TodoStatus.NotStarted => "не начато",
+        TodoStatus.InProgress => "в процессе",
+        TodoStatus.Completed => "выполнено",
+        TodoStatus.Postponed => "отложено",
+        TodoStatus.Failed => "провалено",
+        _ => "неизвестно"
+    };
 
     public TodoItem(string text)
     {
@@ -11,15 +19,15 @@ public class TodoItem
         LastUpdate = DateTime.Now;
     }
 
-    public TodoItem(string text, bool done, DateTime updated) : this(text)
+    public TodoItem(string text, TodoStatus status, DateTime updated) : this(text)
     {
-        IsDone = done;
+        Status = status;
         LastUpdate = updated;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 

@@ -7,7 +7,9 @@ add -m или --multiline — ввод до отдельной строки !end
 view — список задач. Флаги можно объединять, например view -is
 -i --index — индекс, -s --status — статус, -d --update-date — дата
 -a --all — все столбцы
-read 0 — полный текст, done 0 — отметить выполнение
+read 0 — полный текст
+status 0 completed — изменить статус
+Статусы: notstarted, inprogress, completed, postponed, failed
 update 0 "текст" — изменить, delete 0 — удалить
 """);
 }
@@ -80,9 +82,10 @@ public class DeleteCommand : ICommand
     public void Execute() => Todos.Delete(Index);
 }
 
-public class DoneCommand : ICommand
+public class StatusCommand : ICommand
 {
     public required TodoList Todos { get; init; }
     public int Index { get; init; }
-    public void Execute() => Todos[Index].MarkDone();
+    public TodoStatus Status { get; init; }
+    public void Execute() => Todos.SetStatus(Index, Status);
 }

@@ -27,12 +27,12 @@ public static class FileManager
 
     public static void SaveTodos(TodoList todos, string filePath)
     {
-        var lines = new List<string> { "Index;Text;IsDone;LastUpdate" };
+        var lines = new List<string> { "Index;Text;Status;LastUpdate" };
         int i = 0;
         foreach (TodoItem item in todos)
         {
             string text = item.Text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\"", "\"\"");
-            lines.Add($"{i++};\"{text}\";{item.IsDone.ToString().ToLowerInvariant()};{item.LastUpdate:O}");
+            lines.Add($"{i++};\"{text}\";{item.Status.ToString()};{item.LastUpdate:O}");
         }
         File.WriteAllLines(filePath, lines);
     }
@@ -48,7 +48,7 @@ public static class FileManager
             int end = line.LastIndexOf(';');
             int status = end > 0 ? line.LastIndexOf(';', end - 1) : -1;
             if (start < 0 || status <= start ||
-                !bool.TryParse(line[(status + 1)..end], out bool done) ||
+                !Enum.TryParse<TodoStatus>(line[(status + 1)..end], true, out var state) || !Enum.IsDefined(state) ||
                 !DateTime.TryParse(line[(end + 1)..], CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind, out DateTime updated))
                 throw new InvalidDataException("Ошибка в файле задач.");
@@ -57,7 +57,7 @@ public static class FileManager
             if (text.Length >= 2 && text.StartsWith('"') && text.EndsWith('"'))
                 text = text[1..^1].Replace("\"\"", "\"");
             text = Regex.Replace(text, @"\\[\\n]", m => m.Value == "\\n" ? "\n" : "\\");
-            todos.Add(new TodoItem(text, done, updated));
+            todos.Add(new TodoItem(text, state, updated));
         }
         return todos;
     }
