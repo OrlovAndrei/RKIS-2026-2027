@@ -59,7 +59,7 @@ namespace TodoListApp
                         AddTodo(arguments);
                         break;
                     case "view":
-                        ViewTodos();
+                        ViewTodos(arguments);
                         break;
                     case "done":
                         MarkDone(arguments);
@@ -132,12 +132,33 @@ namespace TodoListApp
             Console.WriteLine("Задача добавлена.");
         }
 
-        static void ViewTodos()
+        static void ViewTodos(string arguments)
         {
+            string flags = GetFlags(arguments);
+            foreach (char flag in flags)
+            {
+                if (!"isda".Contains(flag))
+                {
+                    Console.WriteLine("Неизвестный флаг view.");
+                    return;
+                }
+            }
+
+            bool all = flags.Contains('a');
+            bool showIndex = all || flags.Contains('i');
+            bool showStatus = all || flags.Contains('s');
+            bool showDate = all || flags.Contains('d');
+
             for (int i = 0; i < todoCount; i++)
             {
-                string status = statuses[i] ? "сделано" : "не сделано";
-                Console.WriteLine(i + " " + todos[i] + " " + status + " " + dates[i]);
+                if (showIndex)
+                    Console.Write(i + " ");
+                Console.Write(todos[i]);
+                if (showStatus)
+                    Console.Write(statuses[i] ? " выполнена" : " не выполнена");
+                if (showDate)
+                    Console.Write($" {dates[i]:dd.MM.yyyy HH:mm:ss}");
+                Console.WriteLine();
             }
         }
 
