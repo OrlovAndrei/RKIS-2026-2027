@@ -40,6 +40,9 @@ namespace TodoListApp
                         Console.WriteLine("view - показать задачи");
                         Console.WriteLine("exit - выйти");
                         break;
+                    case "profile":
+                        Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
+                        break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
                         break;
