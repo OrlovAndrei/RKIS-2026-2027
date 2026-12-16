@@ -1,0 +1,29 @@
+namespace TodoListApp
+{
+    internal class TodoList
+    {
+        private const int StartSize = 2;
+        private const int SizeMultiplier = 2;
+        private TodoItem[] _items = new TodoItem[StartSize];
+        private int _count;
+
+        public void Add(TodoItem item)
+        {
+            if (_count == _items.Length)
+                IncreaseArray(_items, item);
+            else
+                _items[_count] = item;
+
+            _count++;
+        }
+
+        private void IncreaseArray(TodoItem[] items, TodoItem item)
+        {
+            _items = new TodoItem[items.Length * SizeMultiplier];
+            for (int i = 0; i < items.Length; i++)
+                _items[i] = items[i];
+
+            _items[_count] = item;
+        }
+    }
+}
