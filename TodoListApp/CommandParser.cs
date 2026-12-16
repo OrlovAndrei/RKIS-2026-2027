@@ -21,7 +21,9 @@ public static class CommandParser
             case "add":
                 bool multi = args == "-m" || args == "--multiline" || args == "--multi-line";
                 if (!multi && args.StartsWith('-')) return Error("Неизвестный флаг add");
-                return new AddCommand { List = todoList, Multiline = multi, Text = TextOf(args) };
+                string taskText = multi ? "" : TextOf(args);
+                if (!multi && taskText == "") return Error("Формат: add \"текст\"");
+                return new AddCommand { List = todoList, Multiline = multi, Text = taskText };
             case "view":
                 return ParseView(args, todoList);
             case "read":
@@ -45,7 +47,7 @@ public static class CommandParser
         if (name == "update")
         {
             string text = TextOf(value);
-            if (text == "") return Error("Введите новый текст");
+            if (text == "") return Error("Формат: update N \"текст\"");
             return new UpdateCommand { List = list, Index = index, Text = text };
         }
         if (name == "status")
@@ -63,9 +65,9 @@ public static class CommandParser
 
     private static string TextOf(string value)
     {
-        if (value.Length >= 2 && value.StartsWith('"') && value.EndsWith('"'))
-            return value[1..^1].Trim();
-        return value.Trim();
+        if (value.Length < 3 || value[0] != '"' || value[^1] != '"') return "";
+        string text = value[1..^1].Trim();
+        return text.Contains('"') ? "" : text;
     }
 
     private static ICommand Error(string message)

@@ -9,7 +9,7 @@ public class AddCommand : ICommand
         string text = Multiline ? ReadLines() : Text;
         if (string.IsNullOrWhiteSpace(text))
         {
-            Console.WriteLine("Введите текст задачи");
+            Console.WriteLine("Введите текст задачи в двойных кавычках");
             return;
         }
         List.Add(new TodoItem(text));
