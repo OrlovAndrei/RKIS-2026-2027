@@ -25,5 +25,13 @@ namespace TodoListApp
 
             _items[_count] = item;
         }
+
+        public TodoItem? GetItem(int index)
+        {
+            if (index < 0 || index >= _count)
+                return null;
+
+            return _items[index];
+        }
     }
 }
