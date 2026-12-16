@@ -7,6 +7,8 @@ namespace TodoListApp
         private TodoItem[] _items = new TodoItem[StartSize];
         private int _count;
 
+        public int Count => _count;
+
         public void Add(TodoItem item)
         {
             if (_count == _items.Length)
