@@ -32,7 +32,7 @@ while (true)
         {
             case "help": Help(); break;
             case "profile": ShowProfile(); break;
-            case "add": Add(Quoted(argsText)); break;
+            case "add": Add(argsText is "-m" or "--multiline" ? Multiline() : Quoted(argsText)); break;
             case "view": View(); break;
             case "done": Done(Index(argsText)); break;
             case "update":
@@ -115,4 +115,20 @@ void Delete(int index)
     todos[count] = "";
     statuses[count] = false;
     dates[count] = default;
+}
+
+string Multiline()
+{
+    var lines = new List<string>();
+    while (true)
+    {
+        Console.Write("> ");
+        string? line = Console.ReadLine();
+        if (line == null) throw new FormatException("Ввод прерван.");
+        if (line == "!end") break;
+        lines.Add(line);
+    }
+    string text = string.Join("\n", lines);
+    if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Пустая задача.");
+    return text;
 }
