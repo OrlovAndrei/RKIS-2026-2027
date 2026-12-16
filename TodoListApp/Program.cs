@@ -217,5 +217,27 @@ namespace TodoListApp
 
             return argument[1..^1];
         }
+
+        static string GetFlags(string arguments)
+        {
+            string flags = "";
+            foreach (string part in arguments.Split(Separator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                switch (part)
+                {
+                    case "--multiline": flags += "m"; break;
+                    case "--index": flags += "i"; break;
+                    case "--status": flags += "s"; break;
+                    case "--update-date": flags += "d"; break;
+                    case "--all": flags += "a"; break;
+                    default:
+                        if (!part.StartsWith("-") || part.Length == 1 || part.StartsWith("--"))
+                            return "?";
+                        flags += part[1..];
+                        break;
+                }
+            }
+            return flags;
+        }
     }
 }
