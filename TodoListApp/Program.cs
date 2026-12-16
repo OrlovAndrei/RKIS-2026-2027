@@ -63,11 +63,21 @@ namespace TodoListApp
 
         static void ExpandArrays()
         {
-            var larger = new string[todos.Length * SizeMultiplier];
-            for (int i = 0; i < todoCount; i++)
-                larger[i] = todos[i];
+            int size = todos.Length * SizeMultiplier;
+            var newTodos = new string[size];
+            var newStatuses = new bool[size];
+            var newDates = new DateTime[size];
 
-            todos = larger;
+            for (int i = 0; i < todoCount; i++)
+            {
+                newTodos[i] = todos[i];
+                newStatuses[i] = statuses[i];
+                newDates[i] = dates[i];
+            }
+
+            todos = newTodos;
+            statuses = newStatuses;
+            dates = newDates;
         }
 
         static void ShowHelp()
