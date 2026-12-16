@@ -160,13 +160,5 @@ string ReadLines()
 
 void Read(int i)
 {
-    if (i < 0) return;
-    Console.WriteLine(todos[i]);
-    Console.WriteLine($"Статус: {State(i)}");
-    Console.WriteLine($"Изменена: {dates[i]:dd.MM.yyyy HH:mm}");
-}
-
-void Read(int i)
-{
     if (i >= 0) Console.WriteLine(list.GetItem(i)!.GetFullInfo());
 }
