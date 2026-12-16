@@ -179,8 +179,8 @@ namespace TodoListApp
         static void UpdateTodo(string input)
         {
             string[] arguments = input.Split(Separator, 2);
-            int index = GetIndex(arguments[0]);
-            if (index == InvalidIndex)
+            TodoItem? item = FindTodo(arguments[0]);
+            if (item == null)
             {
                 Console.WriteLine("Неверный индекс.");
                 return;
@@ -193,7 +193,7 @@ namespace TodoListApp
                 return;
             }
 
-            todos.GetItem(index)?.UpdateText(text);
+            item.UpdateText(text);
         }
 
         static string GetText(string argument)
