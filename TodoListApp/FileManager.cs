@@ -38,6 +38,22 @@ namespace TodoListApp
             return new Profile(lines[0], lines[1], year);
         }
 
+        public static void SaveTodos(TodoList todos, string filePath)
+        {
+            if (!File.Exists(filePath))
+                File.WriteAllText(filePath, "");
+
+            var lines = new string[todos.Count];
+            for (int i = 0; i < todos.Count; i++)
+            {
+                TodoItem item = todos.GetItem(i)!;
+                string done = item.IsDone ? "true" : "false";
+                lines[i] = $"{i};{EscapeCsv(item.Text)};{done};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
+            }
+
+            File.WriteAllLines(filePath, lines);
+        }
+
         private static string EscapeCsv(string text)
         {
             string escaped = text.Replace("\\", "\\\\").Replace("\"", "\"\"").Replace("\n", "\\n");
