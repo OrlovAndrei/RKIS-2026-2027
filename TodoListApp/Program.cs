@@ -44,7 +44,7 @@ namespace TodoListApp
                         ShowHelp();
                         break;
                     case "profile":
-                        Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
+                        ShowProfile(firstName, lastName, birthYear);
                         break;
                     case "add":
                         string[] parts = input.Split(Quote);
@@ -88,6 +88,11 @@ namespace TodoListApp
             Console.WriteLine("add \"текст задачи\" - добавить задачу");
             Console.WriteLine("view - показать задачи");
             Console.WriteLine("exit - выйти");
+        }
+
+        static void ShowProfile(string? firstName, string? lastName, int birthYear)
+        {
+            Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
         }
     }
 }
