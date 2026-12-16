@@ -56,5 +56,12 @@ namespace TodoListApp
         {
             return $"{Text}\nСтатус: {GetStatusText()}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm:ss}";
         }
+
+        public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        {
+            Text = text;
+            IsDone = isDone;
+            LastUpdate = lastUpdate;
+        }
     }
 }
