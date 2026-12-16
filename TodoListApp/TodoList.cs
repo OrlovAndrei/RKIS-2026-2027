@@ -1,29 +1,16 @@
 public class TodoList
 {
-    private TodoItem[] items = new TodoItem[2];
-    public int Count { get; private set; }
+    private readonly List<TodoItem> items = new();
+    public int Count => items.Count;
+    public TodoItem this[int index] => items[index];
 
-    public TodoItem GetItem(int index) => items[index];
-
-    public void Add(TodoItem item)
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        if (Count == items.Length) IncreaseArray(items, item);
-        else items[Count] = item;
-        Count++;
+        foreach (TodoItem item in items) yield return item;
     }
 
-    private void IncreaseArray(TodoItem[] items, TodoItem item)
-    {
-        Array.Resize(ref items, items.Length * 2);
-        items[Count] = item;
-        this.items = items;
-    }
-
-    public void Delete(int index)
-    {
-        for (int i = index; i < Count - 1; i++) items[i] = items[i + 1];
-        Array.Clear(items, --Count, 1);
-    }
+    public void Add(TodoItem item) => items.Add(item);
+    public void Delete(int index) => items.RemoveAt(index);
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {

@@ -62,7 +62,7 @@ public class ReadCommand : ICommand
 {
     public required TodoList Todos { get; init; }
     public int Index { get; init; }
-    public void Execute() => Console.WriteLine(Todos.GetItem(Index).GetFullInfo());
+    public void Execute() => Console.WriteLine(Todos[Index].GetFullInfo());
 }
 
 public class UpdateCommand : ICommand
@@ -70,7 +70,7 @@ public class UpdateCommand : ICommand
     public required TodoList Todos { get; init; }
     public int Index { get; init; }
     public required string Text { get; init; }
-    public void Execute() => Todos.GetItem(Index).UpdateText(Text);
+    public void Execute() => Todos[Index].UpdateText(Text);
 }
 
 public class DeleteCommand : ICommand
@@ -84,5 +84,5 @@ public class DoneCommand : ICommand
 {
     public required TodoList Todos { get; init; }
     public int Index { get; init; }
-    public void Execute() => Todos.GetItem(Index).MarkDone();
+    public void Execute() => Todos[Index].MarkDone();
 }

@@ -28,11 +28,11 @@ public static class FileManager
     public static void SaveTodos(TodoList todos, string filePath)
     {
         var lines = new List<string> { "Index;Text;IsDone;LastUpdate" };
-        for (int i = 0; i < todos.Count; i++)
+        int i = 0;
+        foreach (TodoItem item in todos)
         {
-            TodoItem item = todos.GetItem(i);
             string text = item.Text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\"", "\"\"");
-            lines.Add($"{i};\"{text}\";{item.IsDone.ToString().ToLowerInvariant()};{item.LastUpdate:O}");
+            lines.Add($"{i++};\"{text}\";{item.IsDone.ToString().ToLowerInvariant()};{item.LastUpdate:O}");
         }
         File.WriteAllLines(filePath, lines);
     }
