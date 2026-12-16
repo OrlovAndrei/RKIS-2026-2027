@@ -59,13 +59,7 @@ namespace TodoListApp
                         }
 
                         if (todoCount == todos.Length)
-                        {
-                            var larger = new string[todos.Length * SizeMultiplier];
-                            for (int i = 0; i < todoCount; i++)
-                                larger[i] = todos[i];
-
-                            todos = larger;
-                        }
+                            ExpandArrays();
 
                         todos[todoCount] = parts[1];
                         todoCount++;
@@ -80,6 +74,15 @@ namespace TodoListApp
                         break;
                 }
             }
+        }
+
+        static void ExpandArrays()
+        {
+            var larger = new string[todos.Length * SizeMultiplier];
+            for (int i = 0; i < todoCount; i++)
+                larger[i] = todos[i];
+
+            todos = larger;
         }
     }
 }
