@@ -13,6 +13,8 @@ namespace TodoListApp
         static DateTime[] dates = new DateTime[StartSize];
         static int todoCount;
 
+        const int InvalidIndex = -1;
+
         static void Main(string[] args)
         {
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
@@ -54,6 +56,9 @@ namespace TodoListApp
                     case "view":
                         ViewTodos();
                         break;
+                    case "done":
+                        MarkDone(input);
+                        break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
                         break;
@@ -86,6 +91,7 @@ namespace TodoListApp
             Console.WriteLine("profile - данные пользователя");
             Console.WriteLine("add \"текст задачи\" - добавить задачу");
             Console.WriteLine("view - показать задачи");
+            Console.WriteLine("done <idx> - отметить выполнение");
             Console.WriteLine("exit - выйти");
         }
 
@@ -125,6 +131,37 @@ namespace TodoListApp
         static bool IsExitCommand(string input)
         {
             return input == "exit";
+        }
+
+        static int GetIndex(string input)
+        {
+            string[] parts = input.Split(Separator);
+            if (parts.Length < 2 || parts[1] == "")
+                return InvalidIndex;
+
+            int index = 0;
+            foreach (char digit in parts[1])
+            {
+                if (digit < '0' || digit > '9' || index > (int.MaxValue - (digit - '0')) / 10)
+                    return InvalidIndex;
+
+                index = index * 10 + (digit - '0');
+            }
+
+            return index < todoCount ? index : InvalidIndex;
+        }
+
+        static void MarkDone(string input)
+        {
+            int index = GetIndex(input);
+            if (index == InvalidIndex)
+            {
+                Console.WriteLine("Неверный индекс.");
+                return;
+            }
+
+            statuses[index] = true;
+            dates[index] = DateTime.Now;
         }
     }
 }
