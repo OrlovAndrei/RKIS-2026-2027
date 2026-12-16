@@ -54,6 +54,37 @@ namespace TodoListApp
             File.WriteAllLines(filePath, lines);
         }
 
+        public static TodoList LoadTodos(string filePath)
+        {
+            var todos = new TodoList();
+            if (!File.Exists(filePath))
+                return todos;
+
+            foreach (string line in File.ReadAllLines(filePath))
+            {
+                int start = line.IndexOf('"');
+                int end = line.LastIndexOf('"');
+                if (start < 2 || end <= start || end + 1 >= line.Length)
+                    continue;
+                if (line[start - 1] != ';' || line[end + 1] != ';')
+                    continue;
+                if (!int.TryParse(line[..(start - 1)], out int index) || index < 0)
+                    continue;
+
+                string[] fields = line[(end + 2)..].Split(';');
+                if (fields.Length != 2 || !bool.TryParse(fields[0], out bool isDone))
+                    continue;
+                if (!DateTime.TryParse(fields[1], out DateTime lastUpdate))
+                    continue;
+
+                string text = UnescapeCsv(line[start..(end + 1)]);
+                if (!string.IsNullOrWhiteSpace(text))
+                    todos.Add(new TodoItem(text, isDone, lastUpdate));
+            }
+
+            return todos;
+        }
+
         private static string EscapeCsv(string text)
         {
             string escaped = text.Replace("\\", "\\\\").Replace("\"", "\"\"").Replace("\n", "\\n");
