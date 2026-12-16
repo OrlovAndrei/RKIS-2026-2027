@@ -54,8 +54,11 @@ namespace TodoListApp
 
                         if (count == todos.Length)
                         {
-                            Console.WriteLine("Массив заполнен.");
-                            break;
+                            var larger = new string[todos.Length * 2];
+                            for (int i = 0; i < count; i++)
+                                larger[i] = todos[i];
+
+                            todos = larger;
                         }
 
                         todos[count] = parts[1];
