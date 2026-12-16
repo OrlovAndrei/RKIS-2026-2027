@@ -40,6 +40,7 @@ while (true)
                 if (values.Length != 2) throw new FormatException("Нужны индекс и текст.");
                 Update(Index(values[0]), Quoted(values[1].Trim()));
                 break;
+            case "delete": Delete(Index(argsText)); break;
             default: Console.WriteLine("Неизвестная команда."); break;
         }
     }
@@ -49,7 +50,7 @@ while (true)
     }
 }
 
-void Help() => Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, done — выполнить, update — изменить, exit — выход");
+void Help() => Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, done — выполнить, update — изменить, delete — удалить, exit — выход");
 void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {year}");
 
 string Quoted(string text)
@@ -100,4 +101,18 @@ void Update(int index, string text)
 {
     todos[index] = text;
     dates[index] = DateTime.Now;
+}
+
+void Delete(int index)
+{
+    for (int i = index; i < count - 1; i++)
+    {
+        todos[i] = todos[i + 1];
+        statuses[i] = statuses[i + 1];
+        dates[i] = dates[i + 1];
+    }
+    count--;
+    todos[count] = "";
+    statuses[count] = false;
+    dates[count] = default;
 }
