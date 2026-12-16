@@ -14,11 +14,12 @@ public static class FileManager
 
     public static void SaveProfile(Profile profile, string filePath)
     {
-        File.WriteAllLines(filePath, [profile.FirstName, profile.LastName, profile.BirthYear.ToString()]);
+        WriteLines(filePath, [profile.FirstName, profile.LastName, profile.BirthYear.ToString()]);
     }
 
     public static Profile LoadProfile(string filePath)
     {
+        if (!File.Exists(filePath)) throw new FileNotFoundException("Профиль не найден.", filePath);
         string[] fields = File.ReadAllLines(filePath);
         if (fields.Length != 3 || !int.TryParse(fields[2], out int year))
             throw new InvalidDataException("Проверьте профиль.");
@@ -34,7 +35,20 @@ public static class FileManager
             string text = item.Text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\"", "\"\"");
             lines.Add($"{i++};\"{text}\";{item.Status.ToString()};{item.LastUpdate:O}");
         }
-        File.WriteAllLines(filePath, lines);
+        WriteLines(filePath, lines.ToArray());
+    }
+
+    private static void WriteLines(string filePath, string[] lines)
+    {
+        if (!File.Exists(filePath))
+        {
+            File.WriteAllLines(filePath, lines);
+            return;
+        }
+
+        string tempPath = filePath + ".tmp";
+        File.WriteAllLines(tempPath, lines);
+        File.Move(tempPath, filePath, true);
     }
 
     public static TodoList LoadTodos(string filePath)
