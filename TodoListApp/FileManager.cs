@@ -20,5 +20,20 @@ namespace TodoListApp
             string[] lines = { profile.FirstName, profile.LastName, profile.BirthYear.ToString() };
             File.WriteAllLines(filePath, lines);
         }
+
+        public static Profile? LoadProfile(string filePath)
+        {
+            if (!File.Exists(filePath))
+                return null;
+
+            string[] lines = File.ReadAllLines(filePath);
+            if (lines.Length != 3 || string.IsNullOrWhiteSpace(lines[0]) || string.IsNullOrWhiteSpace(lines[1]))
+                return null;
+
+            if (!int.TryParse(lines[2], out int year) || year <= 0 || year > DateTime.Now.Year)
+                return null;
+
+            return new Profile(lines[0], lines[1], year);
+        }
     }
 }
