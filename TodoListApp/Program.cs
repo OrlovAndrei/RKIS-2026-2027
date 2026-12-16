@@ -16,10 +16,10 @@ namespace TodoListApp
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
 
             Console.Write("Введите имя: ");
-            var firstName = Console.ReadLine();
+            string firstName = Console.ReadLine() ?? "";
 
             Console.Write("Введите фамилию: ");
-            var lastName = Console.ReadLine();
+            string lastName = Console.ReadLine() ?? "";
 
             Console.Write("Введите год рождения: ");
             var yearInput = Console.ReadLine();
@@ -77,7 +77,7 @@ namespace TodoListApp
             Console.WriteLine("exit - выйти");
         }
 
-        static void ShowProfile(string? firstName, string? lastName, int birthYear)
+        static void ShowProfile(string firstName, string lastName, int birthYear)
         {
             Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
         }
