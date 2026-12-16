@@ -32,6 +32,7 @@ while (true)
         case "done": Done(Index(argsText)); break;
         case "delete": Delete(Index(argsText)); break;
         case "update": Update(argsText); break;
+        case "read": Read(Index(argsText)); break;
         default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
 }
@@ -68,6 +69,7 @@ void Help()
     Console.WriteLine("delete N — удалить задачу");
     Console.WriteLine("update N \"текст\" — изменить задачу");
     Console.WriteLine("view -i (--index), -s (--status), -d (--update-date), -a (--all). Пример: view -is");
+    Console.WriteLine("read N — полный текст, статус и дата");
     Console.WriteLine("profile — профиль, help — справка, exit — выход");
 }
 
@@ -218,4 +220,12 @@ string ReadLines()
         lines.Add(line);
     }
     return string.Join("\n", lines);
+}
+
+void Read(int i)
+{
+    if (i < 0) return;
+    Console.WriteLine(todos[i]);
+    Console.WriteLine($"Статус: {State(i)}");
+    Console.WriteLine($"Изменена: {dates[i]:dd.MM.yyyy HH:mm}");
 }
