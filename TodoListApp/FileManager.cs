@@ -43,12 +43,11 @@ namespace TodoListApp
             if (!File.Exists(filePath))
                 File.WriteAllText(filePath, "");
 
-            var lines = new string[todos.Count];
-            for (int i = 0; i < todos.Count; i++)
+            var lines = new List<string>();
+            foreach (TodoItem item in todos)
             {
-                TodoItem item = todos[i]!;
                 string done = item.IsDone ? "true" : "false";
-                lines[i] = $"{i};{EscapeCsv(item.Text)};{done};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
+                lines.Add($"{lines.Count};{EscapeCsv(item.Text)};{done};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}");
             }
 
             File.WriteAllLines(filePath, lines);
