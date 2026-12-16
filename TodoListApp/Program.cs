@@ -2,19 +2,45 @@ Console.InputEncoding = System.Text.Encoding.UTF8;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Работу выполнил Балтабаев, группа ИСИТ-2122");
 
-TodoList list = new TodoList();
-Profile profile = new Profile(ReadName("Имя"), ReadName("Фамилия"), ReadYear());
-Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-Console.WriteLine("Для справки введите help.");
-
-while (true)
+try
 {
-    Console.Write("> ");
-    string? input = Console.ReadLine();
-    if (input == null) break;
-    ICommand command = CommandParser.Parse(input, list, profile);
-    command.Execute();
-    if (command is ExitCommand) break;
+    string data = Path.Combine(AppContext.BaseDirectory, "data");
+    FileManager.EnsureDataDirectory(data);
+    string profilePath = Path.Combine(data, "profile.txt");
+    string todoPath = Path.Combine(data, "todo.csv");
+
+    Profile? profile = FileManager.LoadProfile(profilePath);
+    if (profile == null)
+    {
+        profile = new Profile(ReadName("Имя"), ReadName("Фамилия"), ReadYear());
+        FileManager.SaveProfile(profile, profilePath);
+        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
+    }
+    else
+    {
+        Console.WriteLine($"С возвращением, {profile.FirstName}!");
+    }
+
+    TodoList list = FileManager.LoadTodos(todoPath);
+    list.FilePath = todoPath;
+    if (!File.Exists(todoPath)) list.Save();
+    Console.WriteLine("Для справки введите help.");
+
+    while (true)
+    {
+        Console.Write("> ");
+        string? input = Console.ReadLine();
+        if (input == null) break;
+        ICommand command = CommandParser.Parse(input, list, profile);
+        command.Execute();
+        if (command is ExitCommand) break;
+    }
+}
+catch (Exception error) when (error is IOException or UnauthorizedAccessException
+    or InvalidDataException or Microsoft.VisualBasic.FileIO.MalformedLineException)
+{
+    Console.WriteLine("Ошибка при работе с данными: " + error.Message);
+    Environment.ExitCode = 1;
 }
 
 string ReadName(string label)
