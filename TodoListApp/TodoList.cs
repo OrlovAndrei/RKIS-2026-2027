@@ -43,9 +43,9 @@ public class TodoList : IEnumerable<TodoItem>
         Save();
     }
 
-    public void Done(int index)
+    public void SetStatus(int index, TodoStatus status)
     {
-        items[index].MarkDone();
+        items[index].SetStatus(status);
         Save();
     }
 

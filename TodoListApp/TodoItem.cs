@@ -3,9 +3,24 @@ public class TodoItem
     private const int PreviewLength = 30;
 
     public string Text { get; private set; }
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; } = TodoStatus.NotStarted;
     public DateTime LastUpdate { get; private set; }
-    public string StatusText => IsDone ? "Выполнена" : "Не выполнена";
+
+    public string StatusText
+    {
+        get
+        {
+            switch (Status)
+            {
+                case TodoStatus.NotStarted: return "Не начата";
+                case TodoStatus.InProgress: return "В процессе";
+                case TodoStatus.Completed: return "Выполнена";
+                case TodoStatus.Postponed: return "Отложена";
+                case TodoStatus.Failed: return "Провалена";
+                default: return "Неизвестно";
+            }
+        }
+    }
 
     public TodoItem(string text)
     {
@@ -13,16 +28,16 @@ public class TodoItem
         LastUpdate = DateTime.Now;
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         Text = text;
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 

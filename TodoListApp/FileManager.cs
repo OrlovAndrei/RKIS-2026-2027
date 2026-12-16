@@ -30,12 +30,12 @@ public static class FileManager
 
     public static void SaveTodos(TodoList todos, string filePath)
     {
-        var lines = new List<string> { "Index;Text;IsDone;LastUpdate" };
+        var lines = new List<string> { "Index;Text;Status;LastUpdate" };
         int i = 0;
         foreach (TodoItem item in todos)
         {
             string text = item.Text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\"", "\"\"");
-            lines.Add($"{i};\"{text}\";{item.IsDone};{item.LastUpdate:O}");
+            lines.Add($"{i};\"{text}\";{item.Status.ToString()};{item.LastUpdate:O}");
             i++;
         }
         string temp = filePath + ".tmp";
@@ -78,9 +78,13 @@ public static class FileManager
                 !DateTime.TryParse(fields[3], CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind, out DateTime date))
                 throw new InvalidDataException("Проверьте строку задачи в todo.csv");
-            if (!bool.TryParse(fields[2], out bool done))
-                throw new InvalidDataException("Неверная отметка выполнения в todo.csv");
-            list.Add(new TodoItem(DecodeText(fields[1]), done, date));
+            string value = fields[2];
+            if (bool.TryParse(value, out bool completed))
+                value = completed ? "Completed" : "NotStarted";
+            if (!Enum.IsDefined(typeof(TodoStatus), value))
+                throw new InvalidDataException("Неверный статус в todo.csv");
+            TodoStatus status = Enum.Parse<TodoStatus>(value);
+            list.Add(new TodoItem(DecodeText(fields[1]), status, date));
         }
         return list;
     }
