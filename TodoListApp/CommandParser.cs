@@ -36,6 +36,7 @@ namespace TodoListApp
                 case "read":
                 case "done":
                 case "delete":
+                case "status":
                 case "update":
                     return ParseTask(name, arguments, todoList);
                 default:
@@ -66,6 +67,19 @@ namespace TodoListApp
             string[] parts = arguments.Split(Separator, 2);
             if (!int.TryParse(parts[0], out int index))
                 return new ErrorCommand("Неверный индекс.");
+
+            if (name == "status")
+            {
+                string value = parts.Length == 2 ? parts[1].Trim() : "";
+                if (!Enum.TryParse(value, true, out TodoStatus status) ||
+                    status.ToString().ToLowerInvariant() != value.ToLowerInvariant() ||
+                    !Enum.IsDefined(typeof(TodoStatus), status))
+                {
+                    return new ErrorCommand("Неверный статус. Введите help.");
+                }
+
+                return new StatusCommand(todoList) { Index = index, Status = status };
+            }
 
             if (name == "update")
             {
