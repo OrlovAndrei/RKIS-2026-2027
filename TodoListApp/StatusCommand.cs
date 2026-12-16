@@ -14,7 +14,9 @@ namespace TodoListApp
             TodoItem item = TodoList?.GetItem(Index);
             if (item != null)
             {
+                _oldStatus = item.Status;
                 item.SetStatus(NewStatus);
+                TodoList.NotifyStatusChanged(item);
                 Console.WriteLine($"Статус задачи {Index} изменен на {NewStatus}.");
             }
             else
@@ -23,7 +25,7 @@ namespace TodoListApp
             }
         }
 
-         public void Unexecute()
+        public void Unexecute()
         {
             TodoItem item = TodoList?.GetItem(Index);
             if (item != null) item.SetStatus(_oldStatus);
