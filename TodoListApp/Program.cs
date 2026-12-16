@@ -255,14 +255,14 @@ namespace TodoListApp
 
         static void ReadTodo(string input)
         {
-            int index = GetIndex(input);
-            if (index == InvalidIndex)
+            TodoItem? item = FindTodo(input);
+            if (item == null)
             {
                 Console.WriteLine("Неверный индекс.");
                 return;
             }
 
-            Console.WriteLine(todos.GetItem(index)?.GetFullInfo());
+            Console.WriteLine(item.GetFullInfo());
         }
 
         static string? ReadName(string prompt)
