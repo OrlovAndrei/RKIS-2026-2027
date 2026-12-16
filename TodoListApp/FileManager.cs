@@ -27,4 +27,60 @@ public static class FileManager
             throw new InvalidDataException("Проверьте содержимое profile.txt");
         return new Profile(lines[0], lines[1], year);
     }
+
+    public static void SaveTodos(TodoList todos, string filePath)
+    {
+        var lines = new List<string> { "Index;Text;IsDone;LastUpdate" };
+        for (int i = 0; i < todos.Count; i++)
+        {
+            TodoItem item = todos.GetItem(i)!;
+            string text = item.Text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\"", "\"\"");
+            lines.Add($"{i};\"{text}\";{item.IsDone};{item.LastUpdate:O}");
+        }
+        string temp = filePath + ".tmp";
+        File.WriteAllLines(temp, lines);
+        File.Move(temp, filePath, true);
+    }
+
+    private static string DecodeText(string value)
+    {
+        var result = new StringBuilder();
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (value[i] == '\\' && i + 1 < value.Length)
+            {
+                if (value[i + 1] == 'n' || value[i + 1] == '\\')
+                {
+                    i++;
+                    result.Append(value[i] == 'n' ? '\n' : '\\');
+                    continue;
+                }
+            }
+            result.Append(value[i]);
+        }
+        return result.ToString();
+    }
+
+    public static TodoList LoadTodos(string filePath)
+    {
+        var list = new TodoList();
+        if (!File.Exists(filePath)) return list;
+        using var csv = new TextFieldParser(filePath, Encoding.UTF8);
+        csv.SetDelimiters(";");
+        csv.HasFieldsEnclosedInQuotes = true;
+        csv.TrimWhiteSpace = false;
+        while (!csv.EndOfData)
+        {
+            string[]? fields = csv.ReadFields();
+            if (fields == null || fields[0] == "Index") continue;
+            if (fields.Length != 4 || !int.TryParse(fields[0], out int index) || index < 0 ||
+                !DateTime.TryParse(fields[3], CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind, out DateTime date))
+                throw new InvalidDataException("Проверьте строку задачи в todo.csv");
+            if (!bool.TryParse(fields[2], out bool done))
+                throw new InvalidDataException("Неверная отметка выполнения в todo.csv");
+            list.Add(new TodoItem(DecodeText(fields[1]), done, date));
+        }
+        return list;
+    }
 }
