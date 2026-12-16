@@ -63,6 +63,11 @@ namespace TodoListApp
 
             LoadCurrentNotes(dataDir);
 
+            AppInfo.Todos.OnTodoAdded += item => SaveCurrentNotes(dataDir);
+            AppInfo.Todos.OnTodoDeleted += item => SaveCurrentNotes(dataDir);
+            AppInfo.Todos.OnTodoUpdated += item => SaveCurrentNotes(dataDir);
+            AppInfo.Todos.OnStatusChanged += item => SaveCurrentNotes(dataDir);
+
             Console.WriteLine("\nДля списка команд введите 'help'\n");
 
             while (true)
@@ -82,7 +87,6 @@ namespace TodoListApp
                         AppInfo.UndoStack.Push(command);
                         AppInfo.RedoStack.Clear();
 
-                        SaveCurrentNotes(dataDir);
                     }
 
                     if (command is ExitCommand) break;
