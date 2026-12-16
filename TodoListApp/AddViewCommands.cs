@@ -6,7 +6,8 @@ public class AddCommand : ICommand
 
     public void Execute()
     {
-        string text = Multiline ? ReadLines() : Text;
+        string? text = Multiline ? ReadLines() : Text;
+        if (text == null) return;
         if (string.IsNullOrWhiteSpace(text))
         {
             Console.WriteLine("Введите текст задачи в двойных кавычках");
@@ -16,14 +17,19 @@ public class AddCommand : ICommand
         Console.WriteLine($"Задача №{List.Count} добавлена");
     }
 
-    private string ReadLines()
+    private string? ReadLines()
     {
         Console.WriteLine("Вводите текст. Для завершения введите !end на отдельной строке.");
         var lines = new List<string>();
         while (true)
         {
             string? line = Console.ReadLine();
-            if (line == null || line == "!end") break;
+            if (line == null)
+            {
+                Console.WriteLine("Ввод прерван. Задача не добавлена.");
+                return null;
+            }
+            if (line.Trim() == "!end") break;
             lines.Add(line);
         }
         return string.Join("\n", lines);
