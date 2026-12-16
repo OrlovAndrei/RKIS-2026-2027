@@ -11,6 +11,7 @@ namespace TodoListApp
 
         public void Execute()
         {
+            FileManager.SaveProfile(Profile, FileManager.ProfilePath);
             Console.WriteLine(Profile.GetInfo());
         }
     }
