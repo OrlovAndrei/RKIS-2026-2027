@@ -51,5 +51,10 @@ namespace TodoListApp
         {
             return IsDone ? "выполнена" : "не выполнена";
         }
+
+        public string GetFullInfo()
+        {
+            return $"{Text}\nСтатус: {GetStatusText()}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm:ss}";
+        }
     }
 }
