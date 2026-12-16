@@ -11,17 +11,20 @@ namespace TodoListApp
             _items.Add(item);
         }
 
-        public TodoItem? GetItem(int index)
+        public TodoItem? this[int index]
         {
-            if (index < 0 || index >= Count)
-                return null;
+            get
+            {
+                if (index < 0 || index >= Count)
+                    return null;
 
-            return _items[index];
+                return _items[index];
+            }
         }
 
         public void Delete(int index)
         {
-            if (GetItem(index) == null)
+            if (this[index] == null)
                 return;
 
             _items.RemoveAt(index);

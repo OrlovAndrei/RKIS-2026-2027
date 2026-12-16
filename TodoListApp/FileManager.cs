@@ -46,7 +46,7 @@ namespace TodoListApp
             var lines = new string[todos.Count];
             for (int i = 0; i < todos.Count; i++)
             {
-                TodoItem item = todos.GetItem(i)!;
+                TodoItem item = todos[i]!;
                 string done = item.IsDone ? "true" : "false";
                 lines[i] = $"{i};{EscapeCsv(item.Text)};{done};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}";
             }

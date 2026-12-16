@@ -13,7 +13,7 @@ namespace TodoListApp
 
         public void Execute()
         {
-            TodoItem? item = TodoList.GetItem(Index);
+            TodoItem? item = TodoList[Index];
             if (item == null)
             {
                 Console.WriteLine("Неверный индекс.");
