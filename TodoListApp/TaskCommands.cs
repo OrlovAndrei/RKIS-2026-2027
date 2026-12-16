@@ -33,12 +33,3 @@ public class DeleteCommand : TaskCommand
         Console.WriteLine("Задача удалена");
     }
 }
-
-public class DoneCommand : TaskCommand
-{
-    public override void Execute()
-    {
-        List.SetStatus(Index, TodoStatus.Completed);
-        Console.WriteLine("Задача выполнена");
-    }
-}
