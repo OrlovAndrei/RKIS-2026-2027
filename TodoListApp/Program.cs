@@ -62,6 +62,9 @@ namespace TodoListApp
                     case "delete":
                         DeleteTodo(input);
                         break;
+                    case "update":
+                        UpdateTodo(input);
+                        break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
                         break;
@@ -96,6 +99,7 @@ namespace TodoListApp
             Console.WriteLine("view - показать задачи");
             Console.WriteLine("done <idx> - отметить выполнение");
             Console.WriteLine("delete <idx> - удалить задачу");
+            Console.WriteLine("update <idx> \"текст\" - изменить задачу");
             Console.WriteLine("exit - выйти");
         }
 
@@ -188,6 +192,26 @@ namespace TodoListApp
             todos[todoCount] = "";
             statuses[todoCount] = false;
             dates[todoCount] = DateTime.MinValue;
+        }
+
+        static void UpdateTodo(string input)
+        {
+            int index = GetIndex(input);
+            if (index == InvalidIndex)
+            {
+                Console.WriteLine("Неверный индекс.");
+                return;
+            }
+
+            string[] parts = input.Split(Quote);
+            if (parts.Length != QuotedPartCount || parts[1] == "" || parts[2] != "")
+            {
+                Console.WriteLine("Формат: update <idx> \"текст\"");
+                return;
+            }
+
+            todos[index] = parts[1];
+            dates[index] = DateTime.Now;
         }
     }
 }
