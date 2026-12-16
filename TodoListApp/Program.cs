@@ -6,6 +6,8 @@ Console.WriteLine("Работу выполнил Балтабаев, групп�
 const int StartSize = 2;
 const int Growth = 2;
 string[] todos = new string[StartSize];
+bool[] statuses = new bool[StartSize];
+DateTime[] dates = new DateTime[StartSize];
 int count = 0;
 string firstName = ReadName("Имя");
 string lastName = ReadName("Фамилия");
@@ -70,6 +72,8 @@ void Grow()
 {
     int size = todos.Length * Growth;
     Array.Resize(ref todos, size);
+    Array.Resize(ref statuses, size);
+    Array.Resize(ref dates, size);
 }
 
 void Add(string text)
@@ -82,6 +86,8 @@ void Add(string text)
     }
     if (count == todos.Length) Grow();
     todos[count] = text;
+    statuses[count] = false;
+    dates[count] = DateTime.Now;
     count++;
     Console.WriteLine("Задача добавлена");
 }
@@ -89,5 +95,19 @@ void Add(string text)
 void View()
 {
     for (int i = 0; i < count; i++)
-        Console.WriteLine(todos[i]);
+        Console.WriteLine($"{i + 1} {todos[i]} {State(i)} {dates[i]:dd.MM.yyyy HH:mm}");
+
+}
+
+string State(int i)
+{
+    return statuses[i] ? "Выполнена" : "Не выполнена";
+}
+
+int Index(string value)
+{
+    if (int.TryParse(value, out int number) && number >= 1 && number <= count)
+        return number - 1;
+    Console.WriteLine("Нет задачи с таким номером");
+    return -1;
 }
