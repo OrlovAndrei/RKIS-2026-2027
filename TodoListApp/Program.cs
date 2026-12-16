@@ -115,7 +115,7 @@ namespace TodoListApp
 
         static void AddTodo(string input)
         {
-            string text = GetText(input);
+            string text = GetFlags(input) == "m" ? ReadMultiline() : GetText(input);
             if (string.IsNullOrWhiteSpace(text))
             {
                 Console.WriteLine("Формат: add \"текст задачи\"");
@@ -238,6 +238,29 @@ namespace TodoListApp
                 }
             }
             return flags;
+        }
+
+        static string ReadMultiline()
+        {
+            Console.WriteLine("Для завершения введите !end на отдельной строке.");
+            var text = new StringBuilder();
+            while (true)
+            {
+                Console.Write("> ");
+                string? line = Console.ReadLine();
+                if (line == null)
+                    return "";
+                if (line == "!end")
+                    break;
+
+                text.Append(line);
+                text.Append('\n');
+            }
+
+            if (text.Length > 0)
+                text.Length--;
+
+            return text.ToString();
         }
     }
 }
