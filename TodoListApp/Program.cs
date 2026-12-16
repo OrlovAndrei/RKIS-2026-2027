@@ -39,14 +39,16 @@ namespace TodoListApp
             while (true)
             {
                 Console.Write("> ");
-                var input = Console.ReadLine();
+                var input = Console.ReadLine()?.Trim();
                 if (input == null || IsExitCommand(input))
                     break;
 
                 if (input == "")
                     continue;
 
-                switch (input.Split(Separator)[0])
+                string[] command = input.Split(Separator, 2);
+                string arguments = command.Length == 2 ? command[1].Trim() : "";
+                switch (command[0])
                 {
                     case "help":
                         ShowHelp();
@@ -55,19 +57,19 @@ namespace TodoListApp
                         ShowProfile(firstName, lastName, birthYear);
                         break;
                     case "add":
-                        AddTodo(input);
+                        AddTodo(arguments);
                         break;
                     case "view":
                         ViewTodos();
                         break;
                     case "done":
-                        MarkDone(input);
+                        MarkDone(arguments);
                         break;
                     case "delete":
-                        DeleteTodo(input);
+                        DeleteTodo(arguments);
                         break;
                     case "update":
-                        UpdateTodo(input);
+                        UpdateTodo(arguments);
                         break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
@@ -115,7 +117,7 @@ namespace TodoListApp
         static void AddTodo(string input)
         {
             string[] parts = input.Split(Quote);
-            if (parts.Length != QuotedPartCount || parts[0] != "add " || parts[1] == "" || parts[2] != "")
+            if (parts.Length != QuotedPartCount || parts[0] != "" || parts[1] == "" || parts[2] != "")
             {
                 Console.WriteLine("Формат: add \"текст задачи\"");
                 return;
@@ -147,20 +149,10 @@ namespace TodoListApp
 
         static int GetIndex(string input)
         {
-            string[] parts = input.Split(Separator);
-            if (parts.Length < 2 || parts[1] == "")
+            if (!int.TryParse(input, out int index) || index < 0 || index >= todoCount)
                 return InvalidIndex;
 
-            int index = 0;
-            foreach (char digit in parts[1])
-            {
-                if (digit < '0' || digit > '9' || index > (int.MaxValue - (digit - '0')) / 10)
-                    return InvalidIndex;
-
-                index = index * 10 + (digit - '0');
-            }
-
-            return index < todoCount ? index : InvalidIndex;
+            return index;
         }
 
         static void MarkDone(string input)
@@ -200,15 +192,16 @@ namespace TodoListApp
 
         static void UpdateTodo(string input)
         {
-            int index = GetIndex(input);
+            string[] arguments = input.Split(Separator, 2);
+            int index = GetIndex(arguments[0]);
             if (index == InvalidIndex)
             {
                 Console.WriteLine("Неверный индекс.");
                 return;
             }
 
-            string[] parts = input.Split(Quote);
-            if (parts.Length != QuotedPartCount || parts[1] == "" || parts[2] != "")
+            string[] parts = arguments.Length == 2 ? arguments[1].Trim().Split(Quote) : new string[0];
+            if (parts.Length != QuotedPartCount || parts[0] != "" || parts[1] == "" || parts[2] != "")
             {
                 Console.WriteLine("Формат: update <idx> \"текст\"");
                 return;
