@@ -11,5 +11,14 @@ namespace TodoListApp
             if (!Directory.Exists(dirPath))
                 Directory.CreateDirectory(dirPath);
         }
+
+        public static void SaveProfile(Profile profile, string filePath)
+        {
+            if (!File.Exists(filePath))
+                File.WriteAllText(filePath, "");
+
+            string[] lines = { profile.FirstName, profile.LastName, profile.BirthYear.ToString() };
+            File.WriteAllLines(filePath, lines);
+        }
     }
 }
