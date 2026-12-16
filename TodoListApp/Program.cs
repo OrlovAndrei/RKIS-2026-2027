@@ -30,6 +30,7 @@ while (true)
         case "add": Add(argsText); break;
         case "view": View(); break;
         case "done": Done(Index(argsText)); break;
+        case "delete": Delete(Index(argsText)); break;
         default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
 }
@@ -62,6 +63,7 @@ void Help()
 {
     Console.WriteLine("add \"текст\" — добавить задачу, view — список");
     Console.WriteLine("done N — отметить выполненной");
+    Console.WriteLine("delete N — удалить задачу");
     Console.WriteLine("profile — профиль, help — справка, exit — выход");
 }
 
@@ -120,4 +122,20 @@ void Done(int i)
     statuses[i] = true;
     dates[i] = DateTime.Now;
     Console.WriteLine("Задача выполнена");
+}
+
+void Delete(int i)
+{
+    if (i < 0) return;
+    for (int j = i; j < count - 1; j++)
+    {
+        todos[j] = todos[j + 1];
+        statuses[j] = statuses[j + 1];
+        dates[j] = dates[j + 1];
+    }
+    count--;
+    todos[count] = "";
+    statuses[count] = false;
+    dates[count] = default;
+    Console.WriteLine("Задача удалена");
 }
