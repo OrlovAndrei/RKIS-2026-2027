@@ -207,9 +207,6 @@ namespace TodoListApp
                     case "--status": flags += "s"; break;
                     case "--update-date": flags += "d"; break;
                     case "--all": flags += "a"; break;
-                    case "read":
-                        ReadTodo(arguments);
-                        break;
                     default:
                         if (!part.StartsWith("-") || part.Length == 1 || part.StartsWith("--"))
                             return "?";
