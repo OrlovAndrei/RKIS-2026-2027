@@ -32,14 +32,14 @@ namespace TodoListApp
             return GetShortInfo(true, true);
         }
 
-        public string GetShortInfo(bool showDone, bool showDate)
+        public string GetShortInfo(bool showStatus, bool showDate)
         {
             string preview = Text.Replace('\n', ' ').Replace('\t', ' ');
             if (preview.Length > PreviewLength)
                 preview = preview[..PreviewLength] + "...";
 
             string result = $"{preview,-33}";
-            if (showDone)
+            if (showStatus)
                 result += $" | {GetStatusText(),-12}";
             if (showDate)
                 result += $" | {LastUpdate:dd.MM.yyyy HH:mm:ss}";
@@ -49,7 +49,15 @@ namespace TodoListApp
 
         private string GetStatusText()
         {
-            return Status == TodoStatus.Completed ? "выполнена" : "не выполнена";
+            switch (Status)
+            {
+                case TodoStatus.NotStarted: return "не начато";
+                case TodoStatus.InProgress: return "в процессе";
+                case TodoStatus.Completed: return "выполнено";
+                case TodoStatus.Postponed: return "отложено";
+                case TodoStatus.Failed: return "провалено";
+                default: return "неизвестно";
+            }
         }
 
         public string GetFullInfo()

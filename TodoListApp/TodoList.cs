@@ -32,14 +32,14 @@ namespace TodoListApp
             _items.RemoveAt(index);
         }
 
-        public void View(bool showIndex, bool showDone, bool showDate)
+        public void View(bool showIndex, bool showStatus, bool showDate)
         {
             for (int i = 0; i < Count; i++)
             {
                 if (showIndex)
                     Console.Write($"{i,5} | ");
 
-                Console.WriteLine(_items[i].GetShortInfo(showDone, showDate));
+                Console.WriteLine(_items[i].GetShortInfo(showStatus, showDate));
             }
         }
 
