@@ -1,6 +1,8 @@
+using System.Collections;
+
 namespace TodoListApp
 {
-    internal class TodoList
+    internal class TodoList : IEnumerable<TodoItem>
     {
         private readonly List<TodoItem> _items = new List<TodoItem>();
 
@@ -39,6 +41,17 @@ namespace TodoListApp
 
                 Console.WriteLine(_items[i].GetShortInfo(showDone, showDate));
             }
+        }
+
+        public IEnumerator<TodoItem> GetEnumerator()
+        {
+            foreach (TodoItem item in _items)
+                yield return item;
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }
