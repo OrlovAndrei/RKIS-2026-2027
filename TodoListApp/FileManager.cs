@@ -33,24 +33,22 @@ namespace TodoListApp
             return null;
         }
 
-        public static void SaveTodos(TodoList todos, string filePath)
+                public static void SaveTodos(TodoList todos, string filePath)
         {
             var lines = new List<string>();
-            lines.Add("Index;Text;IsDone;LastUpdate"); // Заголовок
+            lines.Add("Index;Text;IsDone;LastUpdate");
 
-            for (int i = 0; i < todos.Count; i++)
+            int index = 0;
+            foreach (TodoItem item in todos)
             {
-                TodoItem item = todos.GetItem(i);
-                if (item == null) continue;
-
-                
                 string text = item.Text.Replace("\n", "\\n");
                 if (text.Contains(";") || text.Contains("\"") || text.Contains("\\n"))
                 {
                     text = "\"" + text.Replace("\"", "\"\"") + "\"";
                 }
 
-                lines.Add($"{i};{text};{item.IsDone};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}");
+                lines.Add($"{index};{text};{item.Status};{item.LastUpdate:yyyy-MM-ddTHH:mm:ss}");
+                index++;
             }
 
             File.WriteAllLines(filePath, lines);
@@ -62,7 +60,6 @@ namespace TodoListApp
             if (!File.Exists(filePath)) return list;
 
             string[] lines = File.ReadAllLines(filePath);
-            
             int startIndex = (lines.Length > 0 && lines[0].StartsWith("Index;")) ? 1 : 0;
 
             for (int i = startIndex; i < lines.Length; i++)
@@ -70,19 +67,22 @@ namespace TodoListApp
                 string line = lines[i].Trim();
                 if (string.IsNullOrEmpty(line)) continue;
 
-                
                 string[] parts = line.Split(';');
                 if (parts.Length < 4) continue;
 
-                string text = parts[1].Trim().Trim('"').Replace("\"\"", "\"").Replace("\\n", "\n");
-                bool isDone = bool.TryParse(parts[2], out bool done) && done;
+                string text = parts[1].Trim('"').Replace("\"\"", "\"").Replace("\\n", "\n");
+                TodoStatus status = Enum.TryParse<TodoStatus>(parts[2], true, out TodoStatus parsed) 
+                    ? parsed 
+                    : TodoStatus.NotStarted;
                 DateTime date = DateTime.TryParse(parts[3], out DateTime dt) ? dt : DateTime.Now;
 
-                TodoItem item = new TodoItem(text, isDone, date);
-                list.Add(item);
+                list.Add(new TodoItem(text, status, date));
             }
 
             return list;
+
+
+            
         }
 
 
