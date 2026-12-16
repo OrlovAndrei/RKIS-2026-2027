@@ -16,6 +16,8 @@ namespace TodoListApp
 
         const int InvalidIndex = -1;
 
+        const int PreviewLength = 30;
+
         static void Main(string[] args)
         {
             Console.InputEncoding = Encoding.UTF8;
@@ -151,13 +153,20 @@ namespace TodoListApp
 
             for (int i = 0; i < todoCount; i++)
             {
+                string preview = todos[i].Replace('\n', ' ').Replace('\t', ' ');
+                if (preview.Length > PreviewLength)
+                    preview = preview[..PreviewLength] + "...";
+
                 if (showIndex)
-                    Console.Write(i + " ");
-                Console.Write(todos[i]);
+                    Console.Write($"{i,5} | ");
+                Console.Write($"{preview,-33}");
                 if (showStatus)
-                    Console.Write(statuses[i] ? " выполнена" : " не выполнена");
+                {
+                    string status = statuses[i] ? "выполнена" : "не выполнена";
+                    Console.Write($" | {status,-12}");
+                }
                 if (showDate)
-                    Console.Write($" {dates[i]:dd.MM.yyyy HH:mm:ss}");
+                    Console.Write($" | {dates[i]:dd.MM.yyyy HH:mm:ss}");
                 Console.WriteLine();
             }
         }
