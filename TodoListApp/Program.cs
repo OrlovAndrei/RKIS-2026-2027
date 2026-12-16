@@ -34,6 +34,12 @@ while (true)
             case "profile": ShowProfile(); break;
             case "add": Add(Quoted(argsText)); break;
             case "view": View(); break;
+            case "done": Done(Index(argsText)); break;
+            case "update":
+                string[] values = argsText.Split(' ', 2);
+                if (values.Length != 2) throw new FormatException("Нужны индекс и текст.");
+                Update(Index(values[0]), Quoted(values[1].Trim()));
+                break;
             default: Console.WriteLine("Неизвестная команда."); break;
         }
     }
@@ -43,7 +49,7 @@ while (true)
     }
 }
 
-void Help() => Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, exit — выход");
+void Help() => Console.WriteLine("help — справка, profile — профиль, add — добавить, view — список, done — выполнить, update — изменить, exit — выход");
 void ShowProfile() => Console.WriteLine($"{firstName} {lastName}, {year}");
 
 string Quoted(string text)
@@ -75,4 +81,23 @@ void View()
 {
     for (int i = 0; i < count; i++)
         Console.WriteLine($"{i} {todos[i]} {(statuses[i] ? "сделано" : "не сделано")} {dates[i]}");
+}
+
+int Index(string value)
+{
+    if (!int.TryParse(value, out int index) || index < 0 || index >= count)
+        throw new FormatException("Нет задачи с таким индексом.");
+    return index;
+}
+
+void Done(int index)
+{
+    statuses[index] = true;
+    dates[index] = DateTime.Now;
+}
+
+void Update(int index, string text)
+{
+    todos[index] = text;
+    dates[index] = DateTime.Now;
 }
