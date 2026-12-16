@@ -22,7 +22,11 @@ public class ExitCommand : ICommand
 public class ProfileCommand : ICommand
 {
     public required Profile Profile { get; init; }
-    public void Execute() => Console.WriteLine(Profile.GetInfo());
+    public void Execute()
+    {
+        FileManager.SaveProfile(Profile, FileManager.ProfilePath);
+        Console.WriteLine(Profile.GetInfo());
+    }
 }
 
 public class AddCommand : ICommand

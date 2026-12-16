@@ -23,7 +23,7 @@ else
     }
 
     profile = new Profile { FirstName = firstName, LastName = lastName, BirthYear = year };
-    FileManager.SaveProfile(profile, FileManager.ProfilePath);
+    new ProfileCommand { Profile = profile }.Execute();
 }
 
 TodoList todos = FileManager.LoadTodos(FileManager.TodoPath);
