@@ -11,6 +11,12 @@ public class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    public TodoItem(string text, bool done, DateTime updated) : this(text)
+    {
+        IsDone = done;
+        LastUpdate = updated;
+    }
+
     public void MarkDone()
     {
         IsDone = true;
