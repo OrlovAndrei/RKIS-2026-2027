@@ -63,6 +63,7 @@ int ReadYear()
 void Help()
 {
     Console.WriteLine("add \"текст\" — добавить задачу, view — список");
+    Console.WriteLine("add -m или --multiline — ввод нескольких строк до !end");
     Console.WriteLine("done N — отметить выполненной");
     Console.WriteLine("delete N — удалить задачу");
     Console.WriteLine("update N \"текст\" — изменить задачу");
@@ -84,8 +85,11 @@ void Grow()
 
 void Add(string text)
 {
-    text = text.Trim('"').Trim();
-    if (text == "")
+    if (text == "-m" || text == "--multiline" || text == "--multi-line")
+        text = ReadLines();
+    else
+        text = text.Trim('"').Trim();
+    if (string.IsNullOrWhiteSpace(text))
     {
         Console.WriteLine("Введите текст задачи");
         return;
@@ -156,4 +160,17 @@ void Update(string value)
     todos[i] = text;
     dates[i] = DateTime.Now;
     Console.WriteLine("Текст изменён");
+}
+
+string ReadLines()
+{
+    Console.WriteLine("Вводите текст. Для завершения введите !end на отдельной строке.");
+    var lines = new List<string>();
+    while (true)
+    {
+        string? line = Console.ReadLine();
+        if (line == null || line == "!end") break;
+        lines.Add(line);
+    }
+    return string.Join("\n", lines);
 }
