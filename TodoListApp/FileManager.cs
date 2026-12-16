@@ -78,7 +78,7 @@ public static class FileManager
             if (text.Length >= 2 && text.StartsWith('"') && text.EndsWith('"'))
                 text = text[1..^1].Replace("\"\"", "\"");
             text = Regex.Replace(text, @"\\[\\n]", m => m.Value == "\\n" ? "\n" : "\\");
-            todos.Add(new TodoItem(text, state, updated));
+            todos.AddLoaded(new TodoItem(text, state, updated));
         }
         return todos;
     }

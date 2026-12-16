@@ -9,10 +9,31 @@ public class TodoList
         foreach (TodoItem item in items) yield return item;
     }
 
-    public void Add(TodoItem item) => items.Add(item);
-    public void Delete(int index) => items.RemoveAt(index);
+    public void Update(int index, string text)
+    {
+        items[index].UpdateText(text);
+        FileManager.SaveTodos(this, FileManager.TodoPath);
+    }
 
-    public void SetStatus(int index, TodoStatus status) => items[index].SetStatus(status);
+    internal void AddLoaded(TodoItem item) => items.Add(item);
+
+    public void Add(TodoItem item)
+    {
+        items.Add(item);
+        FileManager.SaveTodos(this, FileManager.TodoPath);
+    }
+
+    public void Delete(int index)
+    {
+        items.RemoveAt(index);
+        FileManager.SaveTodos(this, FileManager.TodoPath);
+    }
+
+    public void SetStatus(int index, TodoStatus status)
+    {
+        items[index].SetStatus(status);
+        FileManager.SaveTodos(this, FileManager.TodoPath);
+    }
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
