@@ -34,7 +34,6 @@ namespace TodoListApp
                 case "view":
                     return ParseView(arguments, todoList);
                 case "read":
-                case "done":
                 case "delete":
                 case "status":
                 case "update":
@@ -97,8 +96,6 @@ namespace TodoListApp
             {
                 case "read":
                     return new ReadCommand(todoList) { Index = index };
-                case "done":
-                    return new DoneCommand(todoList) { Index = index };
                 case "delete":
                     return new DeleteCommand(todoList) { Index = index };
                 default:

@@ -12,7 +12,6 @@ namespace TodoListApp
             Console.WriteLine("  --index (-i) - индекс, --status (-s) - статус");
             Console.WriteLine("  --update-date (-d) - дата изменения, --all (-a) - все поля");
             Console.WriteLine("Индексы начинаются с 0.");
-            Console.WriteLine("done <idx> - отметить выполнение");
             Console.WriteLine("status <idx> <статус> - изменить статус, например status 0 inprogress");
             Console.WriteLine("  notstarted, inprogress, completed, postponed, failed");
             Console.WriteLine("delete <idx> - удалить задачу");
