@@ -8,7 +8,6 @@ namespace TodoListApp
         const char Quote = '"';
 
         private static readonly TodoList todos = new TodoList();
-        const int InvalidIndex = -1;
 
         static void Main(string[] args)
         {
@@ -144,14 +143,6 @@ namespace TodoListApp
             return input == "exit";
         }
 
-        static int GetIndex(string input)
-        {
-            if (!int.TryParse(input, out int index) || todos.GetItem(index) == null)
-                return InvalidIndex;
-
-            return index;
-        }
-
         static void MarkDone(string input)
         {
             TodoItem? item = FindTodo(input);
@@ -166,8 +157,7 @@ namespace TodoListApp
 
         static void DeleteTodo(string input)
         {
-            int index = GetIndex(input);
-            if (index == InvalidIndex)
+            if (!int.TryParse(input, out int index) || todos.GetItem(index) == null)
             {
                 Console.WriteLine("Неверный индекс.");
                 return;
