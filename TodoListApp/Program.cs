@@ -22,10 +22,29 @@ while (true)
     switch (parts[0])
     {
         case "help":
-            Console.WriteLine("profile — профиль, help — справка, exit — выход");
+            Console.WriteLine("add — добавить, view — список, profile — профиль, help — справка, exit — выход");
             break;
         case "profile":
             Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+            break;
+        case "add":
+            if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1].Trim(' ', '"')))
+            {
+                Console.WriteLine("Введите текст задачи");
+                break;
+            }
+            if (count == todos.Length)
+            {
+                Console.WriteLine("Массив заполнен");
+                break;
+            }
+            todos[count] = parts[1].Trim(' ', '"');
+            count++;
+            Console.WriteLine("Задача добавлена");
+            break;
+        case "view":
+            for (int i = 0; i < count; i++)
+                Console.WriteLine(todos[i]);
             break;
         default:
             Console.WriteLine("Неизвестная команда");
