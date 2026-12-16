@@ -9,6 +9,8 @@ namespace TodoListApp
         const char Quote = '"';
 
         static string[] todos = new string[StartSize];
+        static bool[] statuses = new bool[StartSize];
+        static DateTime[] dates = new DateTime[StartSize];
         static int todoCount;
 
         static void Main(string[] args)
