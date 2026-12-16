@@ -225,6 +225,7 @@ namespace TodoListApp
             {
                 switch (part)
                 {
+                    case "--multi-line":
                     case "--multiline": flags += "m"; break;
                     case "--index": flags += "i"; break;
                     case "--status": flags += "s"; break;
