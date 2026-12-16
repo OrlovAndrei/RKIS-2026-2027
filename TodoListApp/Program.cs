@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace TodoListApp
 {
     internal class Program
@@ -17,6 +19,8 @@ namespace TodoListApp
 
         static void Main(string[] args)
         {
+            Console.InputEncoding = Encoding.UTF8;
+            Console.OutputEncoding = Encoding.UTF8;
             Console.WriteLine("Работу выполнили Сатыров и Гапченко");
 
             Console.Write("Введите имя: ");
