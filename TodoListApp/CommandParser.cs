@@ -18,7 +18,10 @@ namespace TodoListApp
             }
             else if (command == "profile")
             {
-                return new ProfileCommand { Profile = profile };
+                ProfileCommand cmd = new ProfileCommand { Profile = profile };
+                if (arguments.Contains("-o") || arguments.Contains("--out"))
+                    cmd.IsLogout = true;
+                return cmd;
             }
             else if (command == "add")
             {
