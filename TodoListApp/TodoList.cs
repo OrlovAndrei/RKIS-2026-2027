@@ -33,5 +33,17 @@ namespace TodoListApp
 
             return _items[index];
         }
+
+        public void Delete(int index)
+        {
+            if (GetItem(index) == null)
+                return;
+
+            for (int i = index; i < _count - 1; i++)
+                _items[i] = _items[i + 1];
+
+            _count--;
+            _items[_count] = null!;
+        }
     }
 }
