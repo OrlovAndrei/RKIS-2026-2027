@@ -3,11 +3,19 @@ public class TodoList
     private TodoItem[] items = new TodoItem[2];
     public int Count { get; private set; }
 
+    public string? FilePath { get; set; }
+
+    public void Save()
+    {
+        if (FilePath != null) FileManager.SaveTodos(this, FilePath);
+    }
+
     public void Add(TodoItem item)
     {
         if (Count == items.Length) IncreaseArray();
         items[Count] = item;
         Count++;
+        Save();
     }
 
     private void IncreaseArray()
@@ -28,6 +36,7 @@ public class TodoList
             items[i] = items[i + 1];
         Count--;
         Array.Clear(items, Count, 1);
+        Save();
     }
 
     public void View(bool showIndex, bool showStatus, bool showDate)

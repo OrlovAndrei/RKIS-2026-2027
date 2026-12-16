@@ -21,6 +21,7 @@ public class UpdateCommand : TaskCommand
     public override void Execute()
     {
         List.GetItem(Index)!.UpdateText(Text);
+        List.Save();
         Console.WriteLine("Текст изменён");
     }
 }
@@ -39,6 +40,7 @@ public class DoneCommand : TaskCommand
     public override void Execute()
     {
         List.GetItem(Index)!.MarkDone();
+        List.Save();
         Console.WriteLine("Задача выполнена");
     }
 }
