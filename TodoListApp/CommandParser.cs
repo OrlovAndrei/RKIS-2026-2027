@@ -11,7 +11,7 @@ public static class CommandParser
             case "profile": return new ProfileCommand { Profile = profile };
             case "add":
                 bool multi = args is "-m" or "--multiline" or "--multi-line";
-                return new AddCommand { Todos = todoList, IsMultiline = multi, Text = multi ? "" : Quoted(args) };
+                return new AddCommand { Todos = todoList, IsMultiline = multi, Text = multi ? Multiline() : Quoted(args) };
             case "view":
                 string flags = Flags(args);
                 return new ViewCommand
@@ -51,6 +51,22 @@ public static class CommandParser
         if (!int.TryParse(value, out int index) || index < 0 || index >= todos.Count)
             throw new FormatException("Нет задачи с таким индексом.");
         return index;
+    }
+
+    private static string Multiline()
+    {
+        var lines = new List<string>();
+        while (true)
+        {
+            Console.Write("> ");
+            string? line = Console.ReadLine();
+            if (line == null) throw new FormatException("Ввод прерван.");
+            if (line == "!end") break;
+            lines.Add(line);
+        }
+        string text = string.Join("\n", lines);
+        if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Пустая задача.");
+        return text;
     }
 
     private static string Quoted(string text)

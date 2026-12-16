@@ -35,23 +35,7 @@ public class AddCommand : ICommand
     public required string Text { get; init; }
     public bool IsMultiline { get; init; }
 
-    public void Execute() => Todos.Add(new TodoItem(IsMultiline ? Multiline() : Text));
-
-    private static string Multiline()
-    {
-        var lines = new List<string>();
-        while (true)
-        {
-            Console.Write("> ");
-            string? line = Console.ReadLine();
-            if (line == null) throw new FormatException("Ввод прерван.");
-            if (line == "!end") break;
-            lines.Add(line);
-        }
-        string text = string.Join("\n", lines);
-        if (string.IsNullOrWhiteSpace(text)) throw new FormatException("Пустая задача.");
-        return text;
-    }
+    public void Execute() => Todos.Add(new TodoItem(Text));
 }
 
 public class ViewCommand : ICommand
