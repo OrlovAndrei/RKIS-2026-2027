@@ -72,6 +72,9 @@ namespace TodoListApp
                     case "update":
                         UpdateTodo(arguments);
                         break;
+                    case "read":
+                        ReadTodo(arguments);
+                        break;
                     default:
                         Console.WriteLine("Неизвестная команда. Введите help.");
                         break;
@@ -107,6 +110,7 @@ namespace TodoListApp
             Console.WriteLine("done <idx> - отметить выполнение");
             Console.WriteLine("delete <idx> - удалить задачу");
             Console.WriteLine("update <idx> \"текст\" - изменить задачу");
+            Console.WriteLine("read <idx> - показать задачу полностью");
             Console.WriteLine("exit - выйти");
         }
 
@@ -261,6 +265,9 @@ namespace TodoListApp
                     case "--status": flags += "s"; break;
                     case "--update-date": flags += "d"; break;
                     case "--all": flags += "a"; break;
+                    case "read":
+                        ReadTodo(arguments);
+                        break;
                     default:
                         if (!part.StartsWith("-") || part.Length == 1 || part.StartsWith("--"))
                             return "?";
@@ -292,6 +299,21 @@ namespace TodoListApp
                 text.Length--;
 
             return text.ToString();
+        }
+
+        static void ReadTodo(string input)
+        {
+            int index = GetIndex(input);
+            if (index == InvalidIndex)
+            {
+                Console.WriteLine("Неверный индекс.");
+                return;
+            }
+
+            Console.WriteLine(todos[index]);
+            string status = statuses[index] ? "выполнена" : "не выполнена";
+            Console.WriteLine($"Статус: {status}");
+            Console.WriteLine($"Дата изменения: {dates[index]:dd.MM.yyyy HH:mm:ss}");
         }
     }
 }
