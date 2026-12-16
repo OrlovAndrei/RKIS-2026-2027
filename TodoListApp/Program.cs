@@ -35,8 +35,10 @@ while (true)
             }
             if (count == todos.Length)
             {
-                Console.WriteLine("Массив заполнен");
-                break;
+                string[] expanded = new string[todos.Length * 2];
+                for (int i = 0; i < count; i++)
+                    expanded[i] = todos[i];
+                todos = expanded;
             }
             todos[count] = parts[1].Trim(' ', '"');
             count++;
