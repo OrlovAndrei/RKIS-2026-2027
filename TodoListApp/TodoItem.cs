@@ -5,20 +5,26 @@ namespace TodoListApp
     public class TodoItem
     {
         public string Text { get; private set; }
-        public bool IsDone { get; private set; }
+        public TodoStatus Status { get; private set; }
         public DateTime LastUpdate { get; private set; }
 
-        public TodoItem(string text, bool isDone = false, DateTime? lastUpdate = null)
+        public TodoItem(string text, TodoStatus status = TodoStatus.NotStarted, DateTime? lastUpdate = null)
         {
             Text = text;
-            IsDone = isDone;
+            Status = status;
             LastUpdate = lastUpdate ?? DateTime.Now;
         }
 
+        public void SetStatus(TodoStatus newStatus)
+        {
+            Status = newStatus;
+            LastUpdate = DateTime.Now;
+        }
+
+        
         public void MarkDone()
         {
-            IsDone = true;
-            LastUpdate = DateTime.Now;
+            SetStatus(TodoStatus.Completed);
         }
 
         public void UpdateText(string newText)
@@ -34,24 +40,30 @@ namespace TodoListApp
             {
                 displayText = displayText.Substring(0, 27) + "...";
             }
-            string status = IsDone ? "сделано" : "не сделано";
-            return $"{displayText,-30} | {status,-12} | {LastUpdate:dd.MM.yyyy HH:mm}";
+            return $"{displayText,-30} | {GetStatusText(),-12} | {LastUpdate:dd.MM.yyyy HH:mm}";
         }
 
         public string GetFullInfo()
         {
-            string status = IsDone ? "выполнена" : "не выполнена";
-            return $"Текст:\n{Text}\n\nСтатус: {status}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
+            return $"Текст:\n{Text}\n\nСтатус: {GetStatusText()}\nДата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
+        }
+
+        public string GetStatusText()
+        {
+            return Status switch
+            {
+                TodoStatus.NotStarted => "не начато",
+                TodoStatus.InProgress => "в процессе",
+                TodoStatus.Completed => "выполнено",
+                TodoStatus.Postponed => "отложено",
+                TodoStatus.Failed => "провалено",
+                _ => "неизвестно"
+            };
         }
 
 
 
-
     }
-
-
-
-
 
 
 }
