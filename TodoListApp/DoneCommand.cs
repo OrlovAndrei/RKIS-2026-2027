@@ -20,6 +20,7 @@ namespace TodoListApp
             }
 
             item.MarkDone();
+            FileManager.SaveTodos(TodoList, FileManager.TodoPath);
         }
     }
 }
