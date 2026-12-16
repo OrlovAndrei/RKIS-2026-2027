@@ -25,12 +25,11 @@ update 0 "текст" — изменить, delete 0 — удалить
 
 ## Практические работы
 
-В ветке `master` находится итоговая работа №9. Предыдущие версии доступны по ссылкам ниже.
+Итоговая работа №9 доступна в ветках `feature/todolist-app` и `master`. Откройте `TodoListApp/TodoListApp.csproj` или запустите программу из терминала. Версии по занятиям отмечены метками Git.
 
-[№1 · Git и GitHub](https://github.com/DIKO-FOX/pervay) · [№2](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-2) · [№3](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-3) · [№4](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-4) · [№5](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-5) · [№6](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-6) · [№7](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-7) · [№8](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-8) · [№9](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/practice-9)
+[№1 · Git и GitHub](https://github.com/DIKO-FOX/pervay) · [№2](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-2) · [№3](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-3) · [№4](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-4) · [№5](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-5) · [№6](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-6) · [№7](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-7) · [№8](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-8) · [№9](https://github.com/DIKO-FOX/RKIS-2026-2027/tree/lesson-9)
 
 1. Репозиторий Git, ветвление, слияние и отчёт со скриншотами.
-
 2. Ввод данных пользователя и расчёт возраста.
 3. Цикл команд и расширяемый массив.
 4. Методы, даты и удаление со сдвигом.
