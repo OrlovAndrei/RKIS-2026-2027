@@ -45,5 +45,16 @@ namespace TodoListApp
             _count--;
             _items[_count] = null!;
         }
+
+        public void View(bool showIndex, bool showDone, bool showDate)
+        {
+            for (int i = 0; i < _count; i++)
+            {
+                if (showIndex)
+                    Console.Write($"{i,5} | ");
+
+                Console.WriteLine(_items[i].GetShortInfo(showDone, showDate));
+            }
+        }
     }
 }
