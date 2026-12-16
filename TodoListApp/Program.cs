@@ -2,54 +2,92 @@ Console.InputEncoding = System.Text.Encoding.UTF8;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("Работу выполнил Балтабаев, группа ИСИТ-2122");
 
-Console.Write("Введите имя: ");
-string firstName = Console.ReadLine() ?? "";
-Console.Write("Введите фамилию: ");
-string lastName = Console.ReadLine() ?? "";
-Console.Write("Введите год рождения: ");
-int birthYear = Convert.ToInt32(Console.ReadLine());
-int age = DateTime.Now.Year - birthYear;
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
-string[] todos = new string[2];
+const int StartSize = 2;
+const int Growth = 2;
+string[] todos = new string[StartSize];
 int count = 0;
+string firstName = ReadName("Имя");
+string lastName = ReadName("Фамилия");
+int birthYear = ReadYear();
+Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {DateTime.Now.Year - birthYear}");
+Help();
 while (true)
 {
     Console.Write("> ");
     string? input = Console.ReadLine();
-    if (input == null || input == "exit") break;
-    string[] parts = input.Trim().Split(' ', 2);
-    switch (parts[0])
+    if (input == null) break;
+    string[] parts = input.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+    if (parts.Length == 0) continue;
+    string argsText = parts.Length == 2 ? parts[1].Trim() : "";
+    switch (parts[0].ToLowerInvariant())
     {
-        case "help":
-            Console.WriteLine("add — добавить, view — список, profile — профиль, help — справка, exit — выход");
-            break;
-        case "profile":
-            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-            break;
-        case "add":
-            if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1].Trim(' ', '"')))
-            {
-                Console.WriteLine("Введите текст задачи");
-                break;
-            }
-            if (count == todos.Length)
-            {
-                string[] expanded = new string[todos.Length * 2];
-                for (int i = 0; i < count; i++)
-                    expanded[i] = todos[i];
-                todos = expanded;
-            }
-            todos[count] = parts[1].Trim(' ', '"');
-            count++;
-            Console.WriteLine("Задача добавлена");
-            break;
-        case "view":
-            for (int i = 0; i < count; i++)
-                Console.WriteLine(todos[i]);
-            break;
-        default:
-            Console.WriteLine("Неизвестная команда");
-            break;
+        case "exit": return;
+        case "help": Help(); break;
+        case "profile": Profile(); break;
+        case "add": Add(argsText); break;
+        case "view": View(); break;
+        default: Console.WriteLine("Неизвестная команда. Введите help."); break;
     }
+}
+
+string ReadName(string label)
+{
+    while (true)
+    {
+        Console.Write(label + ": ");
+        string? value = Console.ReadLine();
+        if (value == null) Environment.Exit(0);
+        if (!string.IsNullOrWhiteSpace(value)) return value.Trim();
+    }
+}
+
+int ReadYear()
+{
+    while (true)
+    {
+        Console.Write("Год рождения: ");
+        string? value = Console.ReadLine();
+        if (value == null) Environment.Exit(0);
+        if (int.TryParse(value, out int year) && year >= 1 && year <= DateTime.Now.Year)
+            return year;
+        Console.WriteLine("Проверьте год рождения");
+    }
+}
+
+void Help()
+{
+    Console.WriteLine("add \"текст\" — добавить задачу, view — список");
+    Console.WriteLine("profile — профиль, help — справка, exit — выход");
+}
+
+void Profile()
+{
+    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+}
+
+void Grow()
+{
+    int size = todos.Length * Growth;
+    Array.Resize(ref todos, size);
+}
+
+void Add(string text)
+{
+    text = text.Trim('"').Trim();
+    if (text == "")
+    {
+        Console.WriteLine("Введите текст задачи");
+        return;
+    }
+    if (count == todos.Length) Grow();
+    todos[count] = text;
+    count++;
+    Console.WriteLine("Задача добавлена");
+}
+
+void View()
+{
+    for (int i = 0; i < count; i++)
+        Console.WriteLine(todos[i]);
 }
