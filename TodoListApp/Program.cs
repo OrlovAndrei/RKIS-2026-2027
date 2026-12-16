@@ -42,6 +42,7 @@ namespace TodoListApp
                 Console.WriteLine("Неверный год рождения.");
             }
 
+            var profile = new Profile(firstName, lastName, birthYear);
             int age = DateTime.Now.Year - birthYear;
 
             Console.WriteLine("Добавлен пользователь " + firstName + " " + lastName + ", возраст - " + age);
@@ -64,7 +65,7 @@ namespace TodoListApp
                         ShowHelp();
                         break;
                     case "profile":
-                        ShowProfile(firstName, lastName, birthYear);
+                        ShowProfile(profile);
                         break;
                     case "add":
                         AddTodo(arguments);
@@ -127,9 +128,9 @@ namespace TodoListApp
             Console.WriteLine("exit - выйти");
         }
 
-        static void ShowProfile(string firstName, string lastName, int birthYear)
+        static void ShowProfile(Profile profile)
         {
-            Console.WriteLine(firstName + " " + lastName + ", " + birthYear);
+            Console.WriteLine(profile.GetInfo());
         }
 
         static void AddTodo(string input)
