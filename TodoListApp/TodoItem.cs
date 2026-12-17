@@ -4,7 +4,7 @@ namespace TodoListApp;
 
 public sealed class TodoItem
 {
-    private string _text;
+    private string _text = string.Empty;
     private TodoStatus _status;
     private DateTime _lastUpdate;
 
