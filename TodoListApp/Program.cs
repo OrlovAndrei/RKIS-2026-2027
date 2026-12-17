@@ -56,7 +56,7 @@ namespace TodoListApp
                 {
                     command.Execute();
                     
-                    if (command is AddCommand || command is DoneCommand || command is DeleteCommand || command is UpdateCommand)
+                    if (command is AddCommand || command is StatusCommand || command is DeleteCommand || command is UpdateCommand)
                     {
                         FileManager.SaveTodos(todoList, todoPath);
                     }
