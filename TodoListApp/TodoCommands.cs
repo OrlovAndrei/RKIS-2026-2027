@@ -45,26 +45,25 @@ namespace TodoListApp
         
     }
 
-    public class DoneCommand : ICommand
+        public class StatusCommand : ICommand
     {
         public TodoList TodoList { get; set; }
         public int Index { get; set; }
+        public TodoStatus Status { get; set; }
 
         public void Execute()
         {
             TodoItem item = TodoList.GetItem(Index);
             if (item != null)
             {
-                item.MarkDone();
-                Console.WriteLine($"Задача {Index} выполнена.");
+                TodoList.SetStatus(Index, Status);
+                Console.WriteLine($"Статус задачи {Index} изменен на '{item.GetStatusText()}'.");
             }
             else Console.WriteLine("Ошибка: задача не найдена.");
         }
-
-
-
-
     }
+
+    
 
     public class DeleteCommand : ICommand
     {

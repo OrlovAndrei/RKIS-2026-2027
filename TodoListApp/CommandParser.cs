@@ -15,10 +15,10 @@ namespace TodoListApp
             {
                 case "help":
                     return new HelpCommand();
-                
+
                 case "profile":
                     return new ProfileCommand { Profile = profile };
-                
+
                 case "add":
                     var addCmd = new AddCommand { TodoList = todoList };
                     for (int i = 1; i < parts.Length; i++)
@@ -49,14 +49,27 @@ namespace TodoListApp
                     }
                     return viewCmd;
 
-                case "read":
-                case "done":
-                case "delete":
-                    if (parts.Length > 1 && int.TryParse(parts[1], out int idx))
+                case "status":
+                    if (parts.Length > 2 && int.TryParse(parts[1], out int statusIdx) &&
+                        Enum.TryParse<TodoStatus>(parts[2], true, out TodoStatus status))
                     {
-                        if (commandName == "read") return new ReadCommand { TodoList = todoList, Index = idx };
-                        if (commandName == "done") return new DoneCommand { TodoList = todoList, Index = idx };
-                        if (commandName == "delete") return new DeleteCommand { TodoList = todoList, Index = idx };
+                        return new StatusCommand { TodoList = todoList, Index = statusIdx, Status = status };
+                    }
+                    Console.WriteLine("Ошибка: неверный формат. Используйте: status <idx> <NotStarted|InProgress|Completed|Postponed|Failed>");
+                    return null;
+
+                case "read":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int readIdx))
+                    {
+                        return new ReadCommand { TodoList = todoList, Index = readIdx };
+                    }
+                    Console.WriteLine("Ошибка: неверный индекс.");
+                    return null;
+
+                case "delete":
+                    if (parts.Length > 1 && int.TryParse(parts[1], out int delIdx))
+                    {
+                        return new DeleteCommand { TodoList = todoList, Index = delIdx };
                     }
                     Console.WriteLine("Ошибка: неверный индекс.");
                     return null;
@@ -74,19 +87,6 @@ namespace TodoListApp
                     Console.WriteLine("Неизвестная команда. Введите 'help'.");
                     return null;
             }
-
-
-
-            
         }
-
-
-
     }
-
-
-
-
-
-
 }
