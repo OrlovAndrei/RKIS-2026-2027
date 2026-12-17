@@ -70,7 +70,7 @@ namespace TodoListApp
                 Console.Write("> ");
                 string input = Console.ReadLine();
 
-                ICommand command = CommandParser.Parse(input, AppInfo.Todos, AppInfo.CurrentProfile);
+                ICommand command = CommandParser.Parse(input);
 
                 if (command != null)
                 {
