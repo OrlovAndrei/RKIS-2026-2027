@@ -25,4 +25,6 @@ TodoList переведён с массива на List<TodoItem>, а метод
 
 Profile дополнен полями Id (тип Guid), Login и Password. Все профили хранятся в файле profile.csv в формате «Id;Login;Password;FirstName;LastName;BirthYear».
 
+CommandParser переведён на словарь делегатов Dictionary<string, Func<string, ICommand>>, где каждый обработчик реализован отдельным методом (ParseAdd, ParseDelete и т.д.). В TodoList добавлены события OnTodoAdded, OnTodoDeleted, OnTodoUpdated и OnStatusChanged. TodoList не знает о FileManager — он лишь сообщает об изменениях через события. FileManager подписан на эти события в Program.cs и сохраняет данные автоматически. Команды UpdateCommand и StatusCommand вызывают NotifyUpdated и NotifyStatusChanged соответственно.
+
 
