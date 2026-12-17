@@ -42,7 +42,7 @@ namespace TodoListApp
             Console.WriteLine("add -m / --multiline - добавить многострочную задачу");
             Console.WriteLine("view [флаги]         - показать задачи (флаги: -i, -s, -d, -a)");
             Console.WriteLine("read <индекс>        - показать полную информацию о задаче");
-            Console.WriteLine("done <индекс>        - отметить выполненной");
+            Console.WriteLine("status <индекс> <статус> - изменить статус (NotStarted, InProgress, Completed, Postponed, Failed)");
             Console.WriteLine("delete <индекс>      - удалить задачу");
             Console.WriteLine("update <индекс> \"текст\" - обновить текст");
             Console.WriteLine("exit                 - выход");
