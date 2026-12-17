@@ -7,6 +7,7 @@ namespace TodoListApp
         public int Index { get; set; }
         public string NewText { get; set; } = "";
         public TodoList TodoList { get; set; }
+        private string oldText;
 
         public void Execute()
         {
@@ -15,6 +16,7 @@ namespace TodoListApp
                 TodoItem item = TodoList.GetItem(Index);
                 if (item != null)
                 {
+                    oldText = item.Text;
                     item.UpdateText(NewText);
                     Console.WriteLine($"Задача {Index} обновлена.");
                 }
@@ -22,6 +24,15 @@ namespace TodoListApp
                 {
                     Console.WriteLine("Ошибка: неверный индекс.");
                 }
+            }
+        }
+
+        public void Unexecute()
+        {
+            if (oldText != null && TodoList != null)
+            {
+                TodoItem item = TodoList.GetItem(Index);
+                if (item != null) item.UpdateText(oldText);
             }
         }
     }

@@ -33,13 +33,23 @@ namespace TodoListApp
 
         public TodoItem GetItem(int index)
         {
-            if (index < 0  || index >= items.Count) return null;
+            if (index < 0   || index >= items.Count) return null;
             return items[index];
         }
 
         public TodoItem this[int index]
         {
             get => GetItem(index);
+        }
+
+        public void Insert(int index, TodoItem item)
+        {
+            if (index < 0 || index > items.Count)
+            {
+                Console.WriteLine("Ошибка: неверный индекс.");
+                return;
+            }
+            items.Insert(index, item);
         }
 
         public IEnumerator<TodoItem> GetEnumerator()

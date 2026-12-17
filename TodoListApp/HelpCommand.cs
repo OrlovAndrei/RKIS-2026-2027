@@ -19,5 +19,7 @@ namespace TodoListApp
             Console.WriteLine("  update <idx> "т" - Обновить текст задачи");
             Console.WriteLine("  exit            - Выход");
         }
+
+        public void Unexecute() { }
     }
 }

@@ -22,5 +22,7 @@ namespace TodoListApp
                 }
             }
         }
+
+        public void Unexecute() { }
     }
 }
