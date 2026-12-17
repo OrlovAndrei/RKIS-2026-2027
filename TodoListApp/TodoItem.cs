@@ -2,40 +2,35 @@ using System;
 
 namespace TodoListApp
 {
+    public enum TodoStatus
+    {
+        NotStarted,
+        InProgress,
+        Completed,
+        Postponed,
+        Failed
+    }
+
     public class TodoItem
     {
         private string text;
-        private bool isDone;
+        private TodoStatus status;
         private DateTime lastUpdate;
 
-        public string Text 
-        { 
-            get { return text; } 
-            private set { text = value; } 
-        }
-        
-        public bool IsDone 
-        { 
-            get { return isDone; } 
-            private set { isDone = value; } 
-        }
-
-        public DateTime LastUpdate 
-        { 
-            get { return lastUpdate; } 
-            private set { lastUpdate = value; }
-        }
+        public string Text { get => text; private set => text = value; }
+        public TodoStatus Status { get => status; private set => status = value; }
+        public DateTime LastUpdate { get => lastUpdate; private set => lastUpdate = value; }
 
         public TodoItem(string text)
         {
             text = text;
-            isDone = false;
+            status = TodoStatus.NotStarted;
             lastUpdate = DateTime.Now;
         }
 
-        public void MarkDone()
+        public void SetStatus(TodoStatus status)
         {
-            isDone = true;
+            status = status;
             lastUpdate = DateTime.Now;
         }
 
@@ -48,18 +43,12 @@ namespace TodoListApp
         public string GetShortInfo()
         {
             string shortText = text.Replace("\r", " ").Replace("\n", " ");
-            if (shortText.Length > 30)
-            {
-                shortText = shortText.Substring(0, 27) + "...";
-            }
-
-            string status = isDone ? "сделано" : "не сделано";
+            if (shortText.Length > 30) shortText = shortText.Substring(0, 27) + "...";
             return $"{shortText} [{status}] {lastUpdate:dd.MM.yyyy}";
         }
 
         public string GetFullInfo()
         {
-            string status = isDone ? "выполнена" : "не выполнена";
             return $"Текст:\n{text}\nСтатус: {status}\nДата изменения: {lastUpdate:dd.MM.yyyy HH:mm}";
         }
     }
