@@ -9,6 +9,7 @@ namespace TodoListApp
             Console.WriteLine("Доступные команды:");
             Console.WriteLine("  help            - Список команд");
             Console.WriteLine("  profile         - Данные пользователя");
+            Console.WriteLine("  profile -o      - Выйти из текущего профиля");
             Console.WriteLine("  add "текст"      - Добавить задачу");
             Console.WriteLine("  add -m          - Многострочный ввод (!end для завершения)");
             Console.WriteLine("  view            - Показать задачи (текст)");
