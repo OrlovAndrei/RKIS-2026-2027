@@ -12,38 +12,56 @@ namespace TodoListApp
             string dataDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
             FileManager.EnsureDataDirectory(dataDir);
 
-            string profilePath = Path.Combine(dataDir, "profile.txt");
-            string todoPath = Path.Combine(dataDir, "todo.csv");
+            string profilesPath = Path.Combine(dataDir, "profile.csv");
 
-            Profile profile = null;
-            if (File.Exists(profilePath))
+            AppInfo.Profiles = FileManager.LoadProfiles(profilesPath);
+
+            while (AppInfo.CurrentProfileId == null)
             {
-                profile = FileManager.LoadProfile(profilePath);
+                Console.Write("Войти в существующий профиль? [y/n]: ");
+                string answer = Console.ReadLine()?.Trim().ToLower();
+
+                if (answer == "y")
+                {
+                    Console.Write("Логин: ");
+                    string login = Console.ReadLine();
+                    Console.Write("Пароль: ");
+                    string password = Console.ReadLine();
+
+                    Profile found = AppInfo.Profiles.Find(p => p.Login == login && p.Password == password);
+                    if (found != null)
+                    {
+                        AppInfo.CurrentProfileId = found.Id;
+                        Console.WriteLine($"Добро пожаловать, {found.FirstName}!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Неверный логин или пароль.");
+                    }
+                }
+                else
+                {
+                    Console.Write("Логин: ");
+                    string login = Console.ReadLine();
+                    Console.Write("Пароль: ");
+                    string password = Console.ReadLine();
+                    Console.Write("Имя: ");
+                    string firstName = Console.ReadLine();
+                    Console.Write("Фамилия: ");
+                    string lastName = Console.ReadLine();
+                    Console.Write("Год рождения: ");
+                    string birthYear = Console.ReadLine();
+
+                    Profile newProfile = new Profile(login, password, firstName, lastName, birthYear);
+                    AppInfo.Profiles.Add(newProfile);
+                    FileManager.SaveProfiles(AppInfo.Profiles, profilesPath);
+
+                    AppInfo.CurrentProfileId = newProfile.Id;
+                    Console.WriteLine($"Профиль создан. Добро пожаловать, {firstName}!");
+                }
             }
 
-            if (profile == null)
-            {
-                Console.Write("Введите ваше имя: ");
-                string firstName = Console.ReadLine();
-                Console.Write("Введите вашу фамилию: ");
-                string lastName = Console.ReadLine();
-                Console.Write("Введите ваш год рождения: ");
-                string birthYear = Console.ReadLine();
-                profile = new Profile(firstName, lastName, birthYear);
-                FileManager.SaveProfile(profile, profilePath);
-            }
-            AppInfo.CurrentProfile = profile;
-
-            TodoList todoList = new TodoList();
-            if (File.Exists(todoPath))
-            {
-                todoList = FileManager.LoadTodos(todoPath);
-            }
-            else
-            {
-                File.WriteAllText(todoPath, "");
-            }
-            AppInfo.Todos = todoList;
+            LoadCurrentNotes(dataDir);
 
             Console.WriteLine("\nДля списка команд введите 'help'\n");
 
@@ -64,16 +82,51 @@ namespace TodoListApp
                         AppInfo.UndoStack.Push(command);
                         AppInfo.RedoStack.Clear();
 
-                        FileManager.SaveTodos(AppInfo.Todos, todoPath);
+                        SaveCurrentNotes(dataDir);
                     }
 
                     if (command is ExitCommand) break;
+
+                    if (command is ProfileCommand pc && pc.IsLogout)
+                    {
+                        AppInfo.CurrentProfileId = null;
+                        AppInfo.UndoStack.Clear();
+                        AppInfo.RedoStack.Clear();
+                        Console.WriteLine("Вы вышли из профиля.");
+                        Main();
+                        return;
+                    }
                 }
                 else
                 {
                     Console.WriteLine("Неизвестная команда. Введите 'help'.");
                 }
             }
+        }
+
+        private static string GetTodosPath(string dataDir)
+        {
+            return Path.Combine(dataDir, $"todos_{AppInfo.CurrentProfileId}.csv");
+        }
+
+        private static void LoadCurrentNotes(string dataDir)
+        {
+            string path = GetTodosPath(dataDir);
+            if (File.Exists(path))
+            {
+                AppInfo.Notes[AppInfo.CurrentProfileId.Value] = FileManager.LoadTodos(path);
+            }
+            else
+            {
+                File.WriteAllText(path, "");
+                AppInfo.Notes[AppInfo.CurrentProfileId.Value] = new TodoList();
+            }
+        }
+
+        private static void SaveCurrentNotes(string dataDir)
+        {
+            if (AppInfo.CurrentProfileId == null) return;
+            FileManager.SaveTodos(AppInfo.Todos, GetTodosPath(dataDir));
         }
     }
 }

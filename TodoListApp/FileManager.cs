@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace TodoListApp
@@ -8,33 +9,47 @@ namespace TodoListApp
         public static void EnsureDataDirectory(string dirPath)
         {
             if (!Directory.Exists(dirPath))
-            {
                 Directory.CreateDirectory(dirPath);
-            }
         }
 
-        public static void SaveProfile(Profile profile, string filePath)
+        public static void SaveProfiles(List<Profile> profiles, string filePath)
         {
-            string text = $"{profile.FirstName};{profile.LastName};{profile.BirthYear}";
-            File.WriteAllText(filePath, text);
-        }
-
-        public static Profile LoadProfile(string filePath)
-        {
-            if (!File.Exists(filePath)) return null;
-
-            string text = File.ReadAllText(filePath);
-            string[] parts = text.Split(';');
-            if (parts.Length == 3)
+            string csv = "";
+            foreach (Profile p in profiles)
             {
-                return new Profile(parts[0], parts[1], parts[2]);
+                string login = EscapeCsv(p.Login);
+                string pass = EscapeCsv(p.Password);
+                string first = EscapeCsv(p.FirstName);
+                string last = EscapeCsv(p.LastName);
+                string year = EscapeCsv(p.BirthYear);
+                csv += $"{p.Id};{login};{pass};{first};{last};{year}\n";
             }
-            return null;
+            File.WriteAllText(filePath, csv);
+        }
+
+        public static List<Profile> LoadProfiles(string filePath)
+        {
+            List<Profile> list = new List<Profile>();
+            if (!File.Exists(filePath)) return list;
+
+            string[] lines = File.ReadAllLines(filePath);
+            foreach (string line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                string[] parts = SplitCsvLine(line);
+                if (parts.Length < 6) continue;
+
+                if (Guid.TryParse(parts[0], out Guid id))
+                {
+                    list.Add(new Profile(id, parts[1], parts[2], parts[3], parts[4], parts[5]));
+                }
+            }
+            return list;
         }
 
         public static void SaveTodos(TodoList todos, string filePath)
         {
-            
             string csv = "";
             for (int i = 0; i < todos.Count; i++)
             {
@@ -55,21 +70,14 @@ namespace TodoListApp
             foreach (string line in lines)
             {
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                
-                int firstSemi = line.IndexOf(';');
-                int lastSemi = line.LastIndexOf(';');
-                
-                if (firstSemi == -1 || lastSemi == firstSemi) continue;
 
-                string indexStr = line.Substring(0, firstSemi);
-                string rest = line.Substring(firstSemi + 1, lastSemi - firstSemi - 1);
-                string text = UnescapeCsv(rest);
-                string statusStr = line.Substring(lastSemi + 1);
-                
-                bool parsed = Enum.TryParse<TodoStatus>(statusStr, true, out TodoStatus st);
+                string[] parts = SplitCsvLine(line);
+                if (parts.Length < 4) continue;
+
+                string text = parts[1];
+                bool parsed = Enum.TryParse<TodoStatus>(parts[2], true, out TodoStatus st);
                 TodoItem item = new TodoItem(text);
                 item.SetStatus(parsed ? st : TodoStatus.NotStarted);
-                
                 list.Add(item);
             }
             return list;
@@ -83,6 +91,33 @@ namespace TodoListApp
         private static string UnescapeCsv(string text)
         {
             return text.Trim('"').Replace("\\n", "\n").Replace("\"\"", "\"");
+        }
+
+        private static string[] SplitCsvLine(string line)
+        {
+            List<string> result = new List<string>();
+            bool inQuotes = false;
+            string current = "";
+
+            foreach (char c in line)
+            {
+                if (c == '"')
+                {
+                    inQuotes = !inQuotes;
+                    current += c;
+                }
+                else if (c == ';' && !inQuotes)
+                {
+                    result.Add(UnescapeCsv(current));
+                    current = "";
+                }
+                else
+                {
+                    current += c;
+                }
+            }
+            result.Add(UnescapeCsv(current));
+            return result.ToArray();
         }
     }
 }
