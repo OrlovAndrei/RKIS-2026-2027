@@ -18,6 +18,7 @@ namespace TodoListApp
                 {
                     oldText = item.Text;
                     item.UpdateText(NewText);
+                    TodoList.NotifyUpdated(item);
                     Console.WriteLine($"Задача {Index} обновлена.");
                 }
                 else
