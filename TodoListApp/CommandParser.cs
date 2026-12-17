@@ -48,11 +48,14 @@ namespace TodoListApp
                 }
                 return cmd;
             }
-            else if (command == "done")
+            else if (command == "status")
             {
-                if (int.TryParse(arguments, out int idx))
+                string[] statusParts = arguments.Split(new char[] { ' ' }, 2);
+                if (statusParts.Length == 2 &&
+                    int.TryParse(statusParts[0], out int idx) &&
+                    Enum.TryParse(statusParts[1], true, out TodoStatus st))
                 {
-                    return new DoneCommand { Index = idx, TodoList = todoList };
+                    return new StatusCommand { Index = idx, NewStatus = st, TodoList = todoList };
                 }
             }
             else if (command == "delete")
