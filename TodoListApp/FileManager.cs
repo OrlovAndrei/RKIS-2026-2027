@@ -33,7 +33,7 @@ namespace TodoListApp
             return null;
         }
 
-                public static void SaveTodos(TodoList todos, string filePath)
+                       public static void SaveTodos(TodoList todos, string filePath)
         {
             var lines = new List<string>();
             lines.Add("Index;Text;IsDone;LastUpdate");
@@ -80,9 +80,6 @@ namespace TodoListApp
             }
 
             return list;
-
-
-            
         }
 
 
