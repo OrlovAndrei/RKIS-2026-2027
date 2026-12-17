@@ -32,3 +32,9 @@ lab 7 выполнена:
 Все изменяющие команды (`add`, `done`, `delete`, `update`, `profile`) автоматически сохраняют состояние.
 При запуске программа загружает данные из файлов, если они существуют.
  
+  lab 9 выполнена:
+ Задачи хранятся в `List<TodoItem>`.
+ В `TodoList` реализованы индексатор `this[int]` и итератор `GetEnumerator()` с `yield return`.
+ Введен enum `TodoStatus` (NotStarted, InProgress, Completed, Postponed, Failed).
+ Команда `status <idx> <статус>` меняет статус задачи.
+ CSV-файл хранит текстовое имя статуса, загрузка через `Enum.TryParse`.
