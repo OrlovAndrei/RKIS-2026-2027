@@ -1,73 +1,16 @@
-using System;
-using System.Globalization;
+namespace TodoList;
 
-namespace TodoList
+internal enum TodoStatus { NotStarted, InProgress, Completed, Postponed, Failed }
+
+internal sealed class TodoItem
 {
-    internal class TodoItem
+    public string Text { get; set; }
+    public TodoStatus Status { get; set; }
+    public DateTime LastUpdate { get; set; }
+    public TodoItem(string text, TodoStatus status = TodoStatus.NotStarted, DateTime? lastUpdate = null)
     {
-        private const string DateFormat = "dd.MM.yyyy HH:mm";
-        private const int MaxShortTextLength = 30;
-
-        private string _text;
-        private bool _isDone;
-        private DateTime _lastUpdate;
-
-        public string Text
-        {
-            get => _text;
-            private set => _text = value;
-        }
-
-        public bool IsDone
-        {
-            get => _isDone;
-            private set => _isDone = value;
-        }
-
-        public DateTime LastUpdate
-        {
-            get => _lastUpdate;
-            private set => _lastUpdate = value;
-        }
-
-        public TodoItem(string text)
-        {
-            _text = text ?? string.Empty;
-            _isDone = false;
-            _lastUpdate = DateTime.Now;
-        }
-
-        public void MarkDone()
-        {
-            _isDone = true;
-            _lastUpdate = DateTime.Now;
-        }
-
-        public void UpdateText(string newText)
-        {
-            _text = newText ?? string.Empty;
-            _lastUpdate = DateTime.Now;
-        }
-
-        public string GetShortInfo()
-        {
-            string singleLine = (_text ?? string.Empty).Replace("\r\n", " ").Replace("\n", " ");
-            string shortText = singleLine.Length > MaxShortTextLength
-                ? singleLine.Substring(0, MaxShortTextLength) + "..."
-                : singleLine;
-
-            string status = _isDone ? "выполнена" : "не выполнена";
-            string date = _lastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
-
-            return $"{shortText} | {status} | {date}";
-        }
-
-        public string GetFullInfo()
-        {
-            string status = _isDone ? "выполнена" : "не выполнена";
-            string date = _lastUpdate.ToString(DateFormat, CultureInfo.InvariantCulture);
-
-            return $"Статус: {status}\nДата последнего изменения: {date}\nТекст задачи:\n{_text}";
-        }
+        Text = text; Status = status; LastUpdate = lastUpdate ?? DateTime.Now;
     }
+    public TodoItem Copy() => new(Text, Status, LastUpdate);
+    public string GetFullInfo() => $"Статус: {Status}\nДата последнего изменения: {LastUpdate:dd.MM.yyyy HH:mm}\nТекст задачи:\n{Text}";
 }
