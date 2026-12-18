@@ -1,14 +1,9 @@
 class Program
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
-    private static string[] todos = new string[InitialCapacity];
-    private static bool[] statuses = new bool[InitialCapacity];
-    private static DateTime[] dates = new DateTime[InitialCapacity];
-    private static int count;
-
-    static void Main()
+    private static void Main()
     {
+        var todos = new TodoList();
+        var profile = new Profile();
         while (true)
         {
             string? input = Console.ReadLine();
@@ -21,13 +16,13 @@ class Program
                 switch (parts[0])
                 {
                     case "help": Help(); break;
-                    case "profile": ProfileCommand(); break;
-                    case "add": Add(args); break;
-                    case "view": ViewCommand(args); break;
-                    case "done": Done(args); break;
-                    case "delete": Delete(args); break;
-                    case "update": Update(args); break;
-                    case "read": Read(args); break;
+                    case "profile": ProfileCommand(profile); break;
+                    case "add": todos.Add(new TodoItem(ReadTaskText(args))); break;
+                    case "view": View(todos, args); break;
+                    case "read": Read(todos, args); break;
+                    case "done": Done(todos, args); break;
+                    case "delete": Delete(todos, args); break;
+                    case "update": Update(todos, args); break;
                     case "exit": return;
                     default: Console.WriteLine("Неизвестная команда."); break;
                 }
@@ -36,114 +31,47 @@ class Program
         }
     }
 
-    private static void CheckIndex(int index)
-    {
-        if (index >= count) throw new ArgumentException("Задача не найдена.");
-    }
-
-    private static void IncreaseArrays()
-    {
-        int newCapacity = todos.Length * GrowthFactor;
-        var newTodos = new string[newCapacity];
-        var newStatuses = new bool[newCapacity];
-        var newDates = new DateTime[newCapacity];
-        for (int i = 0; i < count; i++)
-        {
-            newTodos[i] = todos[i];
-            newStatuses[i] = statuses[i];
-            newDates[i] = dates[i];
-        }
-        todos = newTodos;
-        statuses = newStatuses;
-        dates = newDates;
-    }
-
-    private static void Add(string input)
-    {
-        string text = ReadTaskText(input);
-        if (count == todos.Length) IncreaseArrays();
-        todos[count] = text;
-        statuses[count] = false;
-        dates[count] = DateTime.Now;
-        count++;
-    }
-
-    private static void Done(string input)
-    {
-        var (index, rest) = ReadIndex(input);
-        RequireNoArguments(rest);
-        CheckIndex(index);
-        statuses[index] = true;
-        dates[index] = DateTime.Now;
-    }
-
-    private static void Delete(string input)
-    {
-        var (index, rest) = ReadIndex(input);
-        RequireNoArguments(rest);
-        CheckIndex(index);
-        for (int i = index; i < count - 1; i++)
-        {
-            todos[i] = todos[i + 1];
-            statuses[i] = statuses[i + 1];
-            dates[i] = dates[i + 1];
-        }
-        count--;
-        todos[count] = "";
-        statuses[count] = false;
-        dates[count] = default;
-    }
-
-    private static void Update(string input)
-    {
-        var (index, rest) = ReadIndex(input);
-        CheckIndex(index);
-        todos[index] = ReadQuotedText(rest);
-        dates[index] = DateTime.Now;
-    }
-
-    private static void View(bool showIndex, bool showStatus, bool showDate)
-    {
-        var rows = new List<string[]>();
-        for (int i = 0; i < count; i++)
-        {
-            var cells = new List<string>();
-            if (showIndex) cells.Add(i.ToString());
-            cells.Add(ShortText(todos[i]));
-            if (showStatus) cells.Add(statuses[i] ? "выполнена" : "не выполнена");
-            if (showDate) cells.Add(dates[i].ToString("g"));
-            rows.Add(cells.ToArray());
-        }
-        PrintTable(rows);
-    }
-
-    private static void PrintTable(List<string[]> rows)
-    {
-        if (rows.Count == 0) return;
-        int[] widths = new int[rows[0].Length];
-        foreach (string[] row in rows)
-            for (int i = 0; i < row.Length; i++)
-                widths[i] = Math.Max(widths[i], row[i].Length);
-        foreach (string[] row in rows)
-            Console.WriteLine(string.Join(" | ", row.Select((cell, i) => cell.PadRight(widths[i]))));
-    }
-
-    private static void ViewCommand(string input)
+    private static void View(TodoList todos, string input)
     {
         var (index, status, date) = ReadViewFlags(input);
-        View(index, status, date);
+        todos.View(index, status, date);
     }
 
-    private static void Read(string input)
+    private static void Read(TodoList todos, string input)
     {
         var (index, rest) = ReadIndex(input);
         RequireNoArguments(rest);
-        CheckIndex(index);
-        Console.WriteLine($"{todos[index]}\n{(statuses[index] ? "выполнена" : "не выполнена")}\n{dates[index]:g}");
+        Console.WriteLine(todos.GetItem(index).GetFullInfo());
     }
 
-    private static void ProfileCommand()
+    private static void Done(TodoList todos, string input)
     {
+        var (index, rest) = ReadIndex(input);
+        RequireNoArguments(rest);
+        todos.GetItem(index).MarkDone();
+    }
+
+    private static void Delete(TodoList todos, string input)
+    {
+        var (index, rest) = ReadIndex(input);
+        RequireNoArguments(rest);
+        todos.Delete(index);
+    }
+
+    private static void Update(TodoList todos, string input)
+    {
+        var (index, rest) = ReadIndex(input);
+        todos.GetItem(index).UpdateText(ReadQuotedText(rest));
+    }
+
+    private static void ProfileCommand(Profile profile)
+    {
+
+        if (profile.BirthYear != 0)
+        {
+            Console.WriteLine(profile.GetInfo());
+            return;
+        }
 
         Console.Write("Имя: ");
         string firstName = Console.ReadLine() ?? "";
@@ -155,7 +83,22 @@ class Program
             string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
             throw new ArgumentException("Некорректные данные профиля.");
 
-        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        profile.Set(firstName, lastName, birthYear);
+        Console.WriteLine(profile.GetInfo());
+
+    }
+
+    private static void Help()
+    {
+        Console.WriteLine("help — список команд");
+        Console.WriteLine("profile — ввести и показать профиль");
+        Console.WriteLine("add \"текст\" — добавить задачу; add --multiline или -m — ввод до !end");
+        Console.WriteLine("view — показать задачи; -i, -s, -d, -a или --index, --status, --update-date, --all");
+        Console.WriteLine("read <индекс> — полная информация");
+        Console.WriteLine("done <индекс> — выполнить задачу");
+        Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
+        Console.WriteLine("delete <индекс> — удалить задачу");
+        Console.WriteLine("exit — выход");
     }
 
 
@@ -240,19 +183,6 @@ class Program
         const int MaxTextLength = 30;
         text = text.Replace("\r", "").Replace("\n", " ");
         return text.Length > MaxTextLength ? text[..MaxTextLength] + "..." : text;
-    }
-
-    private static void Help()
-    {
-        Console.WriteLine("help — список команд");
-        Console.WriteLine("profile — ввести и показать профиль");
-        Console.WriteLine("add \"текст\" — добавить задачу; add --multiline или -m — ввод до !end");
-        Console.WriteLine("view — показать задачи; -i, -s, -d, -a или --index, --status, --update-date, --all");
-        Console.WriteLine("read <индекс> — полная информация");
-        Console.WriteLine("done <индекс> — выполнить задачу");
-        Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
-        Console.WriteLine("delete <индекс> — удалить задачу");
-        Console.WriteLine("exit — выход");
     }
 
 }
