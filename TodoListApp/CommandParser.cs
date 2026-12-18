@@ -1,6 +1,6 @@
 static class CommandParser
 {
-    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    public static ICommand Parse(string inputString)
     {
         string[] parts = SplitCommand(inputString);
         if (parts.Length == 0) throw new ArgumentException("Введите команду.");
@@ -8,11 +8,11 @@ static class CommandParser
         switch (parts[0])
         {
             case "help": RequireNoArguments(args); return new HelpCommand();
-            case "profile": RequireNoArguments(args); return new ProfileCommand(profile);
-            case "add": return new AddCommand(todoList, args is "--multiline" or "-m" ? "" : ReadQuotedText(args), args is "--multiline" or "-m");
+            case "profile": RequireNoArguments(args); return new ProfileCommand();
+            case "add": return new AddCommand(args is "--multiline" or "-m" ? "" : ReadQuotedText(args), args is "--multiline" or "-m");
             case "view":
                 var (indexFlag, statusFlag, dateFlag) = ReadViewFlags(args);
-                return new ViewCommand(todoList, indexFlag, statusFlag, dateFlag);
+                return new ViewCommand(indexFlag, statusFlag, dateFlag);
             case "read":
             case "delete":
             case "update":
@@ -21,17 +21,18 @@ static class CommandParser
                 var (index, rest) = ReadIndex(args);
                 switch (parts[0])
                 {
-                    case "read": RequireNoArguments(rest); return new ReadCommand(todoList, index);
-                    case "delete": RequireNoArguments(rest); return new DeleteCommand(todoList, index);
-                    case "update": return new UpdateCommand(todoList, index, ReadQuotedText(rest));
+                    case "read": RequireNoArguments(rest); return new ReadCommand(index);
+                    case "delete": RequireNoArguments(rest); return new DeleteCommand(index);
+                    case "update": return new UpdateCommand(index, ReadQuotedText(rest));
                     case "status":
                         if (!Enum.GetNames<TodoStatus>().Any(name => name.Equals(rest, StringComparison.OrdinalIgnoreCase)))
                             throw new ArgumentException("Некорректный статус.");
-                        return new StatusCommand(todoList, index, Enum.Parse<TodoStatus>(rest, true));
+                        return new StatusCommand(index, Enum.Parse<TodoStatus>(rest, true));
 
                 }
                 throw new ArgumentException("Неизвестная команда.");
-
+            case "undo": RequireNoArguments(args); return new UndoCommand();
+            case "redo": RequireNoArguments(args); return new RedoCommand();
             default: throw new ArgumentException("Неизвестная команда.");
         }
     }

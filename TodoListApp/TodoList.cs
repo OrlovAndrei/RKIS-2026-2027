@@ -55,5 +55,18 @@ class TodoList : IEnumerable<TodoItem>
             Console.WriteLine(string.Join(" | ", row.Select((cell, i) => cell.PadRight(widths[i]))));
     }
 
+    public TodoList Copy()
+    {
+        var copy = new TodoList();
+        foreach (TodoItem item in items)
+            copy.Add(new TodoItem(item.Text, item.Status, item.LastUpdate));
+        return copy;
+    }
 
+    public void CopyFrom(TodoList source)
+    {
+        TodoList copy = source.Copy();
+        items.Clear();
+        foreach (TodoItem item in copy) items.Add(item);
+    }
 }

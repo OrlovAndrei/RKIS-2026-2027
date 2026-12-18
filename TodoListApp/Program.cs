@@ -2,11 +2,7 @@ class Program
 {
     private static void Main()
     {
-        FileManager.EnsureDataDirectory(FileManager.DataPath);
-        var profile = File.Exists(FileManager.ProfilePath) ? FileManager.LoadProfile(FileManager.ProfilePath) : new Profile();
-        var todos = File.Exists(FileManager.TodoPath) ? FileManager.LoadTodos(FileManager.TodoPath) : new TodoList();
-        if (!File.Exists(FileManager.ProfilePath)) FileManager.SaveProfile(profile, FileManager.ProfilePath);
-        if (!File.Exists(FileManager.TodoPath)) FileManager.SaveTodos(todos, FileManager.TodoPath);
+        Initialize();
         while (true)
         {
             string? input = Console.ReadLine();
@@ -14,9 +10,13 @@ class Program
             if (string.IsNullOrWhiteSpace(input)) continue;
             try
             {
-                ICommand command = CommandParser.Parse(input, todos, profile);
+                ICommand command = CommandParser.Parse(input);
                 command.Execute();
-
+                if (command is not UndoCommand && command is not RedoCommand)
+                {
+                    AppInfo.UndoStack.Push(command);
+                    AppInfo.RedoStack.Clear();
+                }
             }
             catch (ArgumentException error) { Console.WriteLine(error.Message); }
             catch (IOException error) { Console.WriteLine(error.Message); }
@@ -24,4 +24,13 @@ class Program
             catch (FormatException error) { Console.WriteLine(error.Message); }
         }
     }
+    private static void Initialize()
+    {
+        FileManager.EnsureDataDirectory(FileManager.DataPath);
+        if (File.Exists(FileManager.ProfilePath)) AppInfo.CurrentProfile = FileManager.LoadProfile(FileManager.ProfilePath);
+        else FileManager.SaveProfile(AppInfo.CurrentProfile, FileManager.ProfilePath);
+        if (File.Exists(FileManager.TodoPath)) AppInfo.Todos = FileManager.LoadTodos(FileManager.TodoPath);
+        else FileManager.SaveTodos(AppInfo.Todos, FileManager.TodoPath);
+    }
+
 }

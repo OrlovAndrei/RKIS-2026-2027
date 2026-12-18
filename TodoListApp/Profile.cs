@@ -26,5 +26,12 @@ class Profile
     public string GetInfo() => BirthYear == 0 ? "Профиль не заполнен." :
         $"{FirstName} {LastName}, возраст {DateTime.Now.Year - BirthYear}";
 
+    public Profile Copy() => new Profile(FirstName, LastName, BirthYear);
 
+    public void CopyFrom(Profile profile)
+    {
+        FirstName = profile.FirstName;
+        LastName = profile.LastName;
+        BirthYear = profile.BirthYear;
+    }
 }
