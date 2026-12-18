@@ -5,20 +5,12 @@ internal static class Program
     private static void Main()
     {
         Console.WriteLine("TodoListApp — список задач");
-        Console.Write("Имя: ");
-        string? firstName = Console.ReadLine()?.Trim();
-        Console.Write("Фамилия: ");
-        string? lastName = Console.ReadLine()?.Trim();
-        Console.Write("Год рождения: ");
-        int currentYear = DateTime.Now.Year;
-        if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) ||
-            !int.TryParse(Console.ReadLine(), out int birthYear) || birthYear < 1 || birthYear > currentYear)
+        if (!ConsoleInput.TryReadProfile(out string firstName, out string lastName, out int birthYear))
         {
-            Console.WriteLine("Введите имя, фамилию и корректный год рождения.");
             return;
         }
 
-        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {currentYear - birthYear}");
+        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {DateTime.Now.Year - birthYear}");
         Console.WriteLine("Введите help, чтобы увидеть список команд.");
 
         while (true)
@@ -30,25 +22,25 @@ internal static class Program
                 break;
             }
 
-            string[] parts = SplitCommand(line);
-            if (parts.Length == 0)
+            var (command, arguments) = CommandArguments.SplitCommand(line);
+            if (command.Length == 0)
             {
                 continue;
             }
 
-            string arguments = parts.Length == CommandPartsCount ? parts[1] : string.Empty;
-            if (parts[0] == "exit")
+            if (command == "exit")
             {
                 Exit();
                 break;
             }
 
-            switch (parts[0])
+            switch (command)
             {
                 case "help": ShowHelp(); break;
                 case "profile": ShowProfile(firstName, lastName, birthYear); break;
                 case "add": AddTask(arguments); break;
-                case "view": ViewTasks(); break;
+                case "view": ViewTasks(arguments); break;
+                case "read": ReadTask(arguments); break;
                 case "done": CompleteTask(arguments); break;
                 case "delete": DeleteTask(arguments); break;
                 case "update": UpdateTask(arguments); break;

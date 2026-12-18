@@ -2,10 +2,6 @@ internal static class TaskCommands
 {
     private const int InitialCapacity = 2;
     private const int CapacityMultiplier = 2;
-    private const int FirstTaskNumber = 1;
-    private const int QuotePartsCount = 3;
-    internal const int CommandPartsCount = 2;
-    private const string DateFormat = "yyyy-MM-dd HH:mm:ss";
     private const string IndexError = "Задача с таким номером не найдена.";
 
     private static string?[] todos = new string?[InitialCapacity];
@@ -18,7 +14,12 @@ internal static class TaskCommands
         Console.WriteLine("help — показать список команд");
         Console.WriteLine("profile — показать данные пользователя");
         Console.WriteLine("add \"текст задачи\" — добавить задачу");
-        Console.WriteLine("view — показать все задачи");
+        Console.WriteLine("add --multiline | -m — ввести многострочную задачу до строки !end");
+        Console.WriteLine("view — показать текст задач в таблице");
+        Console.WriteLine("  --index | -i — номер, --status | -s — статус");
+        Console.WriteLine("  --update-date | -d — дата, --all | -a — все колонки");
+        Console.WriteLine("  Короткие флаги можно объединять, например view -is");
+        Console.WriteLine("read <idx> — показать полный текст, статус и дату");
         Console.WriteLine("done <idx> — отметить задачу сделанной");
         Console.WriteLine("delete <idx> — удалить задачу");
         Console.WriteLine("update <idx> \"новый текст\" — изменить текст задачи");
@@ -32,9 +33,24 @@ internal static class TaskCommands
 
     internal static void AddTask(string arguments)
     {
-        if (!TryReadTaskText(arguments, out string text))
+        string? text;
+        if (CommandArguments.IsMultiline(arguments))
         {
-            Console.WriteLine("Формат: add \"текст задачи\"");
+            text = ConsoleInput.ReadMultiline();
+        }
+        else if (CommandArguments.TryReadText(arguments, out string singleLine))
+        {
+            text = singleLine;
+        }
+        else
+        {
+            Console.WriteLine("Формат: add \"текст задачи\" или add --multiline");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Console.WriteLine("Задача не добавлена. Нужен непустой текст и строка !end для окончания многострочного ввода.");
             return;
         }
 
@@ -46,20 +62,43 @@ internal static class TaskCommands
         Console.WriteLine("Задача добавлена.");
     }
 
-    internal static void ViewTasks()
+    internal static void ViewTasks(string arguments)
     {
+        if (!CommandArguments.TryReadViewFlags(arguments, out bool showIndex, out bool showStatus, out bool showDate))
+        {
+            Console.WriteLine("Неизвестный флаг команды view. Введите help.");
+            return;
+        }
+
         if (taskCount == 0)
         {
             Console.WriteLine("Список задач пуст.");
             return;
         }
 
+        TodoDisplay.WriteHeader(showIndex, showStatus, showDate);
         for (int index = 0; index < taskCount; index++)
         {
-            string status = statuses[index] ? "сделано" : "не сделано";
-            string date = dates[index].ToString(DateFormat);
-            Console.WriteLine($"{index + FirstTaskNumber} {todos[index]} {status} {date}");
+            TodoDisplay.WriteRow(
+                (index + 1).ToString(),
+                TodoDisplay.ShortText(todos[index] ?? ""),
+                TodoDisplay.Status(statuses[index]),
+                TodoDisplay.Date(dates[index]),
+                showIndex, showStatus, showDate);
         }
+    }
+
+    internal static void ReadTask(string arguments)
+    {
+        if (!TryFindTask(arguments, out int index))
+        {
+            Console.WriteLine(IndexError);
+            return;
+        }
+
+        Console.WriteLine(todos[index]);
+        Console.WriteLine($"Статус: {TodoDisplay.Status(statuses[index])}");
+        Console.WriteLine($"Дата последнего изменения: {TodoDisplay.Date(dates[index])}");
     }
 
     internal static void CompleteTask(string arguments)
@@ -99,14 +138,13 @@ internal static class TaskCommands
 
     internal static void UpdateTask(string arguments)
     {
-        string[] parts = SplitCommand(arguments);
-        if (parts.Length != CommandPartsCount || !TryReadTaskText(parts[1], out string text))
+        if (!CommandArguments.TryReadUpdate(arguments, out int index, out string text))
         {
             Console.WriteLine("Формат: update <idx> \"новый текст\"");
             return;
         }
 
-        if (!TryFindTask(parts[0], out int index))
+        if (index >= taskCount)
         {
             Console.WriteLine(IndexError);
             return;
@@ -146,27 +184,8 @@ internal static class TaskCommands
         dates = newDates;
     }
 
-    internal static string[] SplitCommand(string line)
-    {
-        return line.Trim().Split(' ', CommandPartsCount, StringSplitOptions.RemoveEmptyEntries);
-    }
-
-    private static bool TryReadTaskText(string arguments, out string text)
-    {
-        string[] parts = arguments.Trim().Split('"');
-        text = parts.Length == QuotePartsCount ? parts[1] : string.Empty;
-        return !string.IsNullOrWhiteSpace(text) && parts[0].Length == 0 && parts[2].Length == 0;
-    }
-
     private static bool TryFindTask(string argument, out int index)
     {
-        if (int.TryParse(argument, out int taskNumber) && taskNumber >= FirstTaskNumber && taskNumber <= taskCount)
-        {
-            index = taskNumber - FirstTaskNumber;
-            return true;
-        }
-
-        index = default;
-        return false;
+        return CommandArguments.TryReadIndex(argument, out index) && index < taskCount;
     }
 }
