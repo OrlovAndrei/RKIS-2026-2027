@@ -1,0 +1,23 @@
+using System;
+
+namespace TodoListApp.Commands
+{
+    public class RedoCommand : ICommand
+    {
+        public void Execute()
+        {
+            if (AppInfo.RedoStack.Count == 0)
+            {
+                Console.WriteLine("Нечего повторять");
+                return;
+            }
+            ICommand cmd = AppInfo.RedoStack.Pop();
+            cmd.Execute();
+            AppInfo.UndoStack.Push(cmd);
+        }
+
+        public void Unexecute()
+        {
+        }
+    }
+}
