@@ -1,47 +1,12 @@
-using System;
-
-namespace TodoList
+namespace TodoList;
+internal sealed class Profile
 {
-    internal class Profile
-    {
-        private string _firstName;
-        private string _lastName;
-        private int _birthYear;
-
-        public string FirstName
-        {
-            get => _firstName;
-            set => _firstName = value ?? string.Empty;
-        }
-
-        public string LastName
-        {
-            get => _lastName;
-            set => _lastName = value ?? string.Empty;
-        }
-
-        public int BirthYear
-        {
-            get => _birthYear;
-            set => _birthYear = value;
-        }
-
-        public Profile(string firstName, string lastName, int birthYear)
-        {
-            _firstName = firstName ?? string.Empty;
-            _lastName = lastName ?? string.Empty;
-            _birthYear = birthYear;
-        }
-
-        public string GetInfo()
-        {
-            int age = DateTime.Now.Year - _birthYear;
-            if (age < 0)
-            {
-                age = 0;
-            }
-
-            return $"{_firstName} {_lastName}, возраст {age}";
-        }
-    }
+    public Guid Id { get; set; }
+    public string Login { get; set; } = "";
+    // В CSV хранится производный ключ с солью, а не пароль в открытом виде.
+    public string Password { get; set; } = "";
+    public string FirstName { get; set; } = "";
+    public string LastName { get; set; } = "";
+    public int BirthYear { get; set; }
+    public string GetInfo() => $"{FirstName} {LastName}, год рождения: {BirthYear}, логин: {Login}";
 }
