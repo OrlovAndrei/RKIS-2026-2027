@@ -1,20 +1,10 @@
-using System;
-
-namespace TodoList
+namespace TodoList;
+internal sealed class ProfileCommand : ICommand
 {
-    internal class ProfileCommand : ICommand
+    public bool Logout { get; init; }
+    public void Execute()
     {
-        public Profile? Profile { get; set; }
-
-        public void Execute()
-        {
-            if (Profile is null)
-            {
-                Console.WriteLine("Профиль не задан.");
-                return;
-            }
-
-            Console.WriteLine(Profile.GetInfo());
-        }
+        if (Logout) { AppInfo.CurrentProfileId = null; AppInfo.UndoStack.Clear(); AppInfo.RedoStack.Clear(); Console.WriteLine("Вы вышли из профиля."); }
+        else Console.WriteLine(AppInfo.CurrentProfile?.GetInfo() ?? "Профиль не выбран.");
     }
 }
