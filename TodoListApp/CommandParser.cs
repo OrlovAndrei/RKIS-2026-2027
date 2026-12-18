@@ -16,16 +16,19 @@ static class CommandParser
             case "read":
             case "delete":
             case "update":
+            case "status":
 
-            case "done":
                 var (index, rest) = ReadIndex(args);
                 switch (parts[0])
                 {
                     case "read": RequireNoArguments(rest); return new ReadCommand(todoList, index);
                     case "delete": RequireNoArguments(rest); return new DeleteCommand(todoList, index);
                     case "update": return new UpdateCommand(todoList, index, ReadQuotedText(rest));
+                    case "status":
+                        if (!Enum.GetNames<TodoStatus>().Any(name => name.Equals(rest, StringComparison.OrdinalIgnoreCase)))
+                            throw new ArgumentException("Некорректный статус.");
+                        return new StatusCommand(todoList, index, Enum.Parse<TodoStatus>(rest, true));
 
-                    case "done": RequireNoArguments(rest); return new DoneCommand(todoList, index);
                 }
                 throw new ArgumentException("Неизвестная команда.");
 

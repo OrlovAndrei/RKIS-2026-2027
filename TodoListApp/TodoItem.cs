@@ -1,27 +1,28 @@
 class TodoItem
 {
     public string Text { get; private set; }
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
     public DateTime LastUpdate { get; private set; }
 
     public TodoItem(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("Текст задачи пуст.");
         Text = text;
-        IsDone = false;
+        Status = TodoStatus.NotStarted;
         LastUpdate = DateTime.Now;
     }
 
-    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
+    internal TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         Text = text;
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        if (!Enum.IsDefined(status)) throw new ArgumentException("Некорректный статус.");
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
@@ -32,7 +33,7 @@ class TodoItem
         LastUpdate = DateTime.Now;
     }
 
-    public string StatusText() => (IsDone ? "выполнена" : "не выполнена");
+    public string StatusText() => Status.ToString();
 
     public string ShortText()
     {

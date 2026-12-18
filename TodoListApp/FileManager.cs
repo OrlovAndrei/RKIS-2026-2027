@@ -39,11 +39,11 @@ static class FileManager
 
     public static void SaveTodos(TodoList todos, string filePath)
     {
-        var lines = new List<string> { "Index;Text;IsDone;LastUpdate" };
+        var lines = new List<string> { "Index;Text;Status;LastUpdate" };
         for (int i = 0; i < todos.Count; i++)
         {
             TodoItem item = todos.GetItem(i);
-            string status = item.IsDone ? "true" : "false";
+            string status = item.Status.ToString();
             lines.Add($"{i};{Escape(item.Text)};{status};{item.LastUpdate.ToString("O", CultureInfo.InvariantCulture)}");
         }
         WriteFile(filePath, string.Join(Environment.NewLine, lines));
@@ -56,7 +56,7 @@ static class FileManager
         string[] lines = File.ReadAllLines(filePath);
         if (lines.Length == 0) return todos;
         string header = lines[0];
-        if (header != "Index;Text;IsDone;LastUpdate")
+        if (header != "Index;Text;Status;LastUpdate" && header != "Index;Text;IsDone;LastUpdate")
             throw new FormatException("Некорректный заголовок CSV.");
         foreach (string line in lines.Skip(1))
         {
@@ -64,8 +64,13 @@ static class FileManager
             if (fields.Length != 4 || !int.TryParse(fields[0], out int index) || index != todos.Count)
                 throw new FormatException("Некорректная строка CSV.");
             DateTime date = DateTime.Parse(fields[3], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-            bool isDone = bool.Parse(fields[2]);
-            todos.Add(new TodoItem(Unescape(fields[1]), isDone, date));
+            TodoStatus status;
+            if (header == "Index;Text;IsDone;LastUpdate")
+                status = bool.Parse(fields[2]) ? TodoStatus.Completed : TodoStatus.NotStarted;
+            else
+                status = Enum.Parse<TodoStatus>(fields[2]);
+            if (!Enum.IsDefined(status)) throw new FormatException("Некорректный статус.");
+            todos.Add(new TodoItem(Unescape(fields[1]), status, date));
         }
         return todos;
     }

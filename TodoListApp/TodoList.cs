@@ -1,15 +1,11 @@
-class TodoList
+class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
-    private TodoItem[] items = new TodoItem[InitialCapacity];
-    private int count;
-    public int Count => count;
+    private readonly List<TodoItem> items = new();
+    public int Count => items.Count;
 
     public void Add(TodoItem item)
     {
-        if (count == items.Length) IncreaseArray(items, item);
-        else items[count++] = item;
+        items.Add(item);
     }
 
     public TodoItem GetItem(int index)
@@ -21,21 +17,21 @@ class TodoList
     public void Delete(int index)
     {
         GetItem(index);
-        for (int i = index; i < count - 1; i++) items[i] = items[i + 1];
-        items[--count] = null!;
+        items.RemoveAt(index);
     }
 
-    private void IncreaseArray(TodoItem[] current, TodoItem item)
+
+
+    public TodoItem this[int index] => GetItem(index);
+
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        var expanded = new TodoItem[current.Length * GrowthFactor];
-        for (int i = 0; i < count; i++) expanded[i] = current[i];
-        expanded[count++] = item;
-        items = expanded;
+        foreach (TodoItem item in items) yield return item;
     }
 
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 
-
-    public void Done(int index) => GetItem(index).MarkDone();
+    public void SetStatus(int index, TodoStatus status) => GetItem(index).SetStatus(status);
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
