@@ -1,18 +1,16 @@
-class DeleteCommand : ICommand
+class DeleteCommand : ChangeCommand
 {
-    private TodoList Todos { get; }
+    private TodoList Todos => AppInfo.Todos;
     public int Index { get; }
 
-    public DeleteCommand(TodoList todoList, int index)
+    public DeleteCommand(int index)
     {
-        Todos = todoList;
         Index = index;
     }
 
-    public void Execute()
+    protected override void Apply()
     {
         Todos.Delete(Index);
-        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
 }

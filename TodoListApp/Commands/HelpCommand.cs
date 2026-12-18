@@ -1,6 +1,7 @@
 class HelpCommand : ICommand
 {
     public void Execute() => Help();
+    public void Unexecute() { }
     private static void Help()
     {
         Console.WriteLine("help — список команд");
@@ -11,6 +12,8 @@ class HelpCommand : ICommand
         Console.WriteLine("read <индекс> — полная информация");
         Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
         Console.WriteLine("delete <индекс> — удалить задачу");
+        Console.WriteLine("undo — отменить команду");
+        Console.WriteLine("redo — повторить команду");
         Console.WriteLine("exit — выход");
     }
 }

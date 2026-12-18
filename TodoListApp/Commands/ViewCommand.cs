@@ -1,13 +1,12 @@
 class ViewCommand : ICommand
 {
-    private TodoList Todos { get; }
+    private TodoList Todos => AppInfo.Todos;
     public bool ShowIndex { get; }
     public bool ShowStatus { get; }
     public bool ShowDate { get; }
 
-    public ViewCommand(TodoList todoList, bool showIndex, bool showStatus, bool showDate)
+    public ViewCommand(bool showIndex, bool showStatus, bool showDate)
     {
-        Todos = todoList;
         ShowIndex = showIndex;
         ShowStatus = showStatus;
         ShowDate = showDate;
@@ -18,4 +17,5 @@ class ViewCommand : ICommand
         Todos.View(ShowIndex, ShowStatus, ShowDate);
     }
 
+    public void Unexecute() { }
 }

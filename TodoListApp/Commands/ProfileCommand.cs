@@ -1,13 +1,12 @@
-class ProfileCommand : ICommand
+class ProfileCommand : ChangeCommand
 {
-    private Profile Profile { get; }
+    private Profile Profile => AppInfo.CurrentProfile;
 
-    public ProfileCommand(Profile profile)
+    public ProfileCommand()
     {
-        Profile = profile;
     }
 
-    public void Execute()
+    protected override void Apply()
     {
         if (Profile.BirthYear != 0)
         {
@@ -27,7 +26,6 @@ class ProfileCommand : ICommand
 
         Profile.Set(firstName, lastName, birthYear);
         Console.WriteLine(Profile.GetInfo());
-        FileManager.SaveProfile(Profile, FileManager.ProfilePath);
     }
 
 }

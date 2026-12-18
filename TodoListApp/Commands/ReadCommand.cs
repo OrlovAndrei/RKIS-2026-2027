@@ -1,11 +1,10 @@
 class ReadCommand : ICommand
 {
-    private TodoList Todos { get; }
+    private TodoList Todos => AppInfo.Todos;
     public int Index { get; }
 
-    public ReadCommand(TodoList todoList, int index)
+    public ReadCommand(int index)
     {
-        Todos = todoList;
         Index = index;
     }
 
@@ -14,4 +13,5 @@ class ReadCommand : ICommand
         Console.WriteLine(Todos.GetItem(Index).GetFullInfo());
     }
 
+    public void Unexecute() { }
 }

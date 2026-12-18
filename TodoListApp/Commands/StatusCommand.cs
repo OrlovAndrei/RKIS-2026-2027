@@ -1,20 +1,18 @@
-class StatusCommand : ICommand
+class StatusCommand : ChangeCommand
 {
-    private TodoList Todos { get; }
+    private TodoList Todos => AppInfo.Todos;
     public int Index { get; }
     public TodoStatus Status { get; }
 
-    public StatusCommand(TodoList todoList, int index, TodoStatus status)
+    public StatusCommand(int index, TodoStatus status)
     {
-        Todos = todoList;
         Index = index;
         Status = status;
     }
 
-    public void Execute()
+    protected override void Apply()
     {
         Todos.SetStatus(Index, Status);
-        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
 }

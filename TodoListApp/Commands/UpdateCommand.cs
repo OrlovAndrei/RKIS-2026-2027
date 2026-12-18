@@ -1,20 +1,18 @@
-class UpdateCommand : ICommand
+class UpdateCommand : ChangeCommand
 {
-    private TodoList Todos { get; }
+    private TodoList Todos => AppInfo.Todos;
     public int Index { get; }
     public string Text { get; }
 
-    public UpdateCommand(TodoList todoList, int index, string text)
+    public UpdateCommand(int index, string text)
     {
-        Todos = todoList;
         Index = index;
         Text = text;
     }
 
-    public void Execute()
+    protected override void Apply()
     {
         Todos.GetItem(Index).UpdateText(Text);
-        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
 }

@@ -1,21 +1,19 @@
-class AddCommand : ICommand
+class AddCommand : ChangeCommand
 {
-    private TodoList Todos { get; }
+    private TodoList Todos => AppInfo.Todos;
     public string Text { get; private set; }
     public bool Multiline { get; }
 
-    public AddCommand(TodoList todoList, string text, bool multiline)
+    public AddCommand(string text, bool multiline)
     {
-        Todos = todoList;
         Text = text;
         Multiline = multiline;
     }
 
-    public void Execute()
+    protected override void Apply()
     {
         if (Multiline && Text.Length == 0) Text = ReadMultiline();
         Todos.Add(new TodoItem(Text));
-        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
     private static string ReadMultiline()
