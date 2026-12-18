@@ -1,73 +1,60 @@
-internal sealed class TodoList
+using System.Collections;
+
+namespace TodoListApp;
+
+public sealed class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private const int CapacityMultiplier = 2;
-    private TodoItem?[] items = new TodoItem?[InitialCapacity];
+    private readonly List<TodoItem> items;
 
-    public int Count { get; private set; }
-
-    public void Add(TodoItem item)
+    public TodoList() : this(new List<TodoItem>())
     {
-        if (Count == items.Length)
-        {
-            items = IncreaseArray(items, item);
-        }
-        else
-        {
-            items[Count] = item;
-        }
-
-        Count++;
     }
 
-    public bool Delete(int index)
+    internal TodoList(List<TodoItem> items)
     {
-        if (index < 0 || index >= Count)
-        {
-            return false;
-        }
-
-        for (int nextIndex = index + 1; nextIndex < Count; nextIndex++)
-        {
-            items[nextIndex - 1] = items[nextIndex];
-        }
-
-        Count--;
-        items[Count] = null;
-        return true;
+        this.items = items;
     }
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public int Count => items.Count;
+    public TodoItem this[int index] => items[index];
+
+    public TodoItem GetItem(int index) => this[index];
+    public void Add(TodoItem item) => items.Add(item);
+    public void Insert(int index, TodoItem item) => items.Insert(index, item);
+    public void Delete(int index) => items.RemoveAt(index);
+    public void Update(int index, string text, DateTime? lastUpdate = null) =>
+        this[index].UpdateText(text, lastUpdate);
+    public void SetStatus(int index, TodoStatus status, DateTime? lastUpdate = null) =>
+        this[index].SetStatus(status, lastUpdate);
+
+    public void View(bool showIndex, bool showStatus, bool showDate)
     {
         if (Count == 0)
         {
-            Console.WriteLine("Список задач пуст.");
+            Console.WriteLine("Задач пока нет.");
             return;
         }
 
-        TodoDisplay.WriteHeader(showIndex, showDone, showDate);
-        for (int index = 0; index < Count; index++)
+        Console.WriteLine(FormatRow("Индекс", "Текст задачи", "Статус", "Изменена"));
+        int index = 1;
+        foreach (TodoItem item in this)
         {
-            if (items[index] is TodoItem item)
-            {
-                TodoDisplay.WriteRow(
-                    (index + 1).ToString(),
-                    TodoDisplay.ShortText(item.Text),
-                    TodoDisplay.Status(item.IsDone),
-                    TodoDisplay.Date(item.LastUpdate),
-                    showIndex, showDone, showDate);
-            }
+            Console.WriteLine(FormatRow(
+                index.ToString(), item.GetShortText(), item.Status.ToString(),
+                item.LastUpdate.ToString("yyyy-MM-dd HH:mm:ss")));
+            index++;
         }
+
+        string FormatRow(string index, string text, string status, string date) =>
+            (showIndex ? $"{index,6} | " : "") + $"{text,-33}" +
+            (showStatus ? $" | {status,-10}" : "") + (showDate ? $" | {date}" : "");
     }
 
-    public TodoItem? GetItem(int index) =>
-        index >= 0 && index < Count ? items[index] : null;
-
-    private TodoItem?[] IncreaseArray(TodoItem?[] items, TodoItem item)
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        var expanded = new TodoItem?[items.Length * CapacityMultiplier];
-        Array.Copy(items, expanded, items.Length);
-        expanded[items.Length] = item;
-        return expanded;
+        foreach (TodoItem item in items)
+            yield return item;
     }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -1,22 +1,21 @@
-internal sealed class ProfileCommand : ICommand
+namespace TodoListApp;
+
+public sealed class ProfileCommand : ICommand
 {
     public required Profile Profile { get; init; }
+    public required string FilePath { get; init; }
 
     public void Execute()
     {
-        if (Profile.HasData)
+        if (Profile.BirthYear == 0)
         {
-            Console.WriteLine(Profile.GetInfo());
-            return;
+            var profile = CommandInput.ReadProfile();
+            FileManager.SaveProfile(profile, FilePath);
+            Profile.FirstName = profile.FirstName;
+            Profile.LastName = profile.LastName;
+            Profile.BirthYear = profile.BirthYear;
         }
 
-        if (!ConsoleInput.TryReadProfile(out string firstName, out string lastName, out int birthYear))
-        {
-            return;
-        }
-
-        Profile.SetInfo(firstName, lastName, birthYear);
-        FileManager.SaveProfile(Profile, FileManager.ProfileFilePath);
-        Console.WriteLine($"Добавлен пользователь {Profile.GetInfo()}");
+        Console.WriteLine(Profile.GetInfo());
     }
 }

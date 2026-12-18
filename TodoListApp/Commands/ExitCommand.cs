@@ -1,4 +1,6 @@
-internal sealed class ExitCommand : ICommand
+namespace TodoListApp;
+
+public sealed class ExitCommand : ICommand
 {
-    public void Execute() => Console.WriteLine("До свидания!");
+    public void Execute() { }
 }

@@ -1,20 +1,15 @@
-internal sealed class UpdateCommand : ICommand
+namespace TodoListApp;
+
+public sealed class UpdateCommand : ICommand
 {
-    public required TodoList TodoList { get; init; }
-    public required int Index { get; init; }
+    public required TodoList Todos { get; init; }
+    public required string FilePath { get; init; }
+    public int Index { get; init; }
     public required string Text { get; init; }
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item is null)
-        {
-            Console.WriteLine("Задача с таким номером не найдена.");
-            return;
-        }
-
-        item.UpdateText(Text);
-        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
-        Console.WriteLine("Задача обновлена.");
+        Todos.Update(Index, Text);
+        FileManager.SaveTodos(Todos, FilePath);
     }
 }

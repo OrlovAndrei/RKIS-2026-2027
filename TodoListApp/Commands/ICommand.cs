@@ -1,4 +1,6 @@
-internal interface ICommand
+namespace TodoListApp;
+
+public interface ICommand
 {
     void Execute();
 }

@@ -1,65 +1,48 @@
-internal static class Program
+using TodoListApp;
+
+string dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
+string profileFile = Path.Combine(dataDirectory, "profile.txt");
+string todoFile = Path.Combine(dataDirectory, "todo.csv");
+
+try
 {
-    private static void Main()
+    FileManager.EnsureDataDirectory(dataDirectory);
+    Profile profile = FileManager.LoadProfile(profileFile);
+    TodoList todos = FileManager.LoadTodos(todoFile);
+    Console.WriteLine("TodoList. Введите help для списка команд.");
+
+    while (true)
     {
-        Console.WriteLine("TodoListApp — список задач");
+        Console.Write("> ");
+        string? input = Console.ReadLine();
+        if (input is null)
+            break;
+        if (string.IsNullOrWhiteSpace(input))
+            continue;
+
         try
         {
-            Run();
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            Console.Error.WriteLine($"Ошибка работы с данными: {exception.Message}");
-            Environment.ExitCode = 1;
-        }
-    }
-
-    private static void Run()
-    {
-        FileManager.EnsureDataDirectory(FileManager.DataDirectoryPath);
-        Profile profile = FileManager.LoadProfile(FileManager.ProfileFilePath);
-        TodoList todoList = FileManager.LoadTodos(FileManager.TodoFilePath);
-
-        if (!File.Exists(FileManager.ProfileFilePath))
-        {
-            FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
-        }
-
-        if (!File.Exists(FileManager.TodoFilePath))
-        {
-            FileManager.SaveTodos(todoList, FileManager.TodoFilePath);
-        }
-
-        if (!profile.HasData)
-        {
-            new ProfileCommand { Profile = profile }.Execute();
-            if (!profile.HasData)
-            {
-                return;
-            }
-        }
-
-        Console.WriteLine("Введите help, чтобы увидеть список команд.");
-        while (true)
-        {
-            Console.Write("> ");
-            string? input = Console.ReadLine();
-            if (input is null)
-            {
-                break;
-            }
-
-            if (string.IsNullOrWhiteSpace(input))
-            {
-                continue;
-            }
-
-            ICommand command = CommandParser.Parse(input, todoList, profile);
-            command.Execute();
+            ICommand command = CommandParser.Parse(input, todos, profile);
             if (command is ExitCommand)
-            {
                 break;
-            }
+            command.Execute();
+        }
+        catch (EndOfStreamException)
+        {
+            break;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            Console.WriteLine("Задача с таким индексом не найдена.");
+        }
+        catch (Exception exception) when (exception is FormatException or IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine(exception.Message);
         }
     }
+}
+catch (Exception exception) when (exception is ArgumentException or FormatException or IOException or UnauthorizedAccessException)
+{
+    Console.Error.WriteLine($"Ошибка загрузки: {exception.Message}");
+    Environment.ExitCode = 1;
 }
