@@ -21,7 +21,9 @@ internal static class Program
         if (string.IsNullOrWhiteSpace(newLogin) || string.IsNullOrWhiteSpace(newPassword) || string.IsNullOrWhiteSpace(first) || string.IsNullOrWhiteSpace(last) || !int.TryParse(year, out int birthYear) || birthYear < 1900 || birthYear > DateTime.Now.Year) { Console.WriteLine("Проверьте данные профиля."); return false; }
         if (AppInfo.Profiles.Any(p => p.Login.Equals(newLogin, StringComparison.OrdinalIgnoreCase))) { Console.WriteLine("Такой логин уже существует."); return false; }
         var created = new Profile { Id = Guid.NewGuid(), Login = newLogin, Password = FileManager.HashPassword(newPassword), FirstName = first, LastName = last, BirthYear = birthYear };
-        AppInfo.Profiles.Add(created); FileManager.SaveProfiles(AppInfo.Profiles); OpenProfile(created); return true;
+        AppInfo.Profiles.Add(created); FileManager.SaveProfiles(AppInfo.Profiles);
+        Console.WriteLine($"Добавлен пользователь {created.FirstName} {created.LastName}, возраст — {DateTime.Now.Year - created.BirthYear}.");
+        OpenProfile(created); return true;
     }
     private static void OpenProfile(Profile profile)
     {

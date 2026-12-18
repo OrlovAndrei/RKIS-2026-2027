@@ -24,13 +24,13 @@ internal sealed class TodoList : IEnumerable<TodoItem>
     public bool Update(int index, string text)
     {
         if (index < 0 || index >= Count || string.IsNullOrWhiteSpace(text)) return false;
-        _items[index].Text = text; _items[index].LastUpdate = DateTime.Now;
+        _items[index].UpdateText(text);
         OnTodoUpdated?.Invoke(_items[index]); return true;
     }
     public bool SetStatus(int index, TodoStatus status)
     {
         if (index < 0 || index >= Count) return false;
-        _items[index].Status = status; _items[index].LastUpdate = DateTime.Now;
+        _items[index].SetStatus(status);
         OnStatusChanged?.Invoke(_items[index]); return true;
     }
     public List<TodoItem> Snapshot() => _items.Select(x => x.Copy()).ToList();
