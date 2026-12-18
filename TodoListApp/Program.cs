@@ -1,32 +1,21 @@
-using static ConsoleInput;
+Console.WriteLine("TodoListApp — список задач");
 
-Console.WriteLine("TodoListApp — регистрация пользователя");
-Console.WriteLine("Работу выполнили Маслов и Нестеров, группа 3833.9.");
-
-string? firstName = ReadName("Имя: ");
-if (firstName is null)
-    return IncompleteInput();
-
-string? lastName = ReadName("Фамилия: ");
-if (lastName is null)
-    return IncompleteInput();
+Console.Write("Имя: ");
+string? firstName = Console.ReadLine()?.Trim();
+Console.Write("Фамилия: ");
+string? lastName = Console.ReadLine()?.Trim();
+Console.Write("Год рождения: ");
+string? birthYearInput = Console.ReadLine();
 
 int currentYear = DateTime.Now.Year;
-int birthYear;
-
-while (true)
+if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName) ||
+    !int.TryParse(birthYearInput, out int birthYear) || birthYear < 1 || birthYear > currentYear)
 {
-    Console.Write("Год рождения: ");
-    string? input = Console.ReadLine();
-    if (input is null)
-        return IncompleteInput();
-
-    if (int.TryParse(input, out birthYear) && birthYear >= 1 && birthYear <= currentYear)
-        break;
-
-    Console.WriteLine("Введите корректный год рождения.");
+    Console.WriteLine("Введите имя, фамилию и корректный год рождения.");
+    return;
 }
 
 int age = currentYear - birthYear;
 Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
-return 0;
+
+TaskCommands.Run(firstName, lastName, birthYear);
