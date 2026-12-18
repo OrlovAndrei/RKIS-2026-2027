@@ -4,11 +4,15 @@ internal sealed class TodoItem
     public bool IsDone { get; private set; }
     public DateTime LastUpdate { get; private set; }
 
-    public TodoItem(string text)
+    public TodoItem(string text) : this(text, false, DateTime.Now)
+    {
+    }
+
+    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
     {
         Text = text;
-        IsDone = false;
-        LastUpdate = DateTime.Now;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
     }
 
     public void MarkDone()

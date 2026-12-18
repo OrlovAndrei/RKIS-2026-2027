@@ -13,6 +13,7 @@ internal sealed class DoneCommand : ICommand
         }
 
         item.MarkDone();
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
         Console.WriteLine("Задача сделана.");
     }
 }

@@ -11,6 +11,7 @@ internal sealed class DeleteCommand : ICommand
             return;
         }
 
+        FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
         Console.WriteLine("Задача удалена.");
     }
 }

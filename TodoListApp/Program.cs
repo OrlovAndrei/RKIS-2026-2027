@@ -3,16 +3,43 @@ internal static class Program
     private static void Main()
     {
         Console.WriteLine("TodoListApp — список задач");
-        if (!ConsoleInput.TryReadProfile(out string firstName, out string lastName, out int birthYear))
+        try
         {
-            return;
+            Run();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Console.Error.WriteLine($"Ошибка работы с данными: {exception.Message}");
+            Environment.ExitCode = 1;
+        }
+    }
+
+    private static void Run()
+    {
+        FileManager.EnsureDataDirectory(FileManager.DataDirectoryPath);
+        Profile profile = FileManager.LoadProfile(FileManager.ProfileFilePath);
+        TodoList todoList = FileManager.LoadTodos(FileManager.TodoFilePath);
+
+        if (!File.Exists(FileManager.ProfileFilePath))
+        {
+            FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
         }
 
-        var profile = new Profile(firstName, lastName, birthYear);
-        var todoList = new TodoList();
-        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-        Console.WriteLine("Введите help, чтобы увидеть список команд.");
+        if (!File.Exists(FileManager.TodoFilePath))
+        {
+            FileManager.SaveTodos(todoList, FileManager.TodoFilePath);
+        }
 
+        if (!profile.HasData)
+        {
+            new ProfileCommand { Profile = profile }.Execute();
+            if (!profile.HasData)
+            {
+                return;
+            }
+        }
+
+        Console.WriteLine("Введите help, чтобы увидеть список команд.");
         while (true)
         {
             Console.Write("> ");
