@@ -1,5 +1,3 @@
-using static TaskCommands;
-
 internal static class Program
 {
     private static void Main()
@@ -18,35 +16,22 @@ internal static class Program
         while (true)
         {
             Console.Write("> ");
-            string? line = Console.ReadLine();
-            if (line is null)
+            string? input = Console.ReadLine();
+            if (input is null)
             {
                 break;
             }
 
-            var (command, arguments) = CommandArguments.SplitCommand(line);
-            if (command.Length == 0)
+            if (string.IsNullOrWhiteSpace(input))
             {
                 continue;
             }
 
-            if (command == "exit")
+            ICommand command = CommandParser.Parse(input, todoList, profile);
+            command.Execute();
+            if (command is ExitCommand)
             {
-                Exit();
                 break;
-            }
-
-            switch (command)
-            {
-                case "help": ShowHelp(); break;
-                case "profile": ShowProfile(profile); break;
-                case "add": AddTask(arguments, todoList); break;
-                case "view": ViewTasks(arguments, todoList); break;
-                case "read": ReadTask(arguments, todoList); break;
-                case "done": CompleteTask(arguments, todoList); break;
-                case "delete": DeleteTask(arguments, todoList); break;
-                case "update": UpdateTask(arguments, todoList); break;
-                default: Console.WriteLine("Неизвестная команда. Введите help."); break;
             }
         }
     }
