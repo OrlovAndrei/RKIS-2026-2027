@@ -15,6 +15,8 @@ public sealed class HelpCommand : ICommand
         delete <индекс>                     удалить задачу
         status <индекс> <статус>            изменить статус задачи
             NotStarted, InProgress, Completed, Postponed, Failed
+        undo                                отменить последнее изменение
+        redo                                повторить отменённое изменение
         exit                                выйти из программы
         """);
 }

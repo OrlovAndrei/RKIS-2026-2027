@@ -2,20 +2,23 @@ namespace TodoListApp;
 
 public sealed class ProfileCommand : ICommand
 {
-    public required Profile Profile { get; init; }
-    public required string FilePath { get; init; }
+    private Profile? previousProfile;
+    private Profile? newProfile;
+
+    public bool ChangesState => newProfile is not null;
 
     public void Execute()
     {
-        if (Profile.BirthYear == 0)
+        if (AppInfo.CurrentProfile.BirthYear == 0)
         {
-            var profile = CommandInput.ReadProfile();
-            FileManager.SaveProfile(profile, FilePath);
-            Profile.FirstName = profile.FirstName;
-            Profile.LastName = profile.LastName;
-            Profile.BirthYear = profile.BirthYear;
+            newProfile ??= CommandInput.ReadProfile();
+            previousProfile = AppInfo.CurrentProfile;
+            AppInfo.ApplyProfileChange(newProfile);
         }
 
-        Console.WriteLine(Profile.GetInfo());
+        Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
     }
+
+    public void Unexecute() =>
+        AppInfo.ApplyProfileChange(previousProfile ?? throw new InvalidOperationException());
 }

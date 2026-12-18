@@ -2,13 +2,23 @@ namespace TodoListApp;
 
 public sealed class DeleteCommand : ICommand
 {
-    public required TodoList Todos { get; init; }
-    public required string FilePath { get; init; }
+    private TodoItem? deletedItem;
+
     public int Index { get; init; }
+    public bool ChangesState => true;
 
     public void Execute()
     {
-        Todos.Delete(Index);
-        FileManager.SaveTodos(Todos, FilePath);
+        TodoList todos = AppInfo.Todos;
+        TodoItem item = todos[Index];
+        AppInfo.ApplyTodoChange(() => todos.Delete(Index), () => todos.Insert(Index, item));
+        deletedItem = item;
+    }
+
+    public void Unexecute()
+    {
+        TodoList todos = AppInfo.Todos;
+        TodoItem item = deletedItem ?? throw new InvalidOperationException();
+        AppInfo.ApplyTodoChange(() => todos.Insert(Index, item), () => todos.Delete(Index));
     }
 }

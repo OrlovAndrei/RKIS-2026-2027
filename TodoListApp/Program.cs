@@ -1,14 +1,8 @@
 using TodoListApp;
 
-string dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
-string profileFile = Path.Combine(dataDirectory, "profile.txt");
-string todoFile = Path.Combine(dataDirectory, "todo.csv");
-
 try
 {
-    FileManager.EnsureDataDirectory(dataDirectory);
-    Profile profile = FileManager.LoadProfile(profileFile);
-    TodoList todos = FileManager.LoadTodos(todoFile);
+    AppInfo.Initialize();
     Console.WriteLine("TodoList. Введите help для списка команд.");
 
     while (true)
@@ -22,10 +16,10 @@ try
 
         try
         {
-            ICommand command = CommandParser.Parse(input, todos, profile);
+            ICommand command = CommandParser.Parse(input);
             if (command is ExitCommand)
                 break;
-            command.Execute();
+            CommandHistory.Execute(command);
         }
         catch (EndOfStreamException)
         {

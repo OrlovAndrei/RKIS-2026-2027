@@ -2,33 +2,32 @@ namespace TodoListApp;
 
 public static class CommandParser
 {
-    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    public static ICommand Parse(string inputString)
     {
         (string command, string args) = Split(inputString);
-        string dataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
-        string todoFile = Path.Combine(dataDirectory, "todo.csv");
-        string profileFile = Path.Combine(dataDirectory, "profile.txt");
         return command.ToLowerInvariant() switch
         {
-            "add" => ParseAdd(args, todoList, todoFile),
-            "view" => ParseView(args, todoList),
-            "read" => new ReadCommand { Todos = todoList, Index = ParseIndex(args) },
-            "update" => ParseUpdate(args, todoList, todoFile),
-            "delete" => new DeleteCommand { Todos = todoList, FilePath = todoFile, Index = ParseIndex(args) },
-            "status" => ParseStatus(args, todoList, todoFile),
-            "profile" => ParseProfile(args, profile, profileFile),
+            "add" => ParseAdd(args),
+            "view" => ParseView(args),
+            "read" => new ReadCommand { Index = ParseIndex(args) },
+            "update" => ParseUpdate(args),
+            "delete" => new DeleteCommand { Index = ParseIndex(args) },
+            "status" => ParseStatus(args),
+            "profile" => ParseProfile(args),
+            "undo" => new UndoCommand(),
+            "redo" => new RedoCommand(),
             "help" => new HelpCommand(),
             "exit" => new ExitCommand(),
             _ => throw new FormatException("Неизвестная команда. Введите help.")
         };
     }
 
-    private static ICommand ParseAdd(string args, TodoList todos, string todoFile) =>
+    private static ICommand ParseAdd(string args) =>
         args is "-m" or "--multiline" or "--multi-line"
-            ? new AddCommand { Todos = todos, FilePath = todoFile, Multiline = true }
-            : new AddCommand { Todos = todos, FilePath = todoFile, Text = ParseText(args) };
+            ? new AddCommand { Multiline = true }
+            : new AddCommand { Text = ParseText(args) };
 
-    private static ICommand ParseView(string args, TodoList todos)
+    private static ICommand ParseView(string args)
     {
         var flags = new HashSet<char>();
         foreach (string token in args.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
@@ -51,18 +50,18 @@ public static class CommandParser
         bool all = flags.Contains('a');
         return new ViewCommand
         {
-            Todos = todos, ShowIndex = all || flags.Contains('i'),
+            ShowIndex = all || flags.Contains('i'),
             ShowStatus = all || flags.Contains('s'), ShowDate = all || flags.Contains('d')
         };
     }
 
-    private static ICommand ParseUpdate(string args, TodoList todos, string todoFile)
+    private static ICommand ParseUpdate(string args)
     {
         (string index, string text) = Split(args);
-        return new UpdateCommand { Todos = todos, FilePath = todoFile, Index = ParseIndex(index), Text = ParseText(text) };
+        return new UpdateCommand { Index = ParseIndex(index), Text = ParseText(text) };
     }
 
-    private static ICommand ParseStatus(string args, TodoList todos, string todoFile)
+    private static ICommand ParseStatus(string args)
     {
         (string index, string statusText) = Split(args);
         if (!Enum.GetNames<TodoStatus>().Contains(statusText, StringComparer.OrdinalIgnoreCase))
@@ -70,14 +69,13 @@ public static class CommandParser
 
         return new StatusCommand
         {
-            Todos = todos, FilePath = todoFile,
             Index = ParseIndex(index), Status = Enum.Parse<TodoStatus>(statusText, ignoreCase: true)
         };
     }
 
-    private static ICommand ParseProfile(string args, Profile profile, string filePath) =>
+    private static ICommand ParseProfile(string args) =>
         args.Length == 0
-            ? new ProfileCommand { Profile = profile, FilePath = filePath }
+            ? new ProfileCommand()
             : throw new FormatException("Формат: profile.");
 
     private static int ParseIndex(string index)
