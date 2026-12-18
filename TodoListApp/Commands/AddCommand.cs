@@ -22,13 +22,8 @@ public sealed class AddCommand : ICommand
         TodoItem addedItem = item;
         TodoList todos = AppInfo.Todos;
         index = todos.Count;
-        AppInfo.ApplyTodoChange(() => todos.Add(addedItem), () => todos.Delete(index));
+        todos.Add(addedItem);
     }
 
-    public void Unexecute()
-    {
-        TodoList todos = AppInfo.Todos;
-        TodoItem addedItem = todos[index];
-        AppInfo.ApplyTodoChange(() => todos.Delete(index), () => todos.Insert(index, addedItem));
-    }
+    public void Unexecute() => AppInfo.Todos.Delete(index);
 }

@@ -11,14 +11,10 @@ public sealed class DeleteCommand : ICommand
     {
         TodoList todos = AppInfo.Todos;
         TodoItem item = todos[Index];
-        AppInfo.ApplyTodoChange(() => todos.Delete(Index), () => todos.Insert(Index, item));
+        todos.Delete(Index);
         deletedItem = item;
     }
 
-    public void Unexecute()
-    {
-        TodoList todos = AppInfo.Todos;
-        TodoItem item = deletedItem ?? throw new InvalidOperationException();
-        AppInfo.ApplyTodoChange(() => todos.Insert(Index, item), () => todos.Delete(Index));
-    }
+    public void Unexecute() =>
+        AppInfo.Todos.Insert(Index, deletedItem ?? throw new InvalidOperationException());
 }

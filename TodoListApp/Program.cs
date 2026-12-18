@@ -3,10 +3,12 @@ using TodoListApp;
 try
 {
     AppInfo.Initialize();
-    Console.WriteLine("TodoList. Введите help для списка команд.");
 
     while (true)
     {
+        if (AppInfo.CurrentProfileId is null && !ProfileSession.ChooseProfile())
+            break;
+
         Console.Write("> ");
         string? input = Console.ReadLine();
         if (input is null)
@@ -34,6 +36,9 @@ try
             Console.WriteLine(exception.Message);
         }
     }
+}
+catch (EndOfStreamException)
+{
 }
 catch (Exception exception) when (exception is ArgumentException or FormatException or IOException or UnauthorizedAccessException)
 {

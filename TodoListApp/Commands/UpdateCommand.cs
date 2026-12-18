@@ -17,16 +17,8 @@ public sealed class UpdateCommand : ICommand
         previousText = item.Text;
         previousDate = item.LastUpdate;
         updateDate ??= DateTime.Now;
-        AppInfo.ApplyTodoChange(
-            () => todos.Update(Index, Text, updateDate),
-            () => todos.Update(Index, previousText, previousDate));
+        todos.Update(Index, Text, updateDate);
     }
 
-    public void Unexecute()
-    {
-        TodoList todos = AppInfo.Todos;
-        AppInfo.ApplyTodoChange(
-            () => todos.Update(Index, previousText, previousDate),
-            () => todos.Update(Index, Text, updateDate));
-    }
+    public void Unexecute() => AppInfo.Todos.Update(Index, previousText, previousDate);
 }

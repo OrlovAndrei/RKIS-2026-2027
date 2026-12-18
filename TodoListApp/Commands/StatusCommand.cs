@@ -17,16 +17,8 @@ public sealed class StatusCommand : ICommand
         previousStatus = item.Status;
         previousDate = item.LastUpdate;
         updateDate ??= DateTime.Now;
-        AppInfo.ApplyTodoChange(
-            () => todos.SetStatus(Index, Status, updateDate),
-            () => todos.SetStatus(Index, previousStatus, previousDate));
+        todos.SetStatus(Index, Status, updateDate);
     }
 
-    public void Unexecute()
-    {
-        TodoList todos = AppInfo.Todos;
-        AppInfo.ApplyTodoChange(
-            () => todos.SetStatus(Index, previousStatus, previousDate),
-            () => todos.SetStatus(Index, Status, updateDate));
-    }
+    public void Unexecute() => AppInfo.Todos.SetStatus(Index, previousStatus, previousDate);
 }

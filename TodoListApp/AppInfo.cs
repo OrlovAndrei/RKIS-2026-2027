@@ -3,38 +3,51 @@ namespace TodoListApp;
 public static class AppInfo
 {
     private static readonly string DataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
-    private static readonly string ProfileFilePath = Path.Combine(DataDirectory, "profile.txt");
-    private static readonly string TodoFilePath = Path.Combine(DataDirectory, "todo.csv");
+    private static readonly string ProfileFilePath = Path.Combine(DataDirectory, "profile.csv");
+    private static readonly Dictionary<Guid, List<TodoItem>> TodosByProfile = new();
+    private static TodoList? activeTodos;
 
-    public static TodoList Todos { get; set; } = new();
-    public static Profile CurrentProfile { get; set; } = new();
+    public static List<Profile> Profiles { get; private set; } = new();
+    public static Guid? CurrentProfileId { get; private set; }
+    public static TodoList Todos => activeTodos ?? throw new InvalidOperationException("Сначала войдите в профиль.");
+    public static Profile CurrentProfile =>
+        Profiles.SingleOrDefault(profile => profile.Id == CurrentProfileId)
+        ?? throw new InvalidOperationException("Сначала войдите в профиль.");
     public static Stack<ICommand> UndoStack { get; } = new();
     public static Stack<ICommand> RedoStack { get; } = new();
 
     public static void Initialize()
     {
         FileManager.EnsureDataDirectory(DataDirectory);
-        CurrentProfile = FileManager.LoadProfile(ProfileFilePath);
-        Todos = FileManager.LoadTodos(TodoFilePath);
+        Profiles = FileManager.LoadProfiles(ProfileFilePath);
+        TodosByProfile.Clear();
+        SignOut();
     }
 
-    public static void ApplyTodoChange(Action change, Action revert)
+    public static void Register(Profile profile)
     {
-        change();
-        try
-        {
-            FileManager.SaveTodos(Todos, TodoFilePath);
-        }
-        catch
-        {
-            revert();
-            throw;
-        }
+        if (Profiles.Any(existing => existing.Login.Equals(profile.Login, StringComparison.OrdinalIgnoreCase)))
+            throw new FormatException("Этот логин уже занят.");
+
+        FileManager.SaveProfiles(Profiles.Append(profile), ProfileFilePath);
+        Profiles.Add(profile);
     }
 
-    public static void ApplyProfileChange(Profile profile)
+    public static void SignIn(Profile profile)
     {
-        FileManager.SaveProfile(profile, ProfileFilePath);
-        CurrentProfile = profile;
+        string todoFilePath = Path.Combine(DataDirectory, $"todos_{profile.Id}.csv");
+        TodosByProfile[profile.Id] = FileManager.LoadItems(todoFilePath);
+        activeTodos = new TodoList(TodosByProfile[profile.Id], todoFilePath);
+        CurrentProfileId = profile.Id;
+        UndoStack.Clear();
+        RedoStack.Clear();
+    }
+
+    public static void SignOut()
+    {
+        CurrentProfileId = null;
+        activeTodos = null;
+        UndoStack.Clear();
+        RedoStack.Clear();
     }
 }

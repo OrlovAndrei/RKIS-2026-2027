@@ -10,24 +10,39 @@ public static class FileManager
             Directory.CreateDirectory(dirPath);
     }
 
-    public static void SaveProfile(Profile profile, string filePath) =>
-        WriteLines(filePath, profile.BirthYear == 0
-            ? Array.Empty<string>()
-            : new[] { profile.FirstName, profile.LastName, profile.BirthYear.ToString() });
-
-    public static Profile LoadProfile(string filePath)
+    public static void SaveProfiles(IEnumerable<Profile> profiles, string filePath)
     {
-        EnsureFile(filePath);
-        string[] lines = File.ReadAllLines(filePath);
-        if (lines.Length == 0)
-            return new Profile();
-        if (lines.Length != 3 || !int.TryParse(lines[2], out int birthYear))
-            throw new FormatException("В profile.txt ожидаются имя, фамилия и год рождения.");
-
-        return new Profile { FirstName = lines[0], LastName = lines[1], BirthYear = birthYear };
+        WriteLines(filePath, profiles.Select(profile =>
+            $"{profile.Id};{Csv.Escape(profile.Login)};{Csv.Escape(profile.Password)};" +
+            $"{Csv.Escape(profile.FirstName)};{Csv.Escape(profile.LastName)};{profile.BirthYear}"));
     }
 
-    public static TodoList LoadTodos(string filePath) => new TodoList(LoadItems(filePath));
+    public static List<Profile> LoadProfiles(string filePath)
+    {
+        EnsureFile(filePath);
+        var profiles = new List<Profile>();
+        var ids = new HashSet<Guid>();
+        var logins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string line in File.ReadLines(filePath))
+        {
+            if (string.IsNullOrWhiteSpace(line) || line == "Id;Login;Password;FirstName;LastName;BirthYear")
+                continue;
+
+            List<string> fields = Csv.ReadRow(line);
+            if (fields.Count != 6 || !Guid.TryParse(fields[0], out Guid id) || id == Guid.Empty ||
+                string.IsNullOrWhiteSpace(fields[1]) || !ids.Add(id) || !logins.Add(fields[1]) ||
+                !int.TryParse(fields[5], out int birthYear))
+                throw new FormatException($"Некорректная запись профиля в файле {filePath}.");
+
+            profiles.Add(new Profile
+            {
+                Id = id, Login = fields[1], Password = fields[2],
+                FirstName = fields[3], LastName = fields[4], BirthYear = birthYear
+            });
+        }
+
+        return profiles;
+    }
 
     internal static List<TodoItem> LoadItems(string filePath)
     {

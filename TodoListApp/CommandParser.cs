@@ -73,10 +73,12 @@ public static class CommandParser
         };
     }
 
-    private static ICommand ParseProfile(string args) =>
-        args.Length == 0
-            ? new ProfileCommand()
-            : throw new FormatException("Формат: profile.");
+    private static ICommand ParseProfile(string args) => args switch
+    {
+        "" => new ProfileCommand(),
+        "--out" or "-o" => new ProfileCommand { Out = true },
+        _ => throw new FormatException("Формат: profile [--out|-o].")
+    };
 
     private static int ParseIndex(string index)
     {

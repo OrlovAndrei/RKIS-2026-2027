@@ -14,7 +14,7 @@ internal static class CommandInput
         }
     }
 
-    public static Profile ReadProfile()
+    public static Profile ReadProfile(Guid id, string login, string password)
     {
         string firstName = Read("Имя: ").Trim();
         string lastName = Read("Фамилия: ").Trim();
@@ -25,7 +25,11 @@ internal static class CommandInput
         if (!int.TryParse(year, out int birthYear) || birthYear < 1 || birthYear > DateTime.Now.Year)
             throw new FormatException("Введите корректный год рождения.");
 
-        return new Profile { FirstName = firstName, LastName = lastName, BirthYear = birthYear };
+        return new Profile
+        {
+            Id = id, Login = login, Password = password,
+            FirstName = firstName, LastName = lastName, BirthYear = birthYear
+        };
     }
 
     public static string Read(string prompt)

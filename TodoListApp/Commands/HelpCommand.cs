@@ -6,6 +6,7 @@ public sealed class HelpCommand : ICommand
         """
         help                                показать команды
         profile                             показать профиль
+        profile --out|-o                    выйти из текущего профиля
         add "текст"                         добавить задачу
         add --multiline|-m                  ввести несколько строк, завершить строкой !end
         view [-i] [-s] [-d] [-a]             показать список задач
