@@ -1,13 +1,6 @@
 internal static class TaskCommands
 {
-    private const int InitialCapacity = 2;
-    private const int CapacityMultiplier = 2;
     private const string IndexError = "Задача с таким номером не найдена.";
-
-    private static string?[] todos = new string?[InitialCapacity];
-    private static bool[] statuses = new bool[InitialCapacity];
-    private static DateTime[] dates = new DateTime[InitialCapacity];
-    private static int taskCount;
 
     internal static void ShowHelp()
     {
@@ -26,12 +19,12 @@ internal static class TaskCommands
         Console.WriteLine("exit — выйти из программы");
     }
 
-    internal static void ShowProfile(string firstName, string lastName, int birthYear)
+    internal static void ShowProfile(Profile profile)
     {
-        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+        Console.WriteLine(profile.GetInfo());
     }
 
-    internal static void AddTask(string arguments)
+    internal static void AddTask(string arguments, TodoList todoList)
     {
         string? text;
         if (CommandArguments.IsMultiline(arguments))
@@ -54,15 +47,11 @@ internal static class TaskCommands
             return;
         }
 
-        ExpandTaskArrays();
-        todos[taskCount] = text;
-        statuses[taskCount] = false;
-        dates[taskCount] = DateTime.Now;
-        taskCount++;
+        todoList.Add(new TodoItem(text));
         Console.WriteLine("Задача добавлена.");
     }
 
-    internal static void ViewTasks(string arguments)
+    internal static void ViewTasks(string arguments, TodoList todoList)
     {
         if (!CommandArguments.TryReadViewFlags(arguments, out bool showIndex, out bool showStatus, out bool showDate))
         {
@@ -70,73 +59,46 @@ internal static class TaskCommands
             return;
         }
 
-        if (taskCount == 0)
-        {
-            Console.WriteLine("Список задач пуст.");
-            return;
-        }
-
-        TodoDisplay.WriteHeader(showIndex, showStatus, showDate);
-        for (int index = 0; index < taskCount; index++)
-        {
-            TodoDisplay.WriteRow(
-                (index + 1).ToString(),
-                TodoDisplay.ShortText(todos[index] ?? ""),
-                TodoDisplay.Status(statuses[index]),
-                TodoDisplay.Date(dates[index]),
-                showIndex, showStatus, showDate);
-        }
+        todoList.View(showIndex, showStatus, showDate);
     }
 
-    internal static void ReadTask(string arguments)
+    internal static void ReadTask(string arguments, TodoList todoList)
     {
-        if (!TryFindTask(arguments, out int index))
+        TodoItem? item = FindTask(arguments, todoList);
+        if (item is null)
         {
             Console.WriteLine(IndexError);
             return;
         }
 
-        Console.WriteLine(todos[index]);
-        Console.WriteLine($"Статус: {TodoDisplay.Status(statuses[index])}");
-        Console.WriteLine($"Дата последнего изменения: {TodoDisplay.Date(dates[index])}");
+        Console.WriteLine(item.GetFullInfo());
     }
 
-    internal static void CompleteTask(string arguments)
+    internal static void CompleteTask(string arguments, TodoList todoList)
     {
-        if (!TryFindTask(arguments, out int index))
+        TodoItem? item = FindTask(arguments, todoList);
+        if (item is null)
         {
             Console.WriteLine(IndexError);
             return;
         }
 
-        statuses[index] = true;
-        dates[index] = DateTime.Now;
+        item.MarkDone();
         Console.WriteLine("Задача сделана.");
     }
 
-    internal static void DeleteTask(string arguments)
+    internal static void DeleteTask(string arguments, TodoList todoList)
     {
-        if (!TryFindTask(arguments, out int index))
+        if (!CommandArguments.TryReadIndex(arguments, out int index) || !todoList.Delete(index))
         {
             Console.WriteLine(IndexError);
             return;
         }
 
-        for (int nextIndex = index + 1; nextIndex < taskCount; nextIndex++)
-        {
-            todos[nextIndex - 1] = todos[nextIndex];
-            statuses[nextIndex - 1] = statuses[nextIndex];
-            dates[nextIndex - 1] = dates[nextIndex];
-        }
-
-        taskCount--;
-        todos[taskCount] = null;
-        statuses[taskCount] = false;
-        dates[taskCount] = default;
         Console.WriteLine("Задача удалена.");
     }
 
-    internal static void UpdateTask(string arguments)
+    internal static void UpdateTask(string arguments, TodoList todoList)
     {
         if (!CommandArguments.TryReadUpdate(arguments, out int index, out string text))
         {
@@ -144,14 +106,14 @@ internal static class TaskCommands
             return;
         }
 
-        if (index >= taskCount)
+        TodoItem? item = todoList.GetItem(index);
+        if (item is null)
         {
             Console.WriteLine(IndexError);
             return;
         }
 
-        todos[index] = text;
-        dates[index] = DateTime.Now;
+        item.UpdateText(text);
         Console.WriteLine("Задача обновлена.");
     }
 
@@ -160,32 +122,8 @@ internal static class TaskCommands
         Console.WriteLine("До свидания!");
     }
 
-    private static void ExpandTaskArrays()
+    private static TodoItem? FindTask(string arguments, TodoList todoList)
     {
-        if (taskCount < todos.Length)
-        {
-            return;
-        }
-
-        int newCapacity = todos.Length * CapacityMultiplier;
-        var newTodos = new string?[newCapacity];
-        var newStatuses = new bool[newCapacity];
-        var newDates = new DateTime[newCapacity];
-
-        for (int index = 0; index < taskCount; index++)
-        {
-            newTodos[index] = todos[index];
-            newStatuses[index] = statuses[index];
-            newDates[index] = dates[index];
-        }
-
-        todos = newTodos;
-        statuses = newStatuses;
-        dates = newDates;
-    }
-
-    private static bool TryFindTask(string argument, out int index)
-    {
-        return CommandArguments.TryReadIndex(argument, out index) && index < taskCount;
+        return CommandArguments.TryReadIndex(arguments, out int index) ? todoList.GetItem(index) : null;
     }
 }

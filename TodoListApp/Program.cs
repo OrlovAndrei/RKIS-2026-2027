@@ -10,7 +10,9 @@ internal static class Program
             return;
         }
 
-        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {DateTime.Now.Year - birthYear}");
+        var profile = new Profile(firstName, lastName, birthYear);
+        var todoList = new TodoList();
+        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
         Console.WriteLine("Введите help, чтобы увидеть список команд.");
 
         while (true)
@@ -37,13 +39,13 @@ internal static class Program
             switch (command)
             {
                 case "help": ShowHelp(); break;
-                case "profile": ShowProfile(firstName, lastName, birthYear); break;
-                case "add": AddTask(arguments); break;
-                case "view": ViewTasks(arguments); break;
-                case "read": ReadTask(arguments); break;
-                case "done": CompleteTask(arguments); break;
-                case "delete": DeleteTask(arguments); break;
-                case "update": UpdateTask(arguments); break;
+                case "profile": ShowProfile(profile); break;
+                case "add": AddTask(arguments, todoList); break;
+                case "view": ViewTasks(arguments, todoList); break;
+                case "read": ReadTask(arguments, todoList); break;
+                case "done": CompleteTask(arguments, todoList); break;
+                case "delete": DeleteTask(arguments, todoList); break;
+                case "update": UpdateTask(arguments, todoList); break;
                 default: Console.WriteLine("Неизвестная команда. Введите help."); break;
             }
         }
