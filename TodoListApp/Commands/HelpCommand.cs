@@ -1,0 +1,16 @@
+class HelpCommand : ICommand
+{
+    public void Execute() => Help();
+    private static void Help()
+    {
+        Console.WriteLine("help — список команд");
+        Console.WriteLine("profile — ввести и показать профиль");
+        Console.WriteLine("add \"текст\" — добавить задачу; add --multiline или -m — ввод до !end");
+        Console.WriteLine("view — показать задачи; -i, -s, -d, -a или --index, --status, --update-date, --all");
+        Console.WriteLine("read <индекс> — полная информация");
+        Console.WriteLine("done <индекс> — выполнить задачу");
+        Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
+        Console.WriteLine("delete <индекс> — удалить задачу");
+        Console.WriteLine("exit — выход");
+    }
+}
