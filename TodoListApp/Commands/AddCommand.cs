@@ -15,6 +15,7 @@ class AddCommand : ICommand
     {
         if (Multiline && Text.Length == 0) Text = ReadMultiline();
         Todos.Add(new TodoItem(Text));
+        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
     private static string ReadMultiline()

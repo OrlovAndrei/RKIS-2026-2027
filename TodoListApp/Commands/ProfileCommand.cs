@@ -27,6 +27,7 @@ class ProfileCommand : ICommand
 
         Profile.Set(firstName, lastName, birthYear);
         Console.WriteLine(Profile.GetInfo());
+        FileManager.SaveProfile(Profile, FileManager.ProfilePath);
     }
 
 }

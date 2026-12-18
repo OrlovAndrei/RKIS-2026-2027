@@ -12,6 +12,7 @@ class DeleteCommand : ICommand
     public void Execute()
     {
         Todos.Delete(Index);
+        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
 }

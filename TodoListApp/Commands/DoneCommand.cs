@@ -12,6 +12,7 @@ class DoneCommand : ICommand
     public void Execute()
     {
         Todos.Done(Index);
+        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
 }

@@ -14,6 +14,7 @@ class UpdateCommand : ICommand
     public void Execute()
     {
         Todos.GetItem(Index).UpdateText(Text);
+        FileManager.SaveTodos(Todos, FileManager.TodoPath);
     }
 
 }
