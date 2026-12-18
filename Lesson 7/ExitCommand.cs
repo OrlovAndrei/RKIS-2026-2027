@@ -1,12 +1,2 @@
-namespace TodoList
-{
-    internal class ExitCommand : ICommand
-    {
-        public bool ShouldExit { get; private set; }
-
-        public void Execute()
-        {
-            ShouldExit = true;
-        }
-    }
-}
+namespace TodoList;
+internal sealed class ExitCommand : ICommand { public void Execute() => AppInfo.ShouldExit = true; }

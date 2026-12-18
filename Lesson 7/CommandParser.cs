@@ -1,115 +1,32 @@
-using System;
-
-namespace TodoList
+namespace TodoList;
+internal static class CommandParser
 {
-    internal static class CommandParser
+    private static readonly Dictionary<string, Func<string, ICommand>> _commandHandlers = new(StringComparer.OrdinalIgnoreCase)
     {
-        public static ICommand Parse(string? inputString, TodoList todoList, Profile profile)
-        {
-            if (string.IsNullOrWhiteSpace(inputString))
-            {
-                return new UnknownCommand();
-            }
-
-            string trimmed = inputString.Trim();
-            string[] parts = trimmed.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-            string commandName = parts[0].ToLower();
-            string args = parts.Length > 1 ? parts[1].Trim() : string.Empty;
-
-            return commandName switch
-            {
-                "help" => new HelpCommand(),
-                "profile" => new ProfileCommand { Profile = profile },
-                "add" => ParseAddCommand(args, todoList),
-                "view" => ParseViewCommand(args, todoList),
-                "read" => new ReadCommand { TodoList = todoList, Index = ParseIndex(args) },
-                "done" => new DoneCommand { TodoList = todoList, Index = ParseIndex(args) },
-                "delete" => new DeleteCommand { TodoList = todoList, Index = ParseIndex(args) },
-                "update" => ParseUpdateCommand(args, todoList),
-                "exit" => new ExitCommand(),
-                _ => new UnknownCommand()
-            };
-        }
-
-        private static ICommand ParseAddCommand(string args, TodoList todoList)
-        {
-            bool isMultiline = HasFlag(args, "--multiline", 'm');
-            string text = isMultiline ? string.Empty : (ExtractQuotedText(args) ?? string.Empty);
-
-            return new AddCommand
-            {
-                TodoList = todoList,
-                IsMultiline = isMultiline,
-                Text = text
-            };
-        }
-
-        private static ICommand ParseViewCommand(string args, TodoList todoList)
-        {
-            bool all = HasFlag(args, "--all", 'a');
-            return new ViewCommand
-            {
-                TodoList = todoList,
-                ShowIndex = all || HasFlag(args, "--index", 'i'),
-                ShowStatus = all || HasFlag(args, "--status", 's'),
-                ShowDate = all || HasFlag(args, "--update-date", 'd')
-            };
-        }
-
-        private static ICommand ParseUpdateCommand(string args, TodoList todoList)
-        {
-            string[] parts = args.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 2)
-            {
-                return new UpdateCommand { TodoList = todoList, Index = -1, Text = string.Empty };
-            }
-
-            int index = ParseIndex(parts[0]);
-            string newText = ExtractQuotedText(parts[1]) ?? string.Empty;
-
-            return new UpdateCommand
-            {
-                TodoList = todoList,
-                Index = index,
-                Text = newText
-            };
-        }
-
-        private static int ParseIndex(string rawIndex)
-        {
-            return int.TryParse(rawIndex.Trim(), out int index) ? index : -1;
-        }
-
-        private static bool HasFlag(string args, string longFlag, char shortFlag)
-        {
-            string[] tokens = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            foreach (string rawToken in tokens)
-            {
-                string token = rawToken.ToLower();
-                if (token == longFlag)
-                {
-                    return true;
-                }
-
-                if (token.StartsWith("-") && !token.StartsWith("--") && token.IndexOf(shortFlag) > 0)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static string? ExtractQuotedText(string text)
-        {
-            string[] quoteParts = text.Split('"');
-            if (quoteParts.Length >= 3 && !string.IsNullOrWhiteSpace(quoteParts[1]))
-            {
-                return quoteParts[1];
-            }
-
-            string trimmed = text.Trim().Trim('"');
-            return string.IsNullOrWhiteSpace(trimmed) ? null : trimmed;
-        }
+        ["help"] = _ => new HelpCommand(), ["exit"] = _ => new ExitCommand(),
+        ["profile"] = args => new ProfileCommand { Logout = args is "--out" or "-o" },
+        ["view"] = _ => new ViewCommand(), ["read"] = args => new ReadCommand { Index = Index(args) },
+        ["add"] = ParseAdd, ["delete"] = args => new DeleteCommand { Index = Index(args) },
+        ["update"] = ParseUpdate, ["status"] = ParseStatus,
+        ["undo"] = _ => new HistoryCommand(), ["redo"] = _ => new HistoryCommand { Redo = true }
+    };
+    public static ICommand Parse(string input)
+    {
+        var parts = input.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 && _commandHandlers.TryGetValue(parts[0], out var handler) ? handler(parts.Length > 1 ? parts[1].Trim() : "") : new UnknownCommand();
+    }
+    private static int Index(string text) => int.TryParse(text.Trim(), out int index) ? index : -1;
+    private static string Text(string text) { text = text.Trim(); return text.Length >= 2 && text[0] == '"' && text[^1] == '"' ? text[1..^1] : text; }
+    private static ICommand ParseAdd(string args) => new AddCommand { IsMultiline = args is "--multiline" or "-m", Text = Text(args) };
+    private static ICommand ParseUpdate(string args)
+    {
+        var p = args.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+        return new UpdateCommand { Index = p.Length > 0 ? Index(p[0]) : -1, Text = p.Length > 1 ? Text(p[1]) : "" };
+    }
+    private static ICommand ParseStatus(string args)
+    {
+        var p = args.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return p.Length == 2 && Enum.TryParse<TodoStatus>(p[1], true, out var status) && Enum.IsDefined(status)
+            ? new StatusCommand { Index = Index(p[0]), Status = status } : new UnknownCommand();
     }
 }

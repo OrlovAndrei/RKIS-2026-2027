@@ -1,23 +1,6 @@
-using System;
-
-namespace TodoList
+namespace TodoList;
+internal sealed class ReadCommand : ICommand
 {
-    internal class ReadCommand : ICommand
-    {
-        public TodoList? TodoList { get; set; }
-        public int Index { get; set; } = -1;
-
-        public void Execute()
-        {
-            TodoItem? item = TodoList?.GetItem(Index);
-            if (item is null)
-            {
-                Console.WriteLine("Ошибка: задача с таким индексом не найдена.");
-                return;
-            }
-
-            Console.WriteLine($"Задача #{Index}");
-            Console.WriteLine(item.GetFullInfo());
-        }
-    }
+    public int Index { get; init; }
+    public void Execute() { if (Index < 0 || Index >= AppInfo.Todos.Count) Console.WriteLine("Неверный индекс."); else Console.WriteLine(AppInfo.Todos[Index].GetFullInfo()); }
 }

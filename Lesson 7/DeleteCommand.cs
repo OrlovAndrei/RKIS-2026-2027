@@ -1,21 +1,6 @@
-using System;
-
-namespace TodoList
+namespace TodoList;
+internal sealed class DeleteCommand : ChangeCommand
 {
-    internal class DeleteCommand : ICommand
-    {
-        public TodoList? TodoList { get; set; }
-        public int Index { get; set; } = -1;
-
-        public void Execute()
-        {
-            if (TodoList is null || !TodoList.Delete(Index))
-            {
-                Console.WriteLine("Ошибка: не удалось удалить задачу (проверьте индекс).");
-                return;
-            }
-
-            Console.WriteLine($"Задача {Index} удалена.");
-        }
-    }
+    public int Index { get; init; }
+    protected override bool Apply() { if (!AppInfo.Todos.Delete(Index)) { Console.WriteLine("Неверный индекс."); return false; } Console.WriteLine("Задача удалена."); return true; }
 }

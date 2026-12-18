@@ -1,24 +1,9 @@
-namespace TodoList
+namespace TodoList;
+internal sealed class ViewCommand : ICommand
 {
-    internal class ViewCommand : ICommand
+    public void Execute()
     {
-        public TodoList? TodoList { get; set; }
-        public bool ShowIndex { get; set; }
-        public bool ShowStatus { get; set; }
-        public bool ShowDate { get; set; }
-
-        public void Execute()
-        {
-            if (TodoList is null)
-            {
-                return;
-            }
-
-            bool includeIndex = ShowIndex;
-            bool includeStatus = ShowStatus;
-            bool includeDate = ShowDate;
-
-            TodoList.View(includeIndex, includeStatus, includeDate);
-        }
+        if (AppInfo.Todos.Count == 0) { Console.WriteLine("Список задач пуст."); return; }
+        int index = 0; foreach (var item in AppInfo.Todos) Console.WriteLine($"{index++} | {item.Text.Replace('\n', ' ')} | {item.Status} | {item.LastUpdate:dd.MM.yyyy HH:mm}");
     }
 }

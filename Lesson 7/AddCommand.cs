@@ -1,58 +1,19 @@
-using System;
-using System.Text;
-
-namespace TodoList
+namespace TodoList;
+internal sealed class AddCommand : ChangeCommand
 {
-    internal class AddCommand : ICommand
+    public string Text { get; init; } = "";
+    public bool IsMultiline { get; init; }
+    protected override bool Apply()
     {
-        private const string EndMultilineMarker = "!end";
-
-        public TodoList? TodoList { get; set; }
-        public string Text { get; set; } = string.Empty;
-        public bool IsMultiline { get; set; }
-
-        public void Execute()
+        string text = Text;
+        if (IsMultiline)
         {
-            if (TodoList is null)
-            {
-                Console.WriteLine("Список задач не инициализирован.");
-                return;
-            }
-
-            string? taskText = IsMultiline ? ReadMultiline() : Text;
-            if (string.IsNullOrWhiteSpace(taskText))
-            {
-                Console.WriteLine("Ошибка: укажите текст задачи в кавычках или используйте add --multiline.");
-                return;
-            }
-
-            TodoList.Add(new TodoItem(taskText));
-            Console.WriteLine("Задача добавлена.");
+            Console.WriteLine("Введите текст построчно, для завершения введите !end:");
+            var lines = new List<string>(); string? line;
+            while ((line = Console.ReadLine()) is not null && line != "!end") lines.Add(line);
+            text = string.Join("\n", lines);
         }
-
-        private static string ReadMultiline()
-        {
-            var sb = new StringBuilder();
-            Console.WriteLine($"Введите текст задачи построчно. Для завершения введите {EndMultilineMarker}:");
-
-            while (true)
-            {
-                Console.Write("> ");
-                string? line = Console.ReadLine();
-                if (line is null || line.Trim() == EndMultilineMarker)
-                {
-                    break;
-                }
-
-                if (sb.Length > 0)
-                {
-                    sb.Append('\n');
-                }
-
-                sb.Append(line);
-            }
-
-            return sb.ToString();
-        }
+        if (string.IsNullOrWhiteSpace(text)) { Console.WriteLine("Укажите текст задачи."); return false; }
+        AppInfo.Todos.Add(new TodoItem(text)); Console.WriteLine("Задача добавлена."); return true;
     }
 }
