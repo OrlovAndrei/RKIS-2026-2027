@@ -5,16 +5,19 @@ namespace TodoListApp;
 public sealed class TodoList : IEnumerable<TodoItem>
 {
     private readonly List<TodoItem> items;
-    private readonly string? filePath;
+
+    public event Action<TodoItem>? OnTodoAdded;
+    public event Action<TodoItem>? OnTodoDeleted;
+    public event Action<TodoItem>? OnTodoUpdated;
+    public event Action<TodoItem>? OnStatusChanged;
 
     public TodoList() : this(new List<TodoItem>())
     {
     }
 
-    internal TodoList(List<TodoItem> items, string? filePath = null)
+    internal TodoList(List<TodoItem> items)
     {
         this.items = items;
-        this.filePath = filePath;
     }
 
     public int Count => items.Count;
@@ -26,14 +29,14 @@ public sealed class TodoList : IEnumerable<TodoItem>
     public void Insert(int index, TodoItem item)
     {
         items.Insert(index, item);
-        SaveOrRevert(() => items.RemoveAt(index));
+        NotifyOrRevert(OnTodoAdded, item, () => items.RemoveAt(index));
     }
 
     public void Delete(int index)
     {
         TodoItem item = items[index];
         items.RemoveAt(index);
-        SaveOrRevert(() => items.Insert(index, item));
+        NotifyOrRevert(OnTodoDeleted, item, () => items.Insert(index, item));
     }
 
     public void Update(int index, string text, DateTime? lastUpdate = null)
@@ -42,7 +45,7 @@ public sealed class TodoList : IEnumerable<TodoItem>
         string oldText = item.Text;
         DateTime oldDate = item.LastUpdate;
         item.UpdateText(text, lastUpdate);
-        SaveOrRevert(() => item.UpdateText(oldText, oldDate));
+        NotifyOrRevert(OnTodoUpdated, item, () => item.UpdateText(oldText, oldDate));
     }
 
     public void SetStatus(int index, TodoStatus status, DateTime? lastUpdate = null)
@@ -51,16 +54,14 @@ public sealed class TodoList : IEnumerable<TodoItem>
         TodoStatus oldStatus = item.Status;
         DateTime oldDate = item.LastUpdate;
         item.SetStatus(status, lastUpdate);
-        SaveOrRevert(() => item.SetStatus(oldStatus, oldDate));
+        NotifyOrRevert(OnStatusChanged, item, () => item.SetStatus(oldStatus, oldDate));
     }
 
-    private void SaveOrRevert(Action revert)
+    private static void NotifyOrRevert(Action<TodoItem>? notification, TodoItem item, Action revert)
     {
-        if (filePath is null)
-            return;
         try
         {
-            FileManager.SaveTodos(this, filePath);
+            notification?.Invoke(item);
         }
         catch
         {

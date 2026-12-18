@@ -2,24 +2,30 @@ namespace TodoListApp;
 
 public static class CommandParser
 {
+    private static readonly Dictionary<string, Func<string, ICommand>> CommandHandlers =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["add"] = ParseAdd,
+            ["view"] = ParseView,
+            ["read"] = args => new ReadCommand { Index = ParseIndex(args) },
+            ["update"] = ParseUpdate,
+            ["delete"] = args => new DeleteCommand { Index = ParseIndex(args) },
+            ["status"] = ParseStatus,
+            ["profile"] = ParseProfile,
+            ["undo"] = _ => new UndoCommand(),
+            ["redo"] = _ => new RedoCommand(),
+            ["help"] = _ => new HelpCommand(),
+            ["exit"] = _ => new ExitCommand()
+        };
+
     public static ICommand Parse(string inputString)
     {
         (string command, string args) = Split(inputString);
-        return command.ToLowerInvariant() switch
-        {
-            "add" => ParseAdd(args),
-            "view" => ParseView(args),
-            "read" => new ReadCommand { Index = ParseIndex(args) },
-            "update" => ParseUpdate(args),
-            "delete" => new DeleteCommand { Index = ParseIndex(args) },
-            "status" => ParseStatus(args),
-            "profile" => ParseProfile(args),
-            "undo" => new UndoCommand(),
-            "redo" => new RedoCommand(),
-            "help" => new HelpCommand(),
-            "exit" => new ExitCommand(),
-            _ => throw new FormatException("Неизвестная команда. Введите help.")
-        };
+        if (CommandHandlers.TryGetValue(command, out Func<string, ICommand>? handler))
+            return handler(args);
+
+        Console.WriteLine("Неизвестная команда.");
+        return new HelpCommand();
     }
 
     private static ICommand ParseAdd(string args) =>

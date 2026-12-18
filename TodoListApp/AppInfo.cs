@@ -33,11 +33,14 @@ public static class AppInfo
         Profiles.Add(profile);
     }
 
+    internal static string GetTodoFilePath(Guid profileId) =>
+        Path.Combine(DataDirectory, $"todos_{profileId}.csv");
+
     public static void SignIn(Profile profile)
     {
-        string todoFilePath = Path.Combine(DataDirectory, $"todos_{profile.Id}.csv");
+        string todoFilePath = GetTodoFilePath(profile.Id);
         TodosByProfile[profile.Id] = FileManager.LoadItems(todoFilePath);
-        activeTodos = new TodoList(TodosByProfile[profile.Id], todoFilePath);
+        activeTodos = new TodoList(TodosByProfile[profile.Id]);
         CurrentProfileId = profile.Id;
         UndoStack.Clear();
         RedoStack.Clear();

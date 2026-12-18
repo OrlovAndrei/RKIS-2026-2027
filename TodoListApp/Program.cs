@@ -6,8 +6,20 @@ try
 
     while (true)
     {
-        if (AppInfo.CurrentProfileId is null && !ProfileSession.ChooseProfile())
-            break;
+        if (AppInfo.CurrentProfileId is null)
+        {
+            if (!ProfileSession.ChooseProfile())
+                break;
+
+            TodoList todos = AppInfo.Todos;
+            string filePath = AppInfo.GetTodoFilePath(AppInfo.CurrentProfile.Id);
+            void SaveTodoList(TodoItem _) => FileManager.SaveTodos(todos, filePath);
+
+            todos.OnTodoAdded += SaveTodoList;
+            todos.OnTodoDeleted += SaveTodoList;
+            todos.OnTodoUpdated += SaveTodoList;
+            todos.OnStatusChanged += SaveTodoList;
+        }
 
         Console.Write("> ");
         string? input = Console.ReadLine();
