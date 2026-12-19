@@ -1,31 +1,17 @@
-class ProfileCommand : ChangeCommand
+class ProfileCommand : ICommand
 {
-    private Profile Profile => AppInfo.CurrentProfile;
+    private readonly bool logout;
 
-    public ProfileCommand()
+    public ProfileCommand(bool logout = false)
     {
+        this.logout = logout;
     }
 
-    protected override void Apply()
+    public void Execute()
     {
-        if (Profile.BirthYear != 0)
-        {
-            Console.WriteLine(Profile.GetInfo());
-            return;
-        }
-
-        Console.Write("Имя: ");
-        string firstName = Console.ReadLine() ?? "";
-        Console.Write("Фамилия: ");
-        string lastName = Console.ReadLine() ?? "";
-        Console.Write("Год рождения: ");
-        if (!int.TryParse(Console.ReadLine(), out int birthYear) ||
-            birthYear < 1 || birthYear > DateTime.Now.Year ||
-            string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName))
-            throw new ArgumentException("Некорректные данные профиля.");
-
-        Profile.Set(firstName, lastName, birthYear);
-        Console.WriteLine(Profile.GetInfo());
+        if (logout) AppInfo.Logout();
+        else Console.WriteLine(AppInfo.CurrentProfile.GetInfo());
     }
 
+    public void Unexecute() { }
 }

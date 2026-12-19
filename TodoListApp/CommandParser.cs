@@ -8,7 +8,9 @@ static class CommandParser
         switch (parts[0])
         {
             case "help": RequireNoArguments(args); return new HelpCommand();
-            case "profile": RequireNoArguments(args); return new ProfileCommand();
+            case "profile":
+                if (args is "--out" or "-o") return new ProfileCommand(true);
+                RequireNoArguments(args); return new ProfileCommand();
             case "add": return new AddCommand(args is "--multiline" or "-m" ? "" : ReadQuotedText(args), args is "--multiline" or "-m");
             case "view":
                 var (indexFlag, statusFlag, dateFlag) = ReadViewFlags(args);

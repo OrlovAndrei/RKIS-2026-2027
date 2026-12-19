@@ -4,8 +4,8 @@ using System.Text;
 static class FileManager
 {
     public static string DataPath => Path.Combine(AppContext.BaseDirectory, "data");
-    public static string ProfilePath => Path.Combine(DataPath, "profile.txt");
-    public static string TodoPath => Path.Combine(DataPath, "todo.csv");
+    public static string ProfilePath => Path.Combine(DataPath, "profile.csv");
+    public static string TodoPath(Guid id) => Path.Combine(DataPath, $"todos_{id}.csv");
 
     public static void EnsureDataDirectory(string dirPath)
     {
@@ -22,19 +22,39 @@ static class FileManager
         }
     }
 
-    public static void SaveProfile(Profile profile, string filePath)
+    public static void SaveProfiles(IEnumerable<Profile> profiles)
     {
-        WriteFile(filePath, string.Join(Environment.NewLine,
-            profile.FirstName, profile.LastName, profile.BirthYear.ToString(CultureInfo.InvariantCulture)));
+        var lines = new List<string> { "Id;Login;Password;FirstName;LastName;BirthYear" };
+        foreach (Profile p in profiles)
+            lines.Add($"{p.Id};{Escape(p.Login)};{Escape(p.Password)};{Escape(p.FirstName)};{Escape(p.LastName)};{p.BirthYear}");
+        WriteFile(ProfilePath, string.Join(Environment.NewLine, lines));
     }
 
-    public static Profile LoadProfile(string filePath)
+    public static List<Profile> LoadProfiles()
     {
-        if (!File.Exists(filePath)) return new Profile();
-        string[] lines = File.ReadAllLines(filePath);
-        if (lines.Length != 3 || !int.TryParse(lines[2], out int birthYear))
-            throw new FormatException("Некорректный файл профиля.");
-        return new Profile(lines[0], lines[1], birthYear);
+        var profiles = new List<Profile>();
+        if (!File.Exists(ProfilePath))
+        {
+            SaveProfiles(profiles);
+            return profiles;
+        }
+        string[] lines = File.ReadAllLines(ProfilePath);
+        if (lines.Length == 0) return profiles;
+        if (lines[0] != "Id;Login;Password;FirstName;LastName;BirthYear")
+            throw new FormatException("Некорректный файл профилей.");
+        foreach (string line in lines.Skip(1))
+        {
+            string[] fields = SplitFields(line);
+            if (fields.Length != 6 || !Guid.TryParse(fields[0], out Guid id) ||
+                !int.TryParse(fields[5], out int birthYear))
+                throw new FormatException("Некорректная строка профиля.");
+            string login = Unescape(fields[1]);
+            if (profiles.Any(p => p.Id == id || p.Login == login))
+                throw new FormatException("Повторяющийся профиль.");
+            profiles.Add(new Profile(id, login, Unescape(fields[2]), Unescape(fields[3]),
+                Unescape(fields[4]), birthYear));
+        }
+        return profiles;
     }
 
     public static void SaveTodos(TodoList todos, string filePath)

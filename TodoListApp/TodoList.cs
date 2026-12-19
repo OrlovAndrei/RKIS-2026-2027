@@ -1,6 +1,7 @@
 class TodoList : IEnumerable<TodoItem>
 {
     private readonly List<TodoItem> items = new();
+    internal List<TodoItem> Items => items;
     public int Count => items.Count;
 
     public void Add(TodoItem item)
