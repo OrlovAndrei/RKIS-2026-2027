@@ -23,6 +23,30 @@ public sealed class TodoList : IEnumerable<TodoItem>
     public void SetStatus(int index, TodoStatus status) => GetItem(index).SetStatus(status);
     public void Update(int index, string text) => GetItem(index).UpdateText(text);
 
+
+    public void View(bool showIndex, bool showStatus, bool showDate)
+    {
+        if (_items.Count == 0) { Console.WriteLine("Список задач пуст."); return; }
+        var rows = _items.Select((item, index) => new List<string>
+        {
+            index.ToString(),
+            item.Text.Length <= 30 ? item.Text : item.Text[..30] + "...",
+            item.Status.ToString(),
+            item.LastUpdate.ToString("yyyy-MM-dd HH:mm")
+        }).ToList();
+        var selected = new List<int>();
+        if (showIndex) selected.Add(0);
+        selected.Add(1);
+        if (showStatus) selected.Add(2);
+        if (showDate) selected.Add(3);
+        string[] headers = { "№", "Задача", "Статус", "Изменено" };
+        var widths = selected.Select(i => Math.Max(headers[i].Length, rows.Max(row => row[i].Length))).ToArray();
+        Console.WriteLine(string.Join(" | ", selected.Select((column, i) => headers[column].PadRight(widths[i]))));
+        Console.WriteLine(string.Join("-+-", widths.Select(width => new string('-', width))));
+        foreach (var row in rows)
+            Console.WriteLine(string.Join(" | ", selected.Select((column, i) => row[column].PadRight(widths[i]))));
+    }
+
     public IEnumerable<TodoItem> Enumerate()
     {
         foreach (var item in _items) yield return item;
