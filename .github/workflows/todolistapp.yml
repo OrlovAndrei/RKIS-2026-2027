@@ -1,0 +1,27 @@
+name: Build TodoListApp
+
+on:
+  push:
+    branches: [ "labs-4-10-3833-9" ]
+    paths:
+      - "TodoListApp/**"
+      - ".github/workflows/todolistapp.yml"
+  pull_request:
+    branches: [ "master" ]
+    paths:
+      - "TodoListApp/**"
+      - ".github/workflows/todolistapp.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore TodoListApp/TodoListApp.csproj
+      - name: Build
+        run: dotnet build TodoListApp/TodoListApp.csproj --configuration Release --no-restore
