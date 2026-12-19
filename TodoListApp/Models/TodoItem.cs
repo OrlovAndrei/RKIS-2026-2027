@@ -38,6 +38,13 @@ public sealed class TodoItem
         LastUpdate = lastUpdate;
     }
 
+    public string GetShortInfo()
+    {
+        const int maxTextLength = 30;
+        string shortText = Text.Length > maxTextLength ? Text[..maxTextLength] + "..." : Text;
+        return $"{shortText} | {Status} | {LastUpdate:yyyy-MM-dd HH:mm}";
+    }
+
     public string GetFullInfo() =>
         $"Текст: {Text}{Environment.NewLine}Статус: {Status}{Environment.NewLine}Дата изменения: {LastUpdate:yyyy-MM-dd HH:mm:ss}";
 }

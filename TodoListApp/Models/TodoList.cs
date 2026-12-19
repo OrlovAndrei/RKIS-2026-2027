@@ -73,16 +73,42 @@ public sealed class TodoList : IEnumerable<TodoItem>
             return;
         }
 
+        var headers = new List<string>();
+        if (showIndex) headers.Add("Индекс");
+        headers.Add("Задача");
+        if (showStatus) headers.Add("Статус");
+        if (showDate) headers.Add("Дата изменения");
+
+        var rows = new List<List<string>>();
         for (int i = 0; i < _items.Count; i++)
         {
             TodoItem item = _items[i];
-            var parts = new List<string>();
-            if (showIndex) parts.Add(i.ToString());
-            parts.Add(item.Text.Replace("\n", " "));
-            if (showStatus) parts.Add(item.Status.ToString());
-            if (showDate) parts.Add(item.LastUpdate.ToString("yyyy-MM-dd HH:mm"));
-            Console.WriteLine(string.Join(" | ", parts));
+            var row = new List<string>();
+            if (showIndex) row.Add(i.ToString());
+
+            string shortText = item.Text.Length > 30
+                ? item.Text[..30] + "..."
+                : item.Text;
+            row.Add(shortText.Replace("\n", " "));
+
+            if (showStatus) row.Add(item.Status.ToString());
+            if (showDate) row.Add(item.LastUpdate.ToString("yyyy-MM-dd HH:mm"));
+            rows.Add(row);
         }
+
+        int[] widths = headers.Select((header, column) =>
+            Math.Max(header.Length, rows.Max(row => row[column].Length))).ToArray();
+
+        PrintRow(headers, widths);
+        Console.WriteLine(string.Join("-+-", widths.Select(width => new string('-', width))));
+        foreach (List<string> row in rows)
+            PrintRow(row, widths);
+    }
+
+    private static void PrintRow(IReadOnlyList<string> values, IReadOnlyList<int> widths)
+    {
+        Console.WriteLine(string.Join(" | ",
+            values.Select((value, index) => value.PadRight(widths[index]))));
     }
 
     public IEnumerator<TodoItem> GetEnumerator()
