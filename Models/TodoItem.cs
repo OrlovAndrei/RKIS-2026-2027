@@ -13,8 +13,6 @@ public sealed class TodoItem
         LastUpdate = lastUpdate ?? DateTime.Now;
     }
 
-    public void MarkDone() => SetStatus(TodoStatus.Completed);
-
     public void SetStatus(TodoStatus status)
     {
         Status = status;
