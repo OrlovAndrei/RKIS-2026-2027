@@ -57,7 +57,7 @@ public static class CommandParser
     {
         List<string> tokens = Tokenize(args);
         bool multiline = tokens.Any(token => token is "--multiline" or "--multi-line" or "-m");
-        string[] textParts = tokens.Where(token => !token.StartsWith('-')).ToArray();
+        string[] textParts = tokens.Where(token => token is not "--multiline" and not "--multi-line" and not "-m").ToArray();
         string? text = textParts.Length == 0 ? null : string.Join(" ", textParts);
         return new AddCommand(text, multiline);
     }
