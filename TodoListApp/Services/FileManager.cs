@@ -110,21 +110,13 @@ public static class FileManager
         File.WriteAllLines(filePath, lines, new UTF8Encoding(false));
     }
 
-    public static void SubscribeToTodoList(TodoList todos)
+    public static void SubscribeToTodoList(TodoList todos, Guid profileId)
     {
-        todos.OnTodoAdded += SaveTodoList;
-        todos.OnTodoDeleted += SaveTodoList;
-        todos.OnTodoUpdated += SaveTodoList;
-        todos.OnStatusChanged += SaveTodoList;
-    }
-
-    public static void SaveTodoList(TodoItem changedItem)
-    {
-        if (AppInfo.CurrentProfileId is Guid profileId &&
-            AppInfo.TodosByProfile.TryGetValue(profileId, out TodoList? todos))
-        {
-            SaveTodos(todos, GetTodosPath(profileId));
-        }
+        Action<TodoItem> save = _ => SaveTodos(todos, GetTodosPath(profileId));
+        todos.OnTodoAdded += save;
+        todos.OnTodoDeleted += save;
+        todos.OnTodoUpdated += save;
+        todos.OnStatusChanged += save;
     }
 
     private static string EscapeCsv(string value)
