@@ -1,27 +1,52 @@
-﻿using System;
+using System;
+using System.Globalization;
 
-namespace TodoListApp
+namespace TodoListApp;
+
+internal static class Program
 {
-    class Program
+    private static void Main()
     {
-        static void Main(string[] args)
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        Console.WriteLine("Работу выполнили Серюбин и Виноградов");
+        Console.WriteLine();
+
+        string firstName = ReadRequired("Введите ваше имя: ");
+        string lastName = ReadRequired("Введите вашу фамилию: ");
+        int birthYear = ReadBirthYear();
+
+        int age = DateTime.Today.Year - birthYear;
+        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст — {age}");
+    }
+
+    private static string ReadRequired(string prompt)
+    {
+        while (true)
         {
-            Console.WriteLine("Работу выполнили Серюбин и Виноградов");
-            
-            Console.Write("Введите ваше имя: ");
-            string firstName = Console.ReadLine();
+            Console.Write(prompt);
+            string? value = Console.ReadLine()?.Trim();
 
-            Console.Write("Введите вашу фамилию: ");
-            string lastName = Console.ReadLine();
+            if (!string.IsNullOrWhiteSpace(value))
+                return value;
 
-            Console.Write("Введите вашу дату рождения: ");
-            string birthDate = Console.ReadLine();
+            Console.WriteLine("Поле не должно быть пустым. Повторите ввод.");
+        }
+    }
 
-            int birthYear = int.Parse(birthDate);
-            int currentYear = DateTime.Now.Year;
-            int age = currentYear - birthYear;
+    private static int ReadBirthYear()
+    {
+        int currentYear = DateTime.Today.Year;
 
-            Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+        while (true)
+        {
+            Console.Write("Введите год рождения: ");
+            string? input = Console.ReadLine();
+
+            if (int.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out int year)
+                && year >= 1900 && year <= currentYear)
+                return year;
+
+            Console.WriteLine($"Введите корректный год от 1900 до {currentYear}.");
         }
     }
 }
