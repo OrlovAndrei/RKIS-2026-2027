@@ -97,7 +97,7 @@ public static class Program
         {
             todos = FileManager.LoadTodos(FileManager.GetTodosPath(profile.Id));
             AppInfo.TodosByProfile[profile.Id] = todos;
-            FileManager.SubscribeToTodoList(todos);
+            FileManager.SubscribeToTodoList(todos, profile.Id);
         }
         else if (!File.Exists(FileManager.GetTodosPath(profile.Id)))
         {
