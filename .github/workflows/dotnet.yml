@@ -1,0 +1,16 @@
+name: .NET build
+on:
+  push:
+    branches: [ "master", "labs-4-10-gulyaev-3833-9" ]
+  pull_request:
+    branches: [ "master" ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore TodoListApp.csproj
+      - run: dotnet build TodoListApp.csproj --no-restore --configuration Release
