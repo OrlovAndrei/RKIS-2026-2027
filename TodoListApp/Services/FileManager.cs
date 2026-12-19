@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using TodoListApp.Models;
 
@@ -5,99 +6,170 @@ namespace TodoListApp.Services;
 
 public static class FileManager
 {
-    public static void EnsureDataDirectory(string dirPath) => Directory.CreateDirectory(dirPath);
+    public static string DataDirectory { get; } =
+        Path.Combine(AppContext.BaseDirectory, "data");
 
-    public static void SaveProfile(Profile profile, string filePath)
+    public static string ProfilesPath { get; } =
+        Path.Combine(DataDirectory, "profile.csv");
+
+    public static void Initialize()
     {
-        PrepareFile(filePath);
-        string[] lines = { profile.FirstName, profile.LastName, profile.BirthYear.ToString() };
-        File.WriteAllLines(filePath, lines, Encoding.UTF8);
+        Directory.CreateDirectory(DataDirectory);
+        if (!File.Exists(ProfilesPath))
+            File.WriteAllText(ProfilesPath,
+                "Id;Login;Password;FirstName;LastName;BirthYear" + Environment.NewLine,
+                new UTF8Encoding(false));
     }
 
-    public static Profile LoadProfile(string filePath)
+    public static List<Profile> LoadProfiles()
     {
+        Initialize();
+        var profiles = new List<Profile>();
+
+        foreach (string line in File.ReadLines(ProfilesPath, Encoding.UTF8).Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            string[] fields = ParseCsvLine(line);
+            if (fields.Length != 6 ||
+                !Guid.TryParse(fields[0], out Guid id) ||
+                !int.TryParse(fields[5], out int birthYear))
+                continue;
+
+            profiles.Add(new Profile(id, fields[1], fields[2], fields[3], fields[4], birthYear));
+        }
+
+        return profiles;
+    }
+
+    public static void SaveProfiles(IEnumerable<Profile> profiles)
+    {
+        Initialize();
+        var lines = new List<string>
+        {
+            "Id;Login;Password;FirstName;LastName;BirthYear"
+        };
+
+        lines.AddRange(profiles.Select(profile => string.Join(";",
+            EscapeCsv(profile.Id.ToString()),
+            EscapeCsv(profile.Login),
+            EscapeCsv(profile.Password),
+            EscapeCsv(profile.FirstName),
+            EscapeCsv(profile.LastName),
+            EscapeCsv(profile.BirthYear.ToString(CultureInfo.InvariantCulture)))));
+
+        File.WriteAllLines(ProfilesPath, lines, new UTF8Encoding(false));
+    }
+
+    public static string GetTodosPath(Guid profileId) =>
+        Path.Combine(DataDirectory, $"todos_{profileId}.csv");
+
+    public static TodoList LoadTodos(string filePath)
+    {
+        var todos = new TodoList();
         if (!File.Exists(filePath))
-            throw new FileNotFoundException("Файл профиля не найден.", filePath);
-        string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
-        if (lines.Length < 3 || !int.TryParse(lines[2], out int birthYear))
-            throw new InvalidDataException("Файл профиля имеет неверный формат.");
-        return new Profile(lines[0], lines[1], birthYear);
+        {
+            SaveTodos(todos, filePath);
+            return todos;
+        }
+
+        foreach (string line in File.ReadLines(filePath, Encoding.UTF8).Skip(1))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            string[] fields = ParseCsvLine(line);
+            if (fields.Length != 4) continue;
+
+            if (!Enum.TryParse(fields[2], true, out TodoStatus status))
+                status = TodoStatus.NotStarted;
+
+            if (!DateTime.TryParse(fields[3], CultureInfo.InvariantCulture,
+                    DateTimeStyles.RoundtripKind, out DateTime lastUpdate))
+                lastUpdate = DateTime.Now;
+
+            todos.Add(new TodoItem(fields[1], status, lastUpdate));
+        }
+
+        return todos;
     }
 
     public static void SaveTodos(TodoList todos, string filePath)
     {
-        PrepareFile(filePath);
+        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
         var lines = new List<string> { "Index;Text;Status;LastUpdate" };
+
         int index = 0;
         foreach (TodoItem item in todos)
         {
-            lines.Add($"{index};{EscapeCsv(item.Text)};{item.Status};{item.LastUpdate:O}");
+            lines.Add(string.Join(";",
+                index.ToString(CultureInfo.InvariantCulture),
+                EscapeCsv(item.Text),
+                item.Status.ToString(),
+                item.LastUpdate.ToString("O", CultureInfo.InvariantCulture)));
             index++;
         }
+
         File.WriteAllLines(filePath, lines, new UTF8Encoding(false));
     }
 
-    public static TodoList LoadTodos(string filePath)
+    public static void SubscribeToTodoList(TodoList todos)
     {
-        if (!File.Exists(filePath))
-            throw new FileNotFoundException("Файл задач не найден.", filePath);
-        var todos = new TodoList();
-        string[] lines = File.ReadAllLines(filePath, Encoding.UTF8);
-        foreach (string line in lines.Skip(1))
-        {
-            if (string.IsNullOrWhiteSpace(line)) continue;
-            string[] parts = SplitCsvLine(line);
-            if (parts.Length != 4) continue;
-            if (!Enum.TryParse(parts[2], true, out TodoStatus status)) status = TodoStatus.NotStarted;
-            if (!DateTime.TryParse(parts[3], null, System.Globalization.DateTimeStyles.RoundtripKind, out DateTime date))
-                date = DateTime.Now;
-            todos.Add(new TodoItem(UnescapeCsv(parts[1]), status, date));
-        }
-        return todos;
+        todos.OnTodoAdded += SaveTodoList;
+        todos.OnTodoDeleted += SaveTodoList;
+        todos.OnTodoUpdated += SaveTodoList;
+        todos.OnStatusChanged += SaveTodoList;
     }
 
-    private static void PrepareFile(string filePath)
+    public static void SaveTodoList(TodoItem changedItem)
     {
-        string? directory = Path.GetDirectoryName(filePath);
-        if (!string.IsNullOrEmpty(directory))
-            Directory.CreateDirectory(directory);
-        if (!File.Exists(filePath))
+        if (AppInfo.CurrentProfileId is Guid profileId &&
+            AppInfo.TodosByProfile.TryGetValue(profileId, out TodoList? todos))
         {
-            using FileStream stream = File.Create(filePath);
+            SaveTodos(todos, GetTodosPath(profileId));
         }
     }
 
-    private static string EscapeCsv(string text) =>
-        "\"" + text.Replace("\"", "\"\"").Replace("\n", "\\n") + "\"";
-
-    private static string UnescapeCsv(string text) =>
-        text.Trim('\"').Replace("\"\"", "\"").Replace("\\n", "\n");
-
-    private static string[] SplitCsvLine(string line)
+    private static string EscapeCsv(string value)
     {
-        var parts = new List<string>();
+        if (!value.Contains(';') && !value.Contains('"') &&
+            !value.Contains('\n') && !value.Contains('\r'))
+            return value;
+
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+
+    private static string[] ParseCsvLine(string line)
+    {
+        var fields = new List<string>();
         var current = new StringBuilder();
         bool inQuotes = false;
+
         for (int i = 0; i < line.Length; i++)
         {
             char character = line[i];
-            if (character == '\"')
+
+            if (character == '"')
             {
-                if (inQuotes && i + 1 < line.Length && line[i + 1] == '\"')
+                if (inQuotes && i + 1 < line.Length && line[i + 1] == '"')
                 {
-                    current.Append("\"\"");
+                    current.Append('"');
                     i++;
                 }
-                else inQuotes = !inQuotes;
+                else
+                {
+                    inQuotes = !inQuotes;
+                }
             }
             else if (character == ';' && !inQuotes)
             {
-                parts.Add(current.ToString());
+                fields.Add(current.ToString());
                 current.Clear();
             }
-            else current.Append(character);
+            else
+            {
+                current.Append(character);
+            }
         }
-        parts.Add(current.ToString());
-        return parts.ToArray();
+
+        fields.Add(current.ToString());
+        return fields.ToArray();
     }
 }

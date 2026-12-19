@@ -5,70 +5,114 @@ namespace TodoListApp.Commands;
 
 public static class CommandParser
 {
-    private static readonly Regex TokenRegex = new("\\\"(?<quoted>(?:\\\\.|[^\\\"])*)\\\"|(?<plain>\\S+)", RegexOptions.Compiled);
+    private static readonly Dictionary<string, Func<string, ICommand>> _commandHandlers = new();
 
-    public static ICommand Parse(string inputString)
+    private static readonly Regex TokenRegex = new("\"(?<quoted>(?:\\\\.|[^\"])*)\"|(?<plain>\\S+)",
+        RegexOptions.Compiled);
+
+    static CommandParser()
     {
-        List<string> tokens = TokenRegex.Matches(inputString)
+        Init();
+    }
+
+    private static void Init()
+    {
+        _commandHandlers["help"] = _ => new HelpCommand();
+        _commandHandlers["exit"] = _ => new ExitCommand();
+        _commandHandlers["undo"] = _ => new UndoCommand();
+        _commandHandlers["redo"] = _ => new RedoCommand();
+        _commandHandlers["profile"] = ParseProfile;
+        _commandHandlers["add"] = ParseAdd;
+        _commandHandlers["view"] = ParseView;
+        _commandHandlers["read"] = args => new ReadCommand(ParseIndex(Tokenize(args), 0));
+        _commandHandlers["delete"] = args => new DeleteCommand(ParseIndex(Tokenize(args), 0));
+        _commandHandlers["update"] = ParseUpdate;
+        _commandHandlers["status"] = ParseStatus;
+    }
+
+    public static ICommand Parse(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return new HelpCommand();
+
+        int separator = input.IndexOfAny(new[] { ' ', '\t' });
+        string commandName = (separator < 0 ? input : input[..separator]).ToLowerInvariant();
+        string arguments = separator < 0 ? string.Empty : input[(separator + 1)..].Trim();
+
+        if (_commandHandlers.TryGetValue(commandName, out Func<string, ICommand>? handler))
+            return handler(arguments);
+
+        Console.WriteLine("Неизвестная команда.");
+        return new HelpCommand();
+    }
+
+    private static ICommand ParseProfile(string args)
+    {
+        List<string> tokens = Tokenize(args);
+        bool logout = tokens.Any(token => token is "--out" or "-o");
+        return new ProfileCommand(logout);
+    }
+
+    private static ICommand ParseAdd(string args)
+    {
+        List<string> tokens = Tokenize(args);
+        bool multiline = tokens.Any(token => token is "--multiline" or "--multi-line" or "-m");
+        string[] textParts = tokens.Where(token => !token.StartsWith('-')).ToArray();
+        string? text = textParts.Length == 0 ? null : string.Join(" ", textParts);
+        return new AddCommand(text, multiline);
+    }
+
+    private static ICommand ParseView(string args)
+    {
+        List<string> tokens = Tokenize(args);
+        bool all = tokens.Any(token => token is "--all" or "-a");
+        bool showIndex = all || tokens.Contains("--index") || tokens.Contains("-i");
+        bool showStatus = all || tokens.Contains("--status") || tokens.Contains("-s");
+        bool showDate = all || tokens.Contains("--update-date") || tokens.Contains("-d");
+
+        foreach (string flag in tokens.Where(token =>
+                     token.StartsWith('-') && token.Length > 2 && !token.StartsWith("--")))
+        {
+            showIndex |= flag.Contains('i');
+            showStatus |= flag.Contains('s');
+            showDate |= flag.Contains('d');
+        }
+
+        return new ViewCommand(showIndex, showStatus, showDate);
+    }
+
+    private static ICommand ParseUpdate(string args)
+    {
+        List<string> tokens = Tokenize(args);
+        if (tokens.Count < 2)
+            throw new ArgumentException("Формат: update <индекс> \"новый текст\".");
+
+        return new UpdateCommand(ParseIndex(tokens, 0), string.Join(" ", tokens.Skip(1)));
+    }
+
+    private static ICommand ParseStatus(string args)
+    {
+        List<string> tokens = Tokenize(args);
+        if (tokens.Count < 2 ||
+            !Enum.TryParse(tokens[1], true, out TodoStatus status) ||
+            !Enum.IsDefined(status))
+            throw new ArgumentException("Формат: status <индекс> <NotStarted|InProgress|Completed|Postponed|Failed>.");
+
+        return new StatusCommand(ParseIndex(tokens, 0), status);
+    }
+
+    private static int ParseIndex(IReadOnlyList<string> tokens, int position)
+    {
+        if (tokens.Count <= position || !int.TryParse(tokens[position], out int index))
+            throw new ArgumentException("Укажите корректный числовой индекс задачи.");
+
+        return index;
+    }
+
+    private static List<string> Tokenize(string input) =>
+        TokenRegex.Matches(input)
             .Select(match => match.Groups["quoted"].Success
                 ? Regex.Unescape(match.Groups["quoted"].Value)
                 : match.Groups["plain"].Value)
             .ToList();
-
-        if (tokens.Count == 0) return new HelpCommand();
-        string command = tokens[0].ToLowerInvariant();
-        List<string> args = tokens.Skip(1).ToList();
-
-        switch (command)
-        {
-            case "help": return new HelpCommand();
-            case "profile": return new ProfileCommand();
-            case "exit": return new ExitCommand();
-            case "undo": return new UndoCommand();
-            case "redo": return new RedoCommand();
-            case "add":
-            {
-                bool multiline = args.Any(arg => arg is "--multiline" or "--multi-line" or "-m");
-                string[] textParts = args.Where(arg => !arg.StartsWith('-')).ToArray();
-                string? text = textParts.Length == 0 ? null : string.Join(" ", textParts);
-                return new AddCommand(text, multiline);
-            }
-            case "view":
-            {
-                bool all = args.Any(arg => arg is "--all" or "-a");
-                bool showIndex = all || args.Any(arg => arg is "--index" or "-i");
-                bool showStatus = all || args.Any(arg => arg is "--status" or "-s");
-                bool showDate = all || args.Any(arg => arg is "--update-date" or "-d");
-                foreach (string flag in args.Where(arg => arg.StartsWith('-') && arg.Length > 2 && !arg.StartsWith("--")))
-                {
-                    showIndex |= flag.Contains('i');
-                    showStatus |= flag.Contains('s');
-                    showDate |= flag.Contains('d');
-                }
-                return new ViewCommand(showIndex, showStatus, showDate);
-            }
-            case "read":
-                return new ReadCommand(ParseIndex(args, 0));
-            case "delete":
-                return new DeleteCommand(ParseIndex(args, 0));
-            case "update":
-                if (args.Count < 2) throw new ArgumentException("Формат: update <idx> \"новый текст\".");
-                return new UpdateCommand(ParseIndex(args, 0), args[1]);
-            case "status":
-                if (args.Count < 2 ||
-                    !Enum.TryParse(args[1], true, out TodoStatus status) ||
-                    !Enum.IsDefined(status))
-                    throw new ArgumentException("Формат: status <idx> <NotStarted|InProgress|Completed|Postponed|Failed>.");
-                return new StatusCommand(ParseIndex(args, 0), status);
-            default:
-                throw new ArgumentException("Неизвестная команда. Введите help для списка команд.");
-        }
-    }
-
-    private static int ParseIndex(IReadOnlyList<string> args, int position)
-    {
-        if (args.Count <= position || !int.TryParse(args[position], out int index))
-            throw new ArgumentException("Укажите корректный числовой индекс задачи.");
-        return index;
-    }
 }

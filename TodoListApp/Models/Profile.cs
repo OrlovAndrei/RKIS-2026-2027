@@ -1,17 +1,13 @@
 namespace TodoListApp.Models;
 
-public sealed class Profile
+public sealed record Profile(
+    Guid Id,
+    string Login,
+    string Password,
+    string FirstName,
+    string LastName,
+    int BirthYear)
 {
-    public string FirstName { get; }
-    public string LastName { get; }
-    public int BirthYear { get; }
-
-    public Profile(string firstName, string lastName, int birthYear)
-    {
-        FirstName = firstName;
-        LastName = lastName;
-        BirthYear = birthYear;
-    }
-
-    public string GetInfo() => $"{FirstName} {LastName}, возраст {DateTime.Now.Year - BirthYear}";
+    public string GetInfo() =>
+        $"{FirstName} {LastName}, возраст {DateTime.Now.Year - BirthYear}";
 }

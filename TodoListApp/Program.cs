@@ -6,40 +6,21 @@ namespace TodoListApp;
 
 public static class Program
 {
-    private static readonly string DataDirectory = Path.Combine(AppContext.BaseDirectory, "data");
-    private static readonly string ProfilePath = Path.Combine(DataDirectory, "profile.txt");
-    private static readonly string TodosPath = Path.Combine(DataDirectory, "todo.csv");
     public static bool IsRunning { get; set; } = true;
 
     public static void Main()
     {
         try
         {
-            InitializeData();
-            Console.WriteLine($"Добро пожаловать, {AppInfo.CurrentProfile.GetInfo()}!");
-            Console.WriteLine("Введите help для просмотра команд.");
+            FileManager.Initialize();
+            AppInfo.Profiles = FileManager.LoadProfiles();
 
             while (IsRunning)
             {
-                Console.Write("> ");
-                string? input = Console.ReadLine();
-                if (input is null) break;
-                if (string.IsNullOrWhiteSpace(input)) continue;
+                if (!SelectProfile())
+                    break;
 
-                try
-                {
-                    ICommand command = CommandParser.Parse(input);
-                    command.Execute();
-                    if (command is IStateChangingCommand)
-                    {
-                        AppInfo.UndoStack.Push(command);
-                        AppInfo.RedoStack.Clear();
-                    }
-                }
-                catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or IOException)
-                {
-                    Console.WriteLine($"Ошибка: {exception.Message}");
-                }
+                RunProfileSession();
             }
         }
         catch (Exception exception)
@@ -48,26 +29,119 @@ public static class Program
         }
     }
 
-    private static void InitializeData()
+    private static bool SelectProfile()
     {
-        FileManager.EnsureDataDirectory(DataDirectory);
-        if (File.Exists(ProfilePath))
-            AppInfo.CurrentProfile = FileManager.LoadProfile(ProfilePath);
-        else
+        while (IsRunning)
         {
-            Console.Write("Введите имя: ");
-            string firstName = Console.ReadLine() ?? "Давид";
-            Console.Write("Введите фамилию: ");
-            string lastName = Console.ReadLine() ?? "Геворгян";
-            Console.Write("Введите год рождения: ");
-            int birthYear = int.TryParse(Console.ReadLine(), out int parsedYear) ? parsedYear : 2008;
-            AppInfo.CurrentProfile = new Profile(firstName, lastName, birthYear);
-            FileManager.SaveProfile(AppInfo.CurrentProfile, ProfilePath);
+            Console.Write("Войти в существующий профиль? [y/n]: ");
+            string answer = (Console.ReadLine() ?? string.Empty).Trim().ToLowerInvariant();
+
+            if (answer == "y")
+            {
+                Console.Write("Логин: ");
+                string login = Console.ReadLine() ?? string.Empty;
+                Console.Write("Пароль: ");
+                string password = Console.ReadLine() ?? string.Empty;
+
+                Profile? profile = AppInfo.Profiles.FirstOrDefault(item =>
+                    item.Login == login && item.Password == password);
+
+                if (profile is null)
+                {
+                    Console.WriteLine("Неверный логин или пароль.");
+                    continue;
+                }
+
+                ActivateProfile(profile);
+                return true;
+            }
+
+            if (answer == "n")
+            {
+                Profile profile = CreateProfile();
+                AppInfo.Profiles.Add(profile);
+                FileManager.SaveProfiles(AppInfo.Profiles);
+                ActivateProfile(profile);
+                return true;
+            }
+
+            Console.WriteLine("Введите y или n.");
         }
 
-        AppInfo.Todos = File.Exists(TodosPath) ? FileManager.LoadTodos(TodosPath) : new TodoList();
-        if (!File.Exists(TodosPath)) FileManager.SaveTodos(AppInfo.Todos, TodosPath);
+        return false;
     }
 
-    public static void SaveData() => FileManager.SaveTodos(AppInfo.Todos, TodosPath);
+    private static Profile CreateProfile()
+    {
+        Console.Write("Логин: ");
+        string login = Console.ReadLine() ?? string.Empty;
+        Console.Write("Пароль: ");
+        string password = Console.ReadLine() ?? string.Empty;
+        Console.Write("Имя: ");
+        string firstName = Console.ReadLine() ?? string.Empty;
+        Console.Write("Фамилия: ");
+        string lastName = Console.ReadLine() ?? string.Empty;
+        Console.Write("Год рождения: ");
+
+        if (!int.TryParse(Console.ReadLine(), out int birthYear))
+            throw new ArgumentException("Год рождения должен быть числом.");
+
+        return new Profile(Guid.NewGuid(), login, password, firstName, lastName, birthYear);
+    }
+
+    private static void ActivateProfile(Profile profile)
+    {
+        AppInfo.CurrentProfileId = profile.Id;
+
+        if (!AppInfo.TodosByProfile.TryGetValue(profile.Id, out TodoList? todos))
+        {
+            todos = FileManager.LoadTodos(FileManager.GetTodosPath(profile.Id));
+            AppInfo.TodosByProfile[profile.Id] = todos;
+            FileManager.SubscribeToTodoList(todos);
+        }
+        else if (!File.Exists(FileManager.GetTodosPath(profile.Id)))
+        {
+            FileManager.SaveTodos(todos, FileManager.GetTodosPath(profile.Id));
+        }
+
+        AppInfo.UndoStack.Clear();
+        AppInfo.RedoStack.Clear();
+
+        Console.WriteLine($"Добро пожаловать, {profile.GetInfo()}!");
+        Console.WriteLine("Введите help для просмотра команд.");
+    }
+
+    private static void RunProfileSession()
+    {
+        while (IsRunning && AppInfo.CurrentProfileId is not null)
+        {
+            Console.Write("> ");
+            string? input = Console.ReadLine();
+            if (input is null)
+            {
+                IsRunning = false;
+                break;
+            }
+
+            if (string.IsNullOrWhiteSpace(input))
+                continue;
+
+            try
+            {
+                ICommand command = CommandParser.Parse(input);
+                command.Execute();
+
+                if (command is IStateChangingCommand)
+                {
+                    AppInfo.UndoStack.Push(command);
+                    AppInfo.RedoStack.Clear();
+                }
+            }
+            catch (Exception exception) when (
+                exception is ArgumentException or InvalidOperationException or IOException)
+            {
+                Console.WriteLine($"Ошибка: {exception.Message}");
+            }
+        }
+    }
 }

@@ -10,6 +10,7 @@ public sealed class TodoItem
     {
         if (string.IsNullOrWhiteSpace(text))
             throw new ArgumentException("Текст задачи не может быть пустым.", nameof(text));
+
         Text = text;
         Status = status;
         LastUpdate = lastUpdate ?? DateTime.Now;
@@ -25,6 +26,7 @@ public sealed class TodoItem
     {
         if (string.IsNullOrWhiteSpace(newText))
             throw new ArgumentException("Текст задачи не может быть пустым.", nameof(newText));
+
         Text = newText;
         LastUpdate = DateTime.Now;
     }
@@ -34,13 +36,6 @@ public sealed class TodoItem
         Text = text;
         Status = status;
         LastUpdate = lastUpdate;
-    }
-
-    public string GetShortInfo()
-    {
-        const int maxTextLength = 30;
-        string shortText = Text.Length > maxTextLength ? Text[..maxTextLength] + "..." : Text;
-        return $"{shortText} | {Status} | {LastUpdate:yyyy-MM-dd HH:mm}";
     }
 
     public string GetFullInfo() =>
