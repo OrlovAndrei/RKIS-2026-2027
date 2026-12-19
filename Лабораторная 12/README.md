@@ -4,19 +4,35 @@
 **Группа:** 3833.9  
 **Курс:** РКИС, 2026–2027
 
-## Часть 1. Делегаты команд
+## Цель работы
 
-В CommandParser используется словарь Dictionary<string, Func<string, ICommand>>. Обработчики команд регистрируются в Init(), а Parse выделяет имя команды и аргументы, находит обработчик и возвращает ICommand.
+Использование делегатов для разбора команд и событий для автоматического сохранения изменений списка задач.
 
-## Часть 2. События списка задач
+## Выполненные задания
 
-TodoList объявляет события OnTodoAdded, OnTodoDeleted, OnTodoUpdated и OnStatusChanged типа Action<TodoItem>. События вызываются после соответствующих изменений. FileManager подписывается на события и сохраняет файл задач текущего профиля. В TodoList нет прямых вызовов FileManager.
+- В `CommandParser` используется `Dictionary<string, Func<string, ICommand>>`.
+- Обработчики команд регистрируются в словаре, а `Parse` вызывает соответствующий обработчик.
+- В `TodoList` объявлены события `OnTodoAdded`, `OnTodoDeleted`, `OnTodoUpdated` и `OnStatusChanged) типа `Action<TodoItem>`.
+- События вызываются после соответствующего изменения списка задач.
+- `FileManager` подписывается на события и сохраняет файл списка задач.
+- В `TodoList` нет прямого обращения к `FileManager`.
 
-## Файлы
+## Файлы лабораторной
 
-- CommandParser.cs
-- Commands.cs
-- TodoList.cs
-- FileManager.cs
+- `CommandParser.cs`
+- `Commands.cs`
+- `TodoList.cs`
+- `FileManager.cs`
 
-Полный проект для запуска находится в каталоге TodoListApp.
+## Запуск и проверка
+
+Итоговая интегрированная версия проекта находится в каталоге `TodoListApp/` в корне репозитория.
+
+```bash
+cd TodoListApp
+dotnet restore
+dotnet build
+dotnet run
+```
+
+Для сборки требуется .NET 8 SDK.
