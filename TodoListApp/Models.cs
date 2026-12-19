@@ -22,6 +22,7 @@ public sealed class TodoList : IEnumerable<TodoItem> {
  public bool Update(Guid id,string title,string description,out TodoItem? before){var item=items.Find(x=>x.Id==id);before=item?.Clone();if(item==null)return false;item.Title=title;item.Description=description;item.UpdatedAt=DateTime.Now;OnTodoUpdated?.Invoke(item);return true;}
  public bool SetStatus(Guid id,TodoStatus status,out TodoStatus previous){var item=items.Find(x=>x.Id==id);previous=item?.Status??TodoStatus.NotStarted;if(item==null)return false;item.Status=status;item.UpdatedAt=DateTime.Now;OnStatusChanged?.Invoke(item);return true;}
  public TodoItem? FindByNumber(int n)=>n>=1&&n<=items.Count?items[n-1]:null;
+ public int NumberOf(Guid id)=>items.FindIndex(x=>x.Id==id)+1;
  public IEnumerator<TodoItem> GetEnumerator(){foreach(var item in items)yield return item;}
  IEnumerator IEnumerable.GetEnumerator()=>GetEnumerator();
 }
