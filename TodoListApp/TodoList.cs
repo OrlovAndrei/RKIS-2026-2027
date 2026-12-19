@@ -3,10 +3,16 @@ class TodoList : IEnumerable<TodoItem>
     private readonly List<TodoItem> items = new();
     internal List<TodoItem> Items => items;
     public int Count => items.Count;
+    public event Action<TodoItem>? OnTodoAdded;
+    public event Action<TodoItem>? OnTodoDeleted;
+    public event Action<TodoItem>? OnTodoUpdated;
+    public event Action<TodoItem>? OnStatusChanged;
+    public event Action? OnRestored;
 
     public void Add(TodoItem item)
     {
         items.Add(item);
+        OnTodoAdded?.Invoke(item);
     }
 
     public TodoItem GetItem(int index)
@@ -17,8 +23,9 @@ class TodoList : IEnumerable<TodoItem>
 
     public void Delete(int index)
     {
-        GetItem(index);
+        TodoItem item = GetItem(index);
         items.RemoveAt(index);
+        OnTodoDeleted?.Invoke(item);
     }
 
 
@@ -32,7 +39,19 @@ class TodoList : IEnumerable<TodoItem>
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public void SetStatus(int index, TodoStatus status) => GetItem(index).SetStatus(status);
+    public void SetStatus(int index, TodoStatus status)
+    {
+        TodoItem item = GetItem(index);
+        item.SetStatus(status);
+        OnStatusChanged?.Invoke(item);
+    }
+
+    public void Update(int index, string text)
+    {
+        TodoItem item = GetItem(index);
+        item.UpdateText(text);
+        OnTodoUpdated?.Invoke(item);
+    }
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
@@ -69,5 +88,6 @@ class TodoList : IEnumerable<TodoItem>
         TodoList copy = source.Copy();
         items.Clear();
         foreach (TodoItem item in copy) items.Add(item);
+        OnRestored?.Invoke();
     }
 }

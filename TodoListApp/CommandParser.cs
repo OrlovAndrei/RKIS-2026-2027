@@ -1,44 +1,70 @@
 static class CommandParser
 {
+    private static readonly Dictionary<string, Func<string, ICommand>> _commandHandlers = new(StringComparer.OrdinalIgnoreCase);
+
+    static CommandParser()
+    {
+        _commandHandlers["help"] = ParseHelp;
+        _commandHandlers["profile"] = ParseProfile;
+        _commandHandlers["add"] = ParseAdd;
+        _commandHandlers["view"] = ParseView;
+        _commandHandlers["read"] = ParseRead;
+        _commandHandlers["delete"] = ParseDelete;
+        _commandHandlers["update"] = ParseUpdate;
+        _commandHandlers["status"] = ParseStatus;
+        _commandHandlers["undo"] = ParseUndo;
+        _commandHandlers["redo"] = ParseRedo;
+    }
+
     public static ICommand Parse(string inputString)
     {
         string[] parts = SplitCommand(inputString);
         if (parts.Length == 0) throw new ArgumentException("Введите команду.");
         string args = parts.Length > 1 ? parts[1] : "";
-        switch (parts[0])
-        {
-            case "help": RequireNoArguments(args); return new HelpCommand();
-            case "profile":
-                if (args is "--out" or "-o") return new ProfileCommand(true);
-                RequireNoArguments(args); return new ProfileCommand();
-            case "add": return new AddCommand(args is "--multiline" or "-m" ? "" : ReadQuotedText(args), args is "--multiline" or "-m");
-            case "view":
-                var (indexFlag, statusFlag, dateFlag) = ReadViewFlags(args);
-                return new ViewCommand(indexFlag, statusFlag, dateFlag);
-            case "read":
-            case "delete":
-            case "update":
-            case "status":
-
-                var (index, rest) = ReadIndex(args);
-                switch (parts[0])
-                {
-                    case "read": RequireNoArguments(rest); return new ReadCommand(index);
-                    case "delete": RequireNoArguments(rest); return new DeleteCommand(index);
-                    case "update": return new UpdateCommand(index, ReadQuotedText(rest));
-                    case "status":
-                        if (!Enum.GetNames<TodoStatus>().Any(name => name.Equals(rest, StringComparison.OrdinalIgnoreCase)))
-                            throw new ArgumentException("Некорректный статус.");
-                        return new StatusCommand(index, Enum.Parse<TodoStatus>(rest, true));
-
-                }
-                throw new ArgumentException("Неизвестная команда.");
-            case "undo": RequireNoArguments(args); return new UndoCommand();
-            case "redo": RequireNoArguments(args); return new RedoCommand();
-            default: throw new ArgumentException("Неизвестная команда.");
-        }
+        if (_commandHandlers.TryGetValue(parts[0], out var handler)) return handler(args);
+        Console.WriteLine("Неизвестная команда.");
+        return new HelpCommand();
     }
 
+    private static ICommand ParseHelp(string args) { RequireNoArguments(args); return new HelpCommand(); }
+    private static ICommand ParseProfile(string args)
+    {
+        if (args is "--out" or "-o") return new ProfileCommand(true);
+        RequireNoArguments(args);
+        return new ProfileCommand();
+    }
+    private static ICommand ParseAdd(string args) => new AddCommand(args is "--multiline" or "-m" ? "" : ReadQuotedText(args), args is "--multiline" or "-m");
+    private static ICommand ParseView(string args)
+    {
+        var (index, status, date) = ReadViewFlags(args);
+        return new ViewCommand(index, status, date);
+    }
+    private static ICommand ParseRead(string args)
+    {
+        var (index, rest) = ReadIndex(args);
+        RequireNoArguments(rest);
+        return new ReadCommand(index);
+    }
+    private static ICommand ParseDelete(string args)
+    {
+        var (index, rest) = ReadIndex(args);
+        RequireNoArguments(rest);
+        return new DeleteCommand(index);
+    }
+    private static ICommand ParseUpdate(string args)
+    {
+        var (index, rest) = ReadIndex(args);
+        return new UpdateCommand(index, ReadQuotedText(rest));
+    }
+    private static ICommand ParseStatus(string args)
+    {
+        var (index, rest) = ReadIndex(args);
+        if (!Enum.GetNames<TodoStatus>().Any(name => name.Equals(rest, StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException("Некорректный статус.");
+        return new StatusCommand(index, Enum.Parse<TodoStatus>(rest, true));
+    }
+    private static ICommand ParseUndo(string args) { RequireNoArguments(args); return new UndoCommand(); }
+    private static ICommand ParseRedo(string args) { RequireNoArguments(args); return new RedoCommand(); }
 
     private static string[] SplitCommand(string input) =>
         input.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);

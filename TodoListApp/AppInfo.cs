@@ -14,6 +14,12 @@ static class AppInfo
         string path = FileManager.TodoPath(profile.Id);
         var todos = FileManager.LoadTodos(path);
         if (!File.Exists(path)) FileManager.SaveTodos(todos, path);
+        void SaveTodoList(TodoItem item) => FileManager.SaveTodos(todos, path);
+        todos.OnTodoAdded += SaveTodoList;
+        todos.OnTodoDeleted += SaveTodoList;
+        todos.OnTodoUpdated += SaveTodoList;
+        todos.OnStatusChanged += SaveTodoList;
+        todos.OnRestored += () => FileManager.SaveTodos(todos, path);
         ProfileTodos[profile.Id] = todos.Items;
         activeTodos = todos;
         CurrentProfileId = profile.Id;
@@ -29,9 +35,4 @@ static class AppInfo
         RedoStack.Clear();
     }
 
-    public static void Save()
-    {
-        if (CurrentProfileId is Guid id)
-            FileManager.SaveTodos(Todos, FileManager.TodoPath(id));
-    }
 }

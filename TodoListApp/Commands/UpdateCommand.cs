@@ -12,7 +12,7 @@ class UpdateCommand : ChangeCommand
 
     protected override void Apply()
     {
-        Todos.GetItem(Index).UpdateText(Text);
+        Todos.Update(Index, Text);
     }
 
 }

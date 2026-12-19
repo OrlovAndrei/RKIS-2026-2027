@@ -13,7 +13,6 @@ abstract class ChangeCommand : ICommand
             Apply();
             afterTodos = AppInfo.Todos.Copy();
         }
-        AppInfo.Save();
     }
 
     protected abstract void Apply();
@@ -22,6 +21,5 @@ abstract class ChangeCommand : ICommand
     {
         if (beforeTodos == null) return;
         AppInfo.Todos.CopyFrom(beforeTodos);
-        AppInfo.Save();
     }
 }
