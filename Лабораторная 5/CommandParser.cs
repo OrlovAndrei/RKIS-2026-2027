@@ -29,7 +29,7 @@ public static class CommandParser
             case "add":
             {
                 bool multiline = args.Any(arg => arg is "--multiline" or "--multi-line" or "-m");
-                string[] textParts = args.Where(arg => !arg.StartsWith('-')).ToArray();
+                string[] textParts = args.Where(arg => arg is not "--multiline" and not "--multi-line" and not "-m").ToArray();
                 string? text = textParts.Length == 0 ? null : string.Join(" ", textParts);
                 return new AddCommand(text, multiline);
             }
@@ -53,7 +53,7 @@ public static class CommandParser
                 return new DeleteCommand(ParseIndex(args, 0));
             case "update":
                 if (args.Count < 2) throw new ArgumentException("Формат: update <idx> \"новый текст\".");
-                return new UpdateCommand(ParseIndex(args, 0), args[1]);
+                return new UpdateCommand(ParseIndex(args, 0), string.Join(" ", args.Skip(1)));
             case "status":
                 if (args.Count < 2 ||
                     !Enum.TryParse(args[1], true, out TodoStatus status) ||
