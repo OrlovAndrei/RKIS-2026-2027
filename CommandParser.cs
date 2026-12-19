@@ -3,6 +3,13 @@ using TodoListApp.Models;
 namespace TodoListApp;
 public static class CommandParser
 {
+ public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+ {
+  AppInfo.Todos = todoList;
+  AppInfo.CurrentProfile = profile;
+  return Parse(inputString);
+ }
+
  public static ICommand Parse(string inputString)
  {
   if(string.IsNullOrWhiteSpace(inputString)) return new HelpCommand();
