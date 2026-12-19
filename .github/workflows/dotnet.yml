@@ -1,0 +1,19 @@
+name: .NET build and smoke test
+on:
+  push:
+    branches: [ "master", "labs-4-10-gulyaev-3833-9" ]
+  pull_request:
+    branches: [ "master" ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore TodoListApp.csproj
+      - run: dotnet build TodoListApp.csproj --no-restore --configuration Release
+      - name: Smoke test commands
+        run: |
+          printf '%s\n' 'Test' 'User' '2000' 'add "single line task"' 'add -m' 'first multiline line' 'second multiline line' '!end' 'view -a' 'status 0 completed' 'undo' 'redo' 'read 0' 'update 1 "updated task"' 'delete 1' 'undo' 'redo' 'profile' 'exit' | dotnet run --no-build --project TodoListApp.csproj --configuration Release

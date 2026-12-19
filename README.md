@@ -163,3 +163,21 @@ Struct, Record, Boxing/Unboxing
 ### Темы:
 
 Паттерны поведения, Порождающие паттерны, Структурные паттерны, SOLID
+
+
+---
+
+## Практические работы №4–10 — Гуляев Даниил, группа 3833.9
+
+Ветка `labs-4-10-gulyaev-3833-9` содержит консольное приложение TodoListApp на .NET 8.
+
+- №4: рефакторинг и разделение логики.
+- №5: флаги add/view, многострочный ввод, команда read.
+- №6: классы TodoItem, TodoList и Profile.
+- №7: ICommand, классы команд и CommandParser.
+- №8: FileManager, загрузка и сохранение данных.
+- №9: List<T>, индексатор, yield return, TodoStatus и команда status.
+- №10: AppInfo, стеки undo/redo.
+
+Команды: add, view, read, update, delete, status, profile, undo, redo, help, exit.
+Для запуска требуется .NET 8 SDK: `dotnet run --project TodoListApp.csproj`.
