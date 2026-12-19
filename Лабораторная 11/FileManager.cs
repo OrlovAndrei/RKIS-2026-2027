@@ -29,7 +29,7 @@ public static class FileManager
         foreach (string line in File.ReadLines(ProfilesPath, Encoding.UTF8).Skip(1))
         {
             if (string.IsNullOrWhiteSpace(line)) continue;
-            string[] fields = ParseCsvLine(line);
+            string[] fields = ParseCsvLine(line).Select(UnescapeCsv).ToArray();
             if (fields.Length != 6 ||
                 !Guid.TryParse(fields[0], out Guid id) ||
                 !int.TryParse(fields[5], out int birthYear))
@@ -85,7 +85,7 @@ public static class FileManager
                     DateTimeStyles.RoundtripKind, out DateTime lastUpdate))
                 lastUpdate = DateTime.Now;
 
-            todos.Add(new TodoItem(fields[1], status, lastUpdate));
+            todos.Add(new TodoItem(UnescapeCsv(fields[1]), status, lastUpdate));
         }
 
         return todos;
@@ -129,11 +129,37 @@ public static class FileManager
 
     private static string EscapeCsv(string value)
     {
-        if (!value.Contains(';') && !value.Contains('"') &&
-            !value.Contains('\n') && !value.Contains('\r'))
-            return value;
+        string escaped = value
+            .Replace("\\", "\\\\")
+            .Replace("\r", "\\r")
+            .Replace("\n", "\\n")
+            .Replace("\"", "\"\"");
+        return "\"" + escaped + "\"";
+    }
 
-        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    private static string UnescapeCsv(string value)
+    {
+        var result = new StringBuilder();
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (value[i] == '\\' && i + 1 < value.Length)
+            {
+                char next = value[++i];
+                result.Append(next switch
+                {
+                    'n' => '\n',
+                    'r' => '\r',
+                    '\\' => '\\',
+                    _ => next
+                });
+            }
+            else
+            {
+                result.Append(value[i]);
+            }
+        }
+
+        return result.ToString();
     }
 
     private static string[] ParseCsvLine(string line)
