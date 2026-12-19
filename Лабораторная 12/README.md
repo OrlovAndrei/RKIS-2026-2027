@@ -12,7 +12,7 @@
 
 - В `CommandParser` используется `Dictionary<string, Func<string, ICommand>>`.
 - Обработчики команд регистрируются в словаре, а `Parse` вызывает соответствующий обработчик.
-- В `TodoList` объявлены события `OnTodoAdded`, `OnTodoDeleted`, `OnTodoUpdated` и `OnStatusChanged) типа `Action<TodoItem>`.
+- В `TodoList` объявлены события `OnTodoAdded`, `OnTodoDeleted`, `OnTodoUpdated` и `OnStatusChanged` типа `Action<TodoItem>`.
 - События вызываются после соответствующего изменения списка задач.
 - `FileManager` подписывается на события и сохраняет файл списка задач.
 - В `TodoList` нет прямого обращения к `FileManager`.
