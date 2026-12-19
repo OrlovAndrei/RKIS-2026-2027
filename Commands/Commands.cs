@@ -37,17 +37,7 @@ public sealed class ViewCommand : CommandBase
 {
  private readonly bool showIndex, showStatus, showDate;
  public ViewCommand(bool i, bool s, bool d) { showIndex=i; showStatus=s; showDate=d; }
- public override void Execute()
- {
-  if (AppInfo.Todos.Count == 0) { Console.WriteLine("Список задач пуст."); return; }
-  var rows = AppInfo.Todos.Select((x,n) => new List<string> { n.ToString(), x.Text.Length <= 30 ? x.Text : x.Text[..30]+"...", x.Status.ToString(), x.LastUpdate.ToString("yyyy-MM-dd HH:mm") }).ToList();
-  var selected = new List<int>(); if (showIndex) selected.Add(0); selected.Add(1); if (showStatus) selected.Add(2); if (showDate) selected.Add(3);
-  string[] headers={"№","Задача","Статус","Изменено"};
-  var widths=selected.Select(i=>Math.Max(headers[i].Length,rows.Max(r=>r[i].Length))).ToArray();
-  Console.WriteLine(string.Join(" | ",selected.Select((c,i)=>headers[c].PadRight(widths[i]))));
-  Console.WriteLine(string.Join("-+-",widths.Select(w=>new string('-',w))));
-  foreach(var row in rows) Console.WriteLine(string.Join(" | ",selected.Select((c,i)=>row[c].PadRight(widths[i]))));
- }
+ public override void Execute() => AppInfo.Todos.View(showIndex, showStatus, showDate);
  public override void Unexecute() { }
 }
 public sealed class ReadCommand : CommandBase
