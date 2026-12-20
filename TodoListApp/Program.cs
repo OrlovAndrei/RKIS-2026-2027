@@ -5,6 +5,8 @@ internal static class Program
     private const int InitialCapacity = 2;
     private const int GrowthFactor = 2;
     private const string DateFormat = "dd.MM.yyyy HH:mm:ss";
+    private const int PreviewLength = 30;
+    private const string Truncation = "...";
     private static string?[] _todos = new string?[InitialCapacity];
     private static bool[] _statuses = new bool[InitialCapacity];
     private static DateTime[] _dates = new DateTime[InitialCapacity];
@@ -32,7 +34,7 @@ internal static class Program
                 case "help": ShowHelp(); break;
                 case "profile": ShowProfile(profile); break;
                 case "add": Add(argument); break;
-                case "view": View(); break;
+                case "view": View(argument); break;
                 case "done": Done(argument); break;
                 case "delete": Delete(argument); break;
                 case "update": Update(argument); break;
@@ -75,7 +77,8 @@ internal static class Program
         Console.WriteLine("help — список команд");
         Console.WriteLine("profile — имя, фамилия и год рождения");
         Console.WriteLine("add \"текст\" | add -m — добавить задачу");
-        Console.WriteLine("view — показать задачи");
+        Console.WriteLine("view [-i] [-s] [-d] [-a] — показать задачи");
+        Console.WriteLine("  -i, --index; -s, --status; -d, --update-date; -a, --all");
         Console.WriteLine("done <индекс> — отметить выполнение");
         Console.WriteLine("delete <индекс> — удалить задачу");
         Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
@@ -133,14 +136,78 @@ internal static class Program
         Console.WriteLine("Задача добавлена.");
     }
 
-    private static void View()
+    private static bool TryReadViewColumns(string argument, out (bool Index, bool Status, bool Date) columns)
     {
+        columns = default;
+        foreach (string flag in argument.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string options = flag switch
+            {
+                "--index" => "i",
+                "--status" => "s",
+                "--update-date" => "d",
+                "--all" => "a",
+                _ when flag.Length > 1 && flag[0] == '-' && flag[1] != '-' => flag[1..],
+                _ => ""
+            };
+            if (options.Length == 0)
+                return false;
+
+            foreach (char option in options)
+            {
+                switch (option)
+                {
+                    case 'i': columns.Index = true; break;
+                    case 's': columns.Status = true; break;
+                    case 'd': columns.Date = true; break;
+                    case 'a': columns = (true, true, true); break;
+                    default: return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static void View(string argument)
+    {
+        if (!TryReadViewColumns(argument, out var columns))
+        {
+            Console.WriteLine("Неизвестный флаг команды view. Введите help.");
+            return;
+        }
+
+        if (_count == 0)
+        {
+            Console.WriteLine("Список задач пуст.");
+            return;
+        }
+
+        PrintRow(columns, "Индекс", "Задача", "Статус", "Изменено");
         for (int index = 0; index < _count; index++)
         {
-            string status = _statuses[index] ? "сделано" : "не сделано";
-            Console.WriteLine($"{index} {_todos[index]} {status} {_dates[index].ToString(DateFormat)}");
+            string text = (_todos[index] ?? "").ReplaceLineEndings(" ");
+            if (text.Length > PreviewLength)
+                text = text[..PreviewLength] + Truncation;
+
+            PrintRow(columns, index.ToString(), text, FormatStatus(_statuses[index]), _dates[index].ToString(DateFormat));
         }
     }
+
+    private static void PrintRow((bool Index, bool Status, bool Date) columns, string index, string text, string status, string date)
+    {
+        var cells = new List<string>();
+        if (columns.Index)
+            cells.Add(index.PadRight(10));
+        cells.Add(text.PadRight(PreviewLength + Truncation.Length));
+        if (columns.Status)
+            cells.Add(status.PadRight(13));
+        if (columns.Date)
+            cells.Add(date);
+        Console.WriteLine(string.Join(" | ", cells).TrimEnd());
+    }
+
+    private static string FormatStatus(bool isDone) => isDone ? "выполнена" : "не выполнена";
 
     private static bool TryReadIndex(string argument, out int index)
     {
