@@ -2,13 +2,43 @@ namespace TodoListApp;
 
 internal static class Program
 {
-    private static void Main()
+    private static int Main()
+    {
+        try
+        {
+            Run();
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Console.Error.WriteLine($"Ошибка работы с данными: {error.Message}");
+            return 1;
+        }
+    }
+
+    private static void Run()
     {
         Console.WriteLine("Добро пожаловать в TodoListApp!");
-        if (ReadProfile() is not { } profile)
+        string directory = Path.Combine(Environment.CurrentDirectory, "data");
+        string profilePath = Path.Combine(directory, "profile.txt");
+        string todoPath = Path.Combine(directory, "todo.csv");
+        FileManager.EnsureDataDirectory(directory);
+
+        TodoList todoList = FileManager.LoadTodos(todoPath);
+        Profile? profile = FileManager.LoadProfile(profilePath);
+        if (profile is null)
+        {
+            profile = ReadProfile();
+            if (profile is not null)
+                FileManager.SaveProfile(profile, profilePath);
+        }
+
+        if (profile is null)
             return;
 
-        var todoList = new TodoList();
+        if (!File.Exists(todoPath))
+            todoList.Save();
+
         while (true)
         {
             Console.Write("> ");
