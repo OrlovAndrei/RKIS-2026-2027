@@ -19,6 +19,7 @@ internal sealed class AddCommand : ICommand
         }
 
         TodoList.Add(new TodoItem(text));
+        TodoList.Save();
         Console.WriteLine("Задача добавлена.");
     }
 
@@ -72,9 +73,15 @@ internal sealed class DoneCommand : ICommand
 
     public void Execute()
     {
-        Console.WriteLine(TodoList.Done(Index)
-            ? "Задача отмечена выполненной."
-            : "Нет задачи с таким индексом.");
+        if (TodoList.Done(Index))
+        {
+            TodoList.Save();
+            Console.WriteLine("Задача отмечена выполненной.");
+        }
+        else
+        {
+            Console.WriteLine("Нет задачи с таким индексом.");
+        }
     }
 }
 
@@ -85,7 +92,15 @@ internal sealed class DeleteCommand : ICommand
 
     public void Execute()
     {
-        Console.WriteLine(TodoList.Delete(Index) ? "Задача удалена." : "Нет задачи с таким индексом.");
+        if (TodoList.Delete(Index))
+        {
+            TodoList.Save();
+            Console.WriteLine("Задача удалена.");
+        }
+        else
+        {
+            Console.WriteLine("Нет задачи с таким индексом.");
+        }
     }
 }
 
@@ -104,6 +119,7 @@ internal sealed class UpdateCommand : ICommand
         }
 
         item.UpdateText(Text);
+        TodoList.Save();
         Console.WriteLine("Текст задачи изменён.");
     }
 }
