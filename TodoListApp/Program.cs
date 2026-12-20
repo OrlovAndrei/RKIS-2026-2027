@@ -2,7 +2,41 @@ namespace TodoListApp;
 
 internal static class Program
 {
+    private const int InitialCapacity = 2;
+    private const int GrowthFactor = 2;
+    private static string?[] _todos = new string?[InitialCapacity];
+    private static int _count;
+
     private static void Main()
+    {
+        if (ReadProfile() is not { } profile)
+            return;
+
+        while (true)
+        {
+            Console.Write("> ");
+            string? input = Console.ReadLine();
+            if (input is null)
+                return;
+
+            string[] parts = SplitCommand(input);
+            if (parts.Length == 0)
+                continue;
+
+            string argument = parts.Length == 2 ? parts[1] : "";
+            switch (parts[0].ToLowerInvariant())
+            {
+                case "help": ShowHelp(); break;
+                case "profile": ShowProfile(profile); break;
+                case "add": Add(argument); break;
+                case "view": View(); break;
+                case "exit": return;
+                default: Console.WriteLine("Неизвестная команда. Введите help."); break;
+            }
+        }
+    }
+
+    private static (string FirstName, string LastName, int BirthYear)? ReadProfile()
     {
         Console.WriteLine("Добро пожаловать в TodoListApp!");
         Console.Write("Имя: ");
@@ -17,71 +51,68 @@ internal static class Program
             !int.TryParse(yearInput, out int birthYear) || birthYear < 1 || birthYear > currentYear)
         {
             Console.WriteLine("Проверьте имя, фамилию и год рождения.");
+            return null;
+        }
+
+        int age = currentYear - birthYear;
+        firstName = firstName.Trim();
+        lastName = lastName.Trim();
+        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+        return (firstName, lastName, birthYear);
+    }
+
+    private static string[] SplitCommand(string input) =>
+        input.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    private static void ShowHelp()
+    {
+        Console.WriteLine("help — список команд");
+        Console.WriteLine("profile — имя, фамилия и год рождения");
+        Console.WriteLine("add \"текст\" — добавить задачу");
+        Console.WriteLine("view — показать задачи");
+        Console.WriteLine("exit — выйти");
+    }
+
+    private static void ShowProfile((string FirstName, string LastName, int BirthYear) profile) =>
+        Console.WriteLine($"{profile.FirstName} {profile.LastName}, {profile.BirthYear}");
+
+    private static bool TryReadText(string argument, out string text)
+    {
+        text = "";
+        if (argument.Length < 2 || argument[0] != '"' || argument[^1] != '"')
+            return false;
+
+        text = argument[1..^1];
+        return !string.IsNullOrWhiteSpace(text);
+    }
+
+    private static void Add(string argument)
+    {
+        if (!TryReadText(argument, out string text))
+        {
+            Console.WriteLine("Формат: add \"текст задачи\"");
             return;
         }
 
-        firstName = firstName.Trim();
-        lastName = lastName.Trim();
-        int age = currentYear - birthYear;
-        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+        EnsureCapacity();
+        _todos[_count++] = text;
+        Console.WriteLine("Задача добавлена.");
+    }
 
-        string?[] todos = new string?[2];
-        int count = 0;
-        while (true)
-        {
-            Console.Write("> ");
-            string? input = Console.ReadLine();
-            if (input is null)
-                return;
+    private static void View()
+    {
+        for (int index = 0; index < _count; index++)
+            Console.WriteLine(_todos[index]);
+    }
 
-            string[] parts = input.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (parts.Length == 0)
-                continue;
+    private static void EnsureCapacity()
+    {
+        if (_count < _todos.Length)
+            return;
 
-            switch (parts[0].ToLowerInvariant())
-            {
-                case "help":
-                    Console.WriteLine("help — список команд");
-                    Console.WriteLine("profile — имя, фамилия и год рождения");
-                    Console.WriteLine("add \"текст\" — добавить задачу");
-                    Console.WriteLine("view — показать задачи");
-                    Console.WriteLine("exit — выйти");
-                    break;
-                case "profile":
-                    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-                    break;
-                case "add":
-                    if (parts.Length != 2 || parts[1].Length < 2 || parts[1][0] != '"' || parts[1][^1] != '"' ||
-                        string.IsNullOrWhiteSpace(parts[1][1..^1]))
-                    {
-                        Console.WriteLine("Формат: add \"текст задачи\"");
-                        break;
-                    }
-
-                    if (count == todos.Length)
-                    {
-                        var expanded = new string?[todos.Length * 2];
-                        for (int index = 0; index < count; index++)
-                            expanded[index] = todos[index];
-                        todos = expanded;
-                    }
-
-                    todos[count++] = parts[1][1..^1];
-                    Console.WriteLine("Задача добавлена.");
-                    break;
-                case "view":
-                    foreach (string? task in todos)
-                    {
-                        if (!string.IsNullOrEmpty(task))
-                            Console.WriteLine(task);
-                    }
-                    break;
-                case "exit":
-                    return;
-                default:
-                    Console.WriteLine("Неизвестная команда. Введите help.");
-                    break;
-            }
-        }
+        var expanded = new string?[_todos.Length * GrowthFactor];
+        for (int index = 0; index < _count; index++)
+            expanded[index] = _todos[index];
+        _todos = expanded;
     }
 }
