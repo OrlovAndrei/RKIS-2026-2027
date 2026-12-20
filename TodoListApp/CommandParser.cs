@@ -17,9 +17,7 @@ internal static class CommandParser
             "profile" => new ProfileCommand { Profile = profile },
             "add" => ParseAdd(argument, todoList),
             "view" => ParseView(argument, todoList),
-            "done" => int.TryParse(argument, out int index)
-                ? new DoneCommand { TodoList = todoList, Index = index }
-                : new MessageCommand(InvalidIndex),
+            "status" => ParseStatus(argument, todoList),
             "delete" => int.TryParse(argument, out int index)
                 ? new DeleteCommand { TodoList = todoList, Index = index }
                 : new MessageCommand(InvalidIndex),
@@ -51,7 +49,7 @@ internal static class CommandParser
         {
             TodoList = todoList,
             ShowIndex = columns.Index,
-            ShowDone = columns.Status,
+            ShowStatus = columns.Status,
             ShowDate = columns.Date
         };
     }
@@ -63,6 +61,19 @@ internal static class CommandParser
             return new MessageCommand("Формат: update <индекс> \"новый текст\"");
 
         return new UpdateCommand { TodoList = todoList, Index = index, Text = text };
+    }
+
+    private static ICommand ParseStatus(string argument, TodoList todoList)
+    {
+        string[] parts = SplitCommand(argument);
+        if (parts.Length != 2 || !int.TryParse(parts[0], out int index) ||
+            !Enum.TryParse(parts[1], ignoreCase: true, out TodoStatus status) ||
+            !string.Equals(Enum.GetName(status), parts[1], StringComparison.OrdinalIgnoreCase))
+        {
+            return new MessageCommand("Формат: status <индекс> <статус>. Введите help, чтобы увидеть статусы.");
+        }
+
+        return new StatusCommand { TodoList = todoList, Index = index, Status = status };
     }
 
     private static string[] SplitCommand(string input) =>

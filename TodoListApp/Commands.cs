@@ -48,10 +48,10 @@ internal sealed class ViewCommand : ICommand
 {
     public required TodoList TodoList { get; init; }
     public bool ShowIndex { get; init; }
-    public bool ShowDone { get; init; }
+    public bool ShowStatus { get; init; }
     public bool ShowDate { get; init; }
 
-    public void Execute() => TodoList.View(ShowIndex, ShowDone, ShowDate);
+    public void Execute() => TodoList.View(ShowIndex, ShowStatus, ShowDate);
 }
 
 internal sealed class ReadCommand : ICommand
@@ -66,17 +66,18 @@ internal sealed class ReadCommand : ICommand
     }
 }
 
-internal sealed class DoneCommand : ICommand
+internal sealed class StatusCommand : ICommand
 {
     public required TodoList TodoList { get; init; }
     public int Index { get; init; }
+    public TodoStatus Status { get; init; }
 
     public void Execute()
     {
-        if (TodoList.Done(Index))
+        if (TodoList.SetStatus(Index, Status))
         {
             TodoList.Save();
-            Console.WriteLine("Задача отмечена выполненной.");
+            Console.WriteLine("Статус изменён.");
         }
         else
         {
@@ -140,7 +141,8 @@ internal sealed class HelpCommand : ICommand
         Console.WriteLine("add \"текст\" | add -m — добавить задачу");
         Console.WriteLine("view [-i] [-s] [-d] [-a] — показать задачи");
         Console.WriteLine("  -i, --index; -s, --status; -d, --update-date; -a, --all");
-        Console.WriteLine("done <индекс> — отметить выполнение");
+        Console.WriteLine("status <индекс> <статус> — изменить статус");
+        Console.WriteLine("  NotStarted, InProgress, Completed, Postponed, Failed");
         Console.WriteLine("delete <индекс> — удалить задачу");
         Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
         Console.WriteLine("read <индекс> — показать полный текст");
