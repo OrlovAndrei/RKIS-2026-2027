@@ -92,7 +92,7 @@ static void PrintHelp()
 {
     Console.WriteLine("help — показать команды");
     Console.WriteLine("profile — показать профиль");
-    Console.WriteLine("add \"текст\" — добавить задачу");
+    Console.WriteLine("add \"текст\" | add --multiline (-m) — добавить задачу");
     Console.WriteLine("view — показать задачи");
     Console.WriteLine("done <индекс> — отметить задачу сделанной");
     Console.WriteLine("delete <индекс> — удалить задачу");
@@ -107,10 +107,11 @@ void ShowProfile()
 
 void AddTask(string argument)
 {
-    string? task = QuotedText(argument);
-    if (task is null)
+    bool multiline = argument.ToLowerInvariant() is "--multiline" or "--multi-line" or "-m";
+    string? task = multiline ? ReadMultiline() : QuotedText(argument);
+    if (string.IsNullOrWhiteSpace(task))
     {
-        Console.WriteLine("Формат команды: add \"текст\"");
+        Console.WriteLine(multiline ? "Многострочная задача не добавлена." : "Формат команды: add \"текст\"");
         return;
     }
 
@@ -120,6 +121,35 @@ void AddTask(string argument)
     dates[taskCount] = DateTime.Now;
     taskCount++;
     Console.WriteLine("Задача добавлена.");
+}
+
+static string? ReadMultiline()
+{
+    Console.WriteLine("Введите текст задачи. Завершите строкой !end.");
+    var text = new StringBuilder();
+    bool firstLine = true;
+    while (true)
+    {
+        Console.Write("| ");
+        string? line = Console.ReadLine();
+        if (line is null)
+        {
+            return null;
+        }
+
+        if (line == "!end")
+        {
+            return text.ToString();
+        }
+
+        if (!firstLine)
+        {
+            text.Append('\n');
+        }
+
+        text.Append(line);
+        firstLine = false;
+    }
 }
 
 void ShowTasks()
