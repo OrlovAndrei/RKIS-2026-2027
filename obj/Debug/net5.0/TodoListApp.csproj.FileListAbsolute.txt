@@ -1,0 +1,16 @@
+B:\Todolist\TodoListApp\bin\Debug\net5.0\TodoListApp.exe
+B:\Todolist\TodoListApp\bin\Debug\net5.0\TodoListApp.deps.json
+B:\Todolist\TodoListApp\bin\Debug\net5.0\TodoListApp.runtimeconfig.json
+B:\Todolist\TodoListApp\bin\Debug\net5.0\TodoListApp.runtimeconfig.dev.json
+B:\Todolist\TodoListApp\bin\Debug\net5.0\TodoListApp.dll
+B:\Todolist\TodoListApp\bin\Debug\net5.0\ref\TodoListApp.dll
+B:\Todolist\TodoListApp\bin\Debug\net5.0\TodoListApp.pdb
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.csproj.AssemblyReference.cache
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.GeneratedMSBuildEditorConfig.editorconfig
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.AssemblyInfoInputs.cache
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.AssemblyInfo.cs
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.csproj.CoreCompileInputs.cache
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.dll
+B:\Todolist\TodoListApp\obj\Debug\net5.0\ref\TodoListApp.dll
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.pdb
+B:\Todolist\TodoListApp\obj\Debug\net5.0\TodoListApp.genruntimeconfig.cache
