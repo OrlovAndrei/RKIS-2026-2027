@@ -11,6 +11,8 @@ namespace TodoListApp
         private const int MaximumCommandParts = 2;
         private const int CommandNamePartIndex = 0;
         private const int TaskArgumentPartIndex = 1;
+        private const int TaskIndexPartIndex = 0;
+        private const int TaskTextPartIndex = 1;
         private const int QuoteLength = 1;
         private const int MinimumQuotedTaskLength = QuoteLength * 2;
         private const int NotFoundIndex = -1;
@@ -24,6 +26,9 @@ namespace TodoListApp
         private const string ProfileCommand = "profile";
         private const string AddCommand = "add";
         private const string ViewCommand = "view";
+        private const string DoneCommand = "done";
+        private const string DeleteCommand = "delete";
+        private const string UpdateCommand = "update";
         private const string ExitCommand = "exit";
 
         static void Main()
@@ -120,6 +125,15 @@ namespace TodoListApp
                 case ViewCommand:
                     ShowTodos(todos, statuses, dates);
                     return true;
+                case DoneCommand:
+                    MarkTodoDone(todos, statuses, dates, commandParts);
+                    return true;
+                case DeleteCommand:
+                    DeleteTodo(todos, statuses, dates, commandParts);
+                    return true;
+                case UpdateCommand:
+                    UpdateTodo(todos, dates, commandParts);
+                    return true;
                 case ExitCommand:
                     return HandleExitCommand();
                 default:
@@ -135,6 +149,9 @@ namespace TodoListApp
             Console.WriteLine("profile — показать данные пользователя");
             Console.WriteLine("add \"текст задачи\" — добавить задачу");
             Console.WriteLine("view — показать все задачи");
+            Console.WriteLine("done <idx> — отметить задачу выполненной");
+            Console.WriteLine("delete <idx> — удалить задачу");
+            Console.WriteLine("update <idx> \"new_text\" — изменить текст задачи");
             Console.WriteLine("exit — завершить программу");
         }
 
@@ -149,7 +166,8 @@ namespace TodoListApp
             ref DateTime[] dates,
             string[] commandParts)
         {
-            if (!TryExtractTask(commandParts, out string task))
+            if (commandParts.Length <= TaskArgumentPartIndex
+                || !TryExtractQuotedTask(commandParts[TaskArgumentPartIndex], out string task))
             {
                 Console.WriteLine("Формат команды: add \"текст задачи\"");
                 return;
@@ -175,15 +193,10 @@ namespace TodoListApp
             Console.WriteLine("Задача добавлена.");
         }
 
-        private static bool TryExtractTask(string[] commandParts, out string task)
+        private static bool TryExtractQuotedTask(string taskArgument, out string task)
         {
             task = string.Empty;
-            if (commandParts.Length <= TaskArgumentPartIndex)
-            {
-                return false;
-            }
-
-            string taskArgument = commandParts[TaskArgumentPartIndex].Trim();
+            taskArgument = taskArgument.Trim();
             if (taskArgument.Length < MinimumQuotedTaskLength
                 || taskArgument[0] != QuoteCharacter
                 || taskArgument[taskArgument.Length - QuoteLength] != QuoteCharacter)
@@ -195,6 +208,117 @@ namespace TodoListApp
                 QuoteLength,
                 taskArgument.Length - MinimumQuotedTaskLength);
             return true;
+        }
+
+        private static void MarkTodoDone(
+            string[] todos,
+            bool[] statuses,
+            DateTime[] dates,
+            string[] commandParts)
+        {
+            if (!TryGetTaskIndexArgument(commandParts, DoneCommand, out int taskIndex))
+            {
+                return;
+            }
+
+            if (!IsValidTaskIndex(todos, taskIndex))
+            {
+                Console.WriteLine("Задача с таким индексом не найдена.");
+                return;
+            }
+
+            statuses[taskIndex] = true;
+            dates[taskIndex] = DateTime.Now;
+            Console.WriteLine("Задача отмечена выполненной.");
+        }
+
+        private static void DeleteTodo(
+            string[] todos,
+            bool[] statuses,
+            DateTime[] dates,
+            string[] commandParts)
+        {
+            if (!TryGetTaskIndexArgument(commandParts, DeleteCommand, out int taskIndex))
+            {
+                return;
+            }
+
+            if (!IsValidTaskIndex(todos, taskIndex))
+            {
+                Console.WriteLine("Задача с таким индексом не найдена.");
+                return;
+            }
+
+            int lastIndex = todos.Length - 1;
+            for (int index = taskIndex; index < lastIndex; index++)
+            {
+                todos[index] = todos[index + 1];
+                statuses[index] = statuses[index + 1];
+                dates[index] = dates[index + 1];
+            }
+
+            todos[lastIndex] = string.Empty;
+            statuses[lastIndex] = false;
+            dates[lastIndex] = default(DateTime);
+            Console.WriteLine("Задача удалена.");
+        }
+
+        private static void UpdateTodo(string[] todos, DateTime[] dates, string[] commandParts)
+        {
+            if (commandParts.Length <= TaskArgumentPartIndex)
+            {
+                Console.WriteLine("Формат команды: update <idx> \"new_text\"");
+                return;
+            }
+
+            string[] updateArguments = commandParts[TaskArgumentPartIndex].Split(
+                new[] { CommandSeparator },
+                MaximumCommandParts,
+                StringSplitOptions.RemoveEmptyEntries);
+
+            if (updateArguments.Length < MaximumCommandParts
+                || !int.TryParse(updateArguments[TaskIndexPartIndex], out int taskIndex))
+            {
+                Console.WriteLine("Формат команды: update <idx> \"new_text\"");
+                return;
+            }
+
+            if (!IsValidTaskIndex(todos, taskIndex))
+            {
+                Console.WriteLine("Задача с таким индексом не найдена.");
+                return;
+            }
+
+            if (!TryExtractQuotedTask(updateArguments[TaskTextPartIndex], out string updatedTask)
+                || string.IsNullOrWhiteSpace(updatedTask))
+            {
+                Console.WriteLine("Формат команды: update <idx> \"new_text\"");
+                return;
+            }
+
+            todos[taskIndex] = updatedTask;
+            dates[taskIndex] = DateTime.Now;
+            Console.WriteLine("Задача обновлена.");
+        }
+
+        private static bool TryGetTaskIndexArgument(string[] commandParts, string commandName, out int taskIndex)
+        {
+            taskIndex = NotFoundIndex;
+            if (commandParts.Length <= TaskArgumentPartIndex
+                || !int.TryParse(commandParts[TaskArgumentPartIndex], out taskIndex))
+            {
+                Console.WriteLine($"Формат команды: {commandName} <idx>");
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool IsValidTaskIndex(string[] todos, int taskIndex)
+        {
+            return taskIndex >= FirstArrayIndex
+                && taskIndex < todos.Length
+                && !string.IsNullOrEmpty(todos[taskIndex]);
         }
 
         private static int FindEmptyTodoIndex(string[] todos)
