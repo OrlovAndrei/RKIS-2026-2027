@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 
 namespace TodoListApp
 {
@@ -6,15 +7,18 @@ namespace TodoListApp
     {
         private const int InitialTodoCapacity = 2;
         private const int TodoCapacityGrowthFactor = 2;
+        private const int FirstArrayIndex = 0;
         private const int MaximumCommandParts = 2;
         private const int CommandNamePartIndex = 0;
         private const int TaskArgumentPartIndex = 1;
         private const int QuoteLength = 1;
         private const int MinimumQuotedTaskLength = QuoteLength * 2;
         private const int NotFoundIndex = -1;
-        private const int FirstTaskNumber = 1;
         private const char CommandSeparator = ' ';
         private const char QuoteCharacter = '"';
+        private const string CompletedStatusText = "сделано";
+        private const string PendingStatusText = "не сделано";
+        private const string DateDisplayFormat = "yyyy-MM-dd HH:mm:ss";
         private const string MissingBirthYearDefault = "0";
         private const string HelpCommand = "help";
         private const string ProfileCommand = "profile";
@@ -114,7 +118,7 @@ namespace TodoListApp
                     AddTodo(ref todos, ref statuses, ref dates, commandParts);
                     return true;
                 case ViewCommand:
-                    ShowTodos(todos);
+                    ShowTodos(todos, statuses, dates);
                     return true;
                 case ExitCommand:
                     return HandleExitCommand();
@@ -195,7 +199,7 @@ namespace TodoListApp
 
         private static int FindEmptyTodoIndex(string[] todos)
         {
-            for (int index = 0; index < todos.Length; index++)
+            for (int index = FirstArrayIndex; index < todos.Length; index++)
             {
                 if (string.IsNullOrEmpty(todos[index]))
                 {
@@ -213,7 +217,7 @@ namespace TodoListApp
             bool[] expandedStatuses = new bool[expandedCapacity];
             DateTime[] expandedDates = new DateTime[expandedCapacity];
 
-            for (int index = 0; index < todos.Length; index++)
+            for (int index = FirstArrayIndex; index < todos.Length; index++)
             {
                 expandedTodos[index] = todos[index];
                 expandedStatuses[index] = statuses[index];
@@ -225,18 +229,21 @@ namespace TodoListApp
             dates = expandedDates;
         }
 
-        private static void ShowTodos(string[] todos)
+        private static void ShowTodos(string[] todos, bool[] statuses, DateTime[] dates)
         {
-            int taskNumber = FirstTaskNumber;
-            foreach (string todo in todos)
+            bool hasTodos = false;
+            for (int index = FirstArrayIndex; index < todos.Length; index++)
             {
-                if (!string.IsNullOrEmpty(todo))
+                if (!string.IsNullOrEmpty(todos[index]))
                 {
-                    Console.WriteLine($"{taskNumber++}. {todo}");
+                    string statusText = statuses[index] ? CompletedStatusText : PendingStatusText;
+                    string formattedDate = dates[index].ToString(DateDisplayFormat, CultureInfo.InvariantCulture);
+                    Console.WriteLine($"{index} {todos[index]} {statusText} {formattedDate}");
+                    hasTodos = true;
                 }
             }
 
-            if (taskNumber == FirstTaskNumber)
+            if (!hasTodos)
             {
                 Console.WriteLine("Задач пока нет.");
             }
