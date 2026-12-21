@@ -1,105 +1,98 @@
 using System;
-using System.Collections.Generic;
 
-// Список задач на основе обычного массива, который сам увеличивается при переполнении
+// Хранит задачи и отвечает за добавление, удаление, поиск и вывод.
 public class TodoList
 {
-    private TodoItem[] items = new TodoItem[2];
-    private int count = 0;
+    private const int InitialSize = 2;
+    private const int GrowthFactor = 2;
 
-    // Сколько задач сейчас в списке (а не размер массива)
-    public int Count
+    private TodoItem?[] _items;
+    private int _count;
+
+    // Даём FileManager прочитать количество, не открывая приватный массив.
+    public int Count => _count;
+
+    public TodoList()
     {
-        get { return count; }
+        _items = new TodoItem?[InitialSize];
+        _count = 0;
     }
 
-    // Добавляет задачу; если массив заполнен — увеличивает его
     public void Add(TodoItem item)
     {
-        if (count == items.Length)
-        {
-            items = IncreaseArray(items, item);
-        }
+        if (item == null)
+            throw new ArgumentNullException(nameof(item));
+
+        if (_count == _items.Length)
+            _items = IncreaseArray(_items, item);
         else
-        {
-            items[count] = item;
-        }
+            _items[_count] = item;
 
-        count++;
+        _count++;
     }
 
-    // Удаляет задачу по индексу (с 0), сдвигая остальные влево
-    public void Delete(int index)
+    // Этот метод доступен только внутри TodoList.
+    private TodoItem?[] IncreaseArray(TodoItem?[] items, TodoItem item)
     {
-        if (index < 0 || index >= count)
-            throw new ArgumentOutOfRangeException(nameof(index));
+        TodoItem?[] newItems = new TodoItem?[items.Length * GrowthFactor];
+        for (int i = 0; i < _count; i++)
+            newItems[i] = items[i];
 
-        for (int i = index; i < count - 1; i++)
-            items[i] = items[i + 1];
-
-        items[count - 1] = null!;
-        count--;
+        newItems[_count] = item;
+        return newItems;
     }
 
-    // Возвращает задачу по индексу (с 0)
-    public TodoItem GetItem(int index)
+    // Внутри программы индекс начинается с нуля.
+    public TodoItem? GetItem(int index)
     {
-        if (index < 0 || index >= count)
-            throw new ArgumentOutOfRangeException(nameof(index));
-
-        return items[index];
+        if (index < 0 || index >= _count)
+            return null;
+        return _items[index];
     }
 
-    // Выводит задачи таблицей; колонки зависят от флагов (колонка "Задача" есть всегда)
+    public bool Delete(int index)
+    {
+        if (GetItem(index) == null)
+            return false;
+
+        for (int i = index; i < _count - 1; i++)
+            _items[i] = _items[i + 1];
+
+        _count--;
+        _items[_count] = null;
+        return true;
+    }
+
     public void View(bool showIndex, bool showDone, bool showDate)
     {
-        if (count == 0)
+        if (_count == 0)
         {
-            Console.WriteLine("Список задач пуст.");
+            Console.WriteLine("Список задач пуст");
             return;
         }
 
-        const int indexWidth = 4;
-        const int textWidth = 30;   // длина обрезанного текста задачи
-        const int statusWidth = 12; // длина "Не выполнено"
-        const int dateWidth = 19;   // длина "dd.MM.yyyy HH:mm:ss"
+        string header = "";
+        if (showIndex)
+            header += "№".PadRight(3) + " | ";
+        header += "Текст задачи".PadRight(33);
+        if (showDone)
+            header += " | " + "Статус".PadRight(12);
+        if (showDate)
+            header += " | Дата изменения";
 
-        // Заголовок
-        List<string> header = new List<string>();
-        if (showIndex) header.Add("№".PadRight(indexWidth));
-        header.Add("Задача".PadRight(textWidth));
-        if (showDone) header.Add("Статус".PadRight(statusWidth));
-        if (showDate) header.Add("Дата".PadRight(dateWidth));
+        Console.WriteLine(header);
+        Console.WriteLine(new string('-', header.Length));
 
-        string headerLine = string.Join(" | ", header);
-        Console.WriteLine(headerLine);
-        Console.WriteLine(new string('-', headerLine.Length));
-
-        // Строки
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < _count; i++)
         {
-            TodoItem item = items[i];
-            List<string> row = new List<string>();
+            TodoItem? item = _items[i];
+            if (item == null) continue;
 
-            if (showIndex) row.Add((i + 1).ToString().PadRight(indexWidth));
-            row.Add(item.GetShortText().PadRight(textWidth));
-            if (showDone) row.Add(item.GetStatusText().PadRight(statusWidth));
-            if (showDate) row.Add(item.GetDateText().PadRight(dateWidth));
-
-            Console.WriteLine(string.Join(" | ", row));
+            string row = showIndex ? (i + 1).ToString().PadRight(3) + " | " : "";
+            row += showDone && showDate
+                ? item.GetShortInfo()
+                : item.GetShortInfo(showDone, showDate);
+            Console.WriteLine(row);
         }
-    }
-
-    // Создаёт массив вдвое больше, копирует в него задачи и кладёт новую задачу следом.
-    // Возвращает новый массив. Используется только внутри класса.
-    private TodoItem[] IncreaseArray(TodoItem[] items, TodoItem item)
-    {
-        TodoItem[] bigger = new TodoItem[items.Length * 2];
-
-        for (int i = 0; i < items.Length; i++)
-            bigger[i] = items[i];
-
-        bigger[items.Length] = item;
-        return bigger;
     }
 }
