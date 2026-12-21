@@ -10,7 +10,7 @@ public sealed class HelpCommand : ICommand
         Console.WriteLine("add --multiline      — добавить многострочную задачу (конец: !end)");
         Console.WriteLine("view [-i] [-s] [-d]  — показать задачи с выбранными столбцами");
         Console.WriteLine("read <индекс>        — показать задачу полностью");
-        Console.WriteLine("done <индекс>        — отметить задачу выполненной");
+        Console.WriteLine("status <индекс> <статус> — изменить статус задачи");
         Console.WriteLine("delete <индекс>      — удалить задачу");
         Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
         Console.WriteLine("exit                 — завершить работу");

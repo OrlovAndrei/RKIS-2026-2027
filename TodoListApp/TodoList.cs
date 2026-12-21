@@ -1,44 +1,37 @@
+using System.Collections;
 using System.Text;
 
 namespace TodoListApp;
 
-public sealed class TodoList
+public sealed class TodoList : IEnumerable<TodoItem>
 {
-    private TodoItem?[] _items = new TodoItem?[2];
+    private readonly List<TodoItem> _items = new();
 
-    public int Count { get; private set; }
+    public int Count => _items.Count;
+
+    public TodoItem this[int index] => _items[index];
 
     public void Add(TodoItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        if (Count == _items.Length)
-            IncreaseArray();
-
-        _items[Count] = item;
-        Count++;
+        _items.Add(item);
     }
 
-    public TodoItem GetItem(int index)
-    {
-        if (index < 0 || index >= Count)
-            throw new ArgumentOutOfRangeException(nameof(index));
-
-        return _items[index]!;
-    }
+    public TodoItem GetItem(int index) => this[index];
 
     public void Delete(int index)
     {
-        GetItem(index);
-        for (int i = index; i < Count - 1; i++)
-            _items[i] = _items[i + 1];
-
-        Count--;
-        _items[Count] = null;
+        _items.RemoveAt(index);
     }
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public void SetStatus(int index, TodoStatus status)
     {
-        if (Count == 0)
+        this[index].SetStatus(status);
+    }
+
+    public void View(bool showIndex, bool showStatus, bool showDate)
+    {
+        if (_items.Count == 0)
         {
             Console.WriteLine("Список задач пуст.");
             return;
@@ -48,21 +41,21 @@ public sealed class TodoList
         if (showIndex)
             headers.Add("Индекс");
         headers.Add("Текст задачи");
-        if (showDone)
+        if (showStatus)
             headers.Add("Статус");
         if (showDate)
             headers.Add("Дата изменения");
 
         List<string[]> rows = new();
-        for (int i = 0; i < Count; i++)
+        for (int i = 0; i < _items.Count; i++)
         {
-            TodoItem item = GetItem(i);
+            TodoItem item = _items[i];
             List<string> row = new();
             if (showIndex)
                 row.Add(i.ToString());
             row.Add(GetTextPreview(item.Text));
-            if (showDone)
-                row.Add(item.IsDone ? "сделано" : "не сделано");
+            if (showStatus)
+                row.Add(item.Status.ToString());
             if (showDate)
                 row.Add(item.LastUpdate.ToString("dd.MM.yyyy HH:mm"));
             rows.Add(row.ToArray());
@@ -86,15 +79,13 @@ public sealed class TodoList
         Console.WriteLine(BuildTableBorder(widths));
     }
 
-    private void IncreaseArray()
+    public IEnumerator<TodoItem> GetEnumerator()
     {
-        int newLength = Math.Max(1, _items.Length * 2);
-        TodoItem?[] largerItems = new TodoItem?[newLength];
-        for (int i = 0; i < Count; i++)
-            largerItems[i] = _items[i];
-
-        _items = largerItems;
+        foreach (TodoItem item in _items)
+            yield return item;
     }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private static string GetTextPreview(string text)
     {

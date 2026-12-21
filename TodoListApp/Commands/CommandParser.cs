@@ -39,11 +39,11 @@ public static class CommandParser
                     return new ReadCommand(todoList, readIndex);
 
                 return new MessageCommand(readError);
-            case "done":
-                if (TryGetIndex(input, todoList, out int doneIndex, out string doneError))
-                    return new DoneCommand(todoList, doneIndex);
+            case "status":
+                if (TryGetIndexAndStatus(input, todoList, out int statusIndex, out TodoStatus status, out string statusError))
+                    return new StatusCommand(todoList, statusIndex, status);
 
-                return new MessageCommand(doneError);
+                return new MessageCommand(statusError);
             case "delete":
                 if (TryGetIndex(input, todoList, out int deleteIndex, out string deleteError))
                     return new DeleteCommand(todoList, deleteIndex);
@@ -188,6 +188,56 @@ public static class CommandParser
         index = -1;
         error = "Формат команды: update <индекс> \"новый текст\".";
         return false;
+    }
+
+    private static bool TryGetIndexAndStatus(
+        string input,
+        TodoList todoList,
+        out int index,
+        out TodoStatus status,
+        out string error)
+    {
+        string[] parts = input.Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 3 &&
+            int.TryParse(parts[1], out index) &&
+            index >= 0 &&
+            index < todoList.Count &&
+            TryParseTodoStatus(parts[2], out status))
+        {
+            error = string.Empty;
+            return true;
+        }
+
+        index = -1;
+        status = default;
+        error = "Формат команды: status <индекс> <NotStarted|InProgress|Completed|Postponed|Failed>.";
+        return false;
+    }
+
+    private static bool TryParseTodoStatus(string value, out TodoStatus status)
+    {
+        string compactValue = value.Replace("-", string.Empty, StringComparison.Ordinal)
+            .Replace("_", string.Empty, StringComparison.Ordinal)
+            .ToLowerInvariant();
+
+        string enumName = compactValue switch
+        {
+            "notstarted" => nameof(TodoStatus.NotStarted),
+            "inprogress" => nameof(TodoStatus.InProgress),
+            "completed" => nameof(TodoStatus.Completed),
+            "postponed" => nameof(TodoStatus.Postponed),
+            "failed" => nameof(TodoStatus.Failed),
+            _ => string.Empty
+        };
+
+        if (enumName.Length == 0)
+        {
+            status = default;
+            return false;
+        }
+
+        status = Enum.Parse<TodoStatus>(enumName, true);
+        return true;
     }
 
     private static bool TryReadQuotedText(string input, out string text)

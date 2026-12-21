@@ -3,28 +3,33 @@ namespace TodoListApp;
 public sealed class TodoItem
 {
     public TodoItem(string text)
+        : this(text, TodoStatus.NotStarted, DateTime.Now)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(text);
-        Text = text;
-        LastUpdate = DateTime.Now;
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate)
-        : this(text)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
-        IsDone = isDone;
+        ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
+
+        Text = text;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
     public string Text { get; private set; }
 
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
 
     public DateTime LastUpdate { get; private set; }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        if (!Enum.IsDefined(status))
+            throw new ArgumentOutOfRangeException(nameof(status));
+
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
@@ -37,14 +42,12 @@ public sealed class TodoItem
 
     public string GetShortInfo()
     {
-        string status = IsDone ? "сделано" : "не сделано";
-        return $"{GetTextPreview()} | {status} | {LastUpdate:dd.MM.yyyy HH:mm}";
+        return $"{GetTextPreview()} | {Status} | {LastUpdate:dd.MM.yyyy HH:mm}";
     }
 
     public string GetFullInfo()
     {
-        string status = IsDone ? "сделано" : "не сделано";
-        return $"Текст: {Text}{Environment.NewLine}Статус: {status}{Environment.NewLine}Дата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
+        return $"Текст: {Text}{Environment.NewLine}Статус: {Status}{Environment.NewLine}Дата изменения: {LastUpdate:dd.MM.yyyy HH:mm}";
     }
 
     private string GetTextPreview()

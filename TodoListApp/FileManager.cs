@@ -59,12 +59,13 @@ public static class FileManager
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         EnsureParentDirectory(filePath);
 
-        List<string> lines = new() { "Index;Text;IsDone;LastUpdate" };
-        for (int i = 0; i < todos.Count; i++)
+        List<string> lines = new() { "Index;Text;Status;LastUpdate" };
+        int index = 0;
+        foreach (TodoItem item in todos)
         {
-            TodoItem item = todos.GetItem(i);
             string lastUpdate = item.LastUpdate.ToString("O", CultureInfo.InvariantCulture);
-            lines.Add($"{i};{EscapeCsv(item.Text)};{item.IsDone};{lastUpdate}");
+            lines.Add($"{index};{EscapeCsv(item.Text)};{item.Status};{lastUpdate}");
+            index++;
         }
 
         File.WriteAllLines(filePath, lines, new UTF8Encoding(false));
@@ -81,7 +82,9 @@ public static class FileManager
         if (lines.Length == 0)
             return todos;
 
-        int firstDataLine = lines[0] == "Index;Text;IsDone;LastUpdate" ? 1 : 0;
+        bool isLegacyFormat = lines[0] == "Index;Text;IsDone;LastUpdate";
+        bool hasStatusHeader = lines[0] == "Index;Text;Status;LastUpdate";
+        int firstDataLine = isLegacyFormat || hasStatusHeader ? 1 : 0;
         int expectedIndex = 0;
         for (int lineNumber = firstDataLine; lineNumber < lines.Length; lineNumber++)
         {
@@ -92,7 +95,6 @@ public static class FileManager
             if (fields.Count != 4 ||
                 !int.TryParse(fields[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int index) ||
                 index != expectedIndex ||
-                !bool.TryParse(fields[2], out bool isDone) ||
                 !DateTime.TryParseExact(
                     fields[3],
                     "O",
@@ -103,8 +105,31 @@ public static class FileManager
                 throw new InvalidDataException($"Некорректная запись задач в строке {lineNumber + 1}.");
             }
 
+            TodoStatus status;
+            if (isLegacyFormat)
+            {
+                if (!bool.TryParse(fields[2], out bool isDone))
+                    throw new InvalidDataException($"Некорректный статус задачи в строке {lineNumber + 1}.");
+
+                status = isDone ? TodoStatus.Completed : TodoStatus.NotStarted;
+            }
+            else
+            {
+                try
+                {
+                    status = Enum.Parse<TodoStatus>(fields[2], true);
+                }
+                catch (ArgumentException exception)
+                {
+                    throw new InvalidDataException($"Некорректный статус задачи в строке {lineNumber + 1}.", exception);
+                }
+
+                if (!Enum.IsDefined(status))
+                    throw new InvalidDataException($"Некорректный статус задачи в строке {lineNumber + 1}.");
+            }
+
             string text = fields[1].Replace("\\n", "\n", StringComparison.Ordinal);
-            todos.Add(new TodoItem(text, isDone, lastUpdate));
+            todos.Add(new TodoItem(text, status, lastUpdate));
             expectedIndex++;
         }
 
