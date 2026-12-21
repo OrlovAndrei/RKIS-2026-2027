@@ -3,3 +3,5 @@ ToDoListApp/obj/
 .vscode/
 **/obj/
 **/bin/
+
+TodoListApp/data/
