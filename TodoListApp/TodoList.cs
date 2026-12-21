@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // Список задач на основе обычного массива, который сам увеличивается при переполнении
-class TodoList
+public class TodoList
 {
     private TodoItem[] items = new TodoItem[2];
     private int count = 0;

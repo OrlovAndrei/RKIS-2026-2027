@@ -36,8 +36,16 @@ class Program
         while (true)
         {
             Console.Write("Введите свой год рождения: ");
-            string input = Console.ReadLine() ?? "";
-            if (int.TryParse(input, out result) && result > 1900 && result <= year)
+            string? input = Console.ReadLine();
+
+            // null — поток ввода закончился; без этой проверки цикл повторялся бы бесконечно
+            if (input == null)
+            {
+                Console.WriteLine("Ввод прерван, завершение работы программы");
+                Environment.Exit(0);
+            }
+
+            if (int.TryParse(input, out result) && result >= 1900 && result <= year)
                 return result;
             Console.WriteLine($"Ошибка: введите корректный год рождения (от 1900 до {year}).");
         }
@@ -50,8 +58,17 @@ class Program
         while (running)
         {
             Console.Write("Введите команду: ");
-            // ReadLine может вернуть null (например, конец ввода) — подставляем пустую строку
-            string userInput = (Console.ReadLine() ?? "").Trim();
+            string? rawInput = Console.ReadLine();
+
+            // null — поток ввода закончился (Ctrl+D / Ctrl+Z, перенаправленный ввод).
+            // Раньше null превращался в "" и цикл крутился бесконечно, печатая "Неизвестная команда".
+            if (rawInput == null)
+            {
+                Console.WriteLine("Ввод прерван, завершение работы программы");
+                break;
+            }
+
+            string userInput = rawInput.Trim();
 
             switch (userInput)
             {
@@ -94,6 +111,15 @@ class Program
 
                 case string s when s.StartsWith("read "):
                     ReadTask(s.Substring(5).Trim());
+                    break;
+
+                // Команды, которым нужны аргументы, но они не указаны
+                case "add":
+                case "done":
+                case "delete":
+                case "update":
+                case "read":
+                    Console.WriteLine($"Ошибка: у команды {userInput} не указаны аргументы. Введите help для примеров.");
                     break;
 
                 default:
@@ -143,6 +169,12 @@ class Program
         // Обычный режим: текст задачи обязан быть в кавычках
         if (TryUnquote(raw, out string task))
         {
+            if (string.IsNullOrWhiteSpace(task))
+            {
+                Console.WriteLine("Ошибка: задача пуста, ничего не добавлено.");
+                return;
+            }
+
             SaveTask(task);
         }
         else
@@ -187,13 +219,16 @@ class Program
             lines.Add(line);
         }
 
-        if (lines.Count == 0)
+        string fullText = string.Join("\n", lines);
+
+        // Проверяем текст целиком: одни пустые строки — тоже пустая задача
+        if (string.IsNullOrWhiteSpace(fullText))
         {
             Console.WriteLine("Ошибка: задача пуста, ничего не добавлено.");
             return;
         }
 
-        SaveTask(string.Join("\n", lines));
+        SaveTask(fullText);
     }
 
     // add: создаём объект TodoItem и добавляем его в TodoList
@@ -351,6 +386,12 @@ class Program
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(newText))
+        {
+            Console.WriteLine("Ошибка: новый текст задачи не может быть пустым.");
+            return;
+        }
+
         todoList.GetItem(index).UpdateText(newText);
     }
 
@@ -364,7 +405,10 @@ class Program
         }
 
         index = -1;
-        Console.WriteLine($"Ошибка: введите номер задачи от 1 до {todoList.Count}.");
+        if (todoList.Count == 0)
+            Console.WriteLine("Ошибка: список задач пуст.");
+        else
+            Console.WriteLine($"Ошибка: введите номер задачи от 1 до {todoList.Count}.");
         return false;
     }
 }

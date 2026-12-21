@@ -1,5 +1,5 @@
 // Общий интерфейс всех команд
-interface ICommand
+public interface ICommand
 {
     void Execute();
 }

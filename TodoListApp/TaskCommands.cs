@@ -7,12 +7,14 @@ public class ReadCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index - 1);
-        if (item == null)
+        // TodoList.GetItem бросает исключение при неверном индексе, поэтому проверяем диапазон заранее
+        if (Index < 1 || Index > TodoList.Count)
         {
             Console.WriteLine("Задачи с таким номером нет");
             return;
         }
+
+        TodoItem item = TodoList.GetItem(Index - 1);
         Console.WriteLine("Задача №" + Index);
         Console.WriteLine(item.GetFullInfo());
     }
@@ -25,13 +27,13 @@ public class DoneCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index - 1);
-        if (item == null)
+        if (Index < 1 || Index > TodoList.Count)
         {
             Console.WriteLine("Задачи с таким номером нет");
             return;
         }
-        item.MarkDone();
+
+        TodoList.GetItem(Index - 1).MarkDone();
         Console.WriteLine("Задача выполнена");
     }
 }
@@ -43,10 +45,15 @@ public class DeleteCommand : ICommand
 
     public void Execute()
     {
-        if (TodoList.Delete(Index - 1))
-            Console.WriteLine("Задача удалена");
-        else
+        // TodoList.Delete возвращает void (и бросает исключение при неверном индексе), а не bool
+        if (Index < 1 || Index > TodoList.Count)
+        {
             Console.WriteLine("Задачи с таким номером нет");
+            return;
+        }
+
+        TodoList.Delete(Index - 1);
+        Console.WriteLine("Задача удалена");
     }
 }
 
@@ -58,13 +65,19 @@ public class UpdateCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index - 1);
-        if (item == null)
+        if (Index < 1 || Index > TodoList.Count)
         {
             Console.WriteLine("Задачи с таким номером нет");
             return;
         }
-        item.UpdateText(Text);
+
+        if (string.IsNullOrWhiteSpace(Text))
+        {
+            Console.WriteLine("Текст задачи не может быть пустым");
+            return;
+        }
+
+        TodoList.GetItem(Index - 1).UpdateText(Text);
         Console.WriteLine("Задача изменена");
     }
 }

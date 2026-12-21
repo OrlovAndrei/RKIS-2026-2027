@@ -11,6 +11,12 @@ public class AddCommand : ICommand
     {
         if (!Multiline)
         {
+            if (string.IsNullOrWhiteSpace(Text))
+            {
+                Console.WriteLine("Нельзя добавить пустую задачу");
+                return;
+            }
+
             TodoList.Add(new TodoItem(Text));
             Console.WriteLine("Задача добавлена");
             return;
