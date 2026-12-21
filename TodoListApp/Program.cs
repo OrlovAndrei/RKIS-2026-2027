@@ -1,7 +1,6 @@
 using System.Text;
 
 const int InitialCapacity = 2;
-const string DateFormat = "dd.MM.yyyy HH:mm:ss";
 
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
@@ -56,7 +55,7 @@ while (true)
             AddTask(argument);
             break;
         case "view":
-            ShowTasks();
+            ShowTasks(argument);
             break;
         case "done":
             MarkDone(argument);
@@ -93,7 +92,7 @@ static void PrintHelp()
     Console.WriteLine("help — показать команды");
     Console.WriteLine("profile — показать профиль");
     Console.WriteLine("add \"текст\" | add --multiline (-m) — добавить задачу");
-    Console.WriteLine("view — показать задачи");
+    Console.WriteLine("view [-isda] — показать задачи с индексом, статусом, датой или всеми полями");
     Console.WriteLine("done <индекс> — отметить задачу сделанной");
     Console.WriteLine("delete <индекс> — удалить задачу");
     Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
@@ -152,18 +151,53 @@ static string? ReadMultiline()
     }
 }
 
-void ShowTasks()
+void ShowTasks(string argument)
 {
+    bool showIndex = false;
+    bool showStatus = false;
+    bool showDate = false;
+    string[] flags = argument.ToLowerInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    foreach (string flag in flags)
+    {
+        string options = flag switch
+        {
+            "--index" => "i",
+            "--status" => "s",
+            "--update-date" => "d",
+            "--all" => "a",
+            _ when flag.Length > 1 && flag[0] == '-' => flag[1..],
+            _ => "?"
+        };
+
+        foreach (char option in options)
+        {
+            switch (option)
+            {
+                case 'i': showIndex = true; break;
+                case 's': showStatus = true; break;
+                case 'd': showDate = true; break;
+                case 'a': showIndex = showStatus = showDate = true; break;
+                default:
+                    Console.WriteLine($"Неизвестный флаг команды view: {flag}");
+                    return;
+            }
+        }
+    }
+
     if (taskCount == 0)
     {
         Console.WriteLine("Список задач пуст.");
         return;
     }
 
+    TaskTable.PrintRow("Задача", showIndex ? "Индекс" : null, showStatus ? "Статус" : null, showDate ? "Дата изменения" : null);
     for (int index = 0; index < taskCount; index++)
     {
-        string status = statuses[index] ? "сделано" : "не сделано";
-        Console.WriteLine($"{index} {todos[index]} {status} {dates[index].ToString(DateFormat)}");
+        TaskTable.PrintRow(
+            TaskTable.Preview(todos[index] ?? ""),
+            showIndex ? index.ToString() : null,
+            showStatus ? (statuses[index] ? "выполнена" : "не выполнена") : null,
+            showDate ? dates[index].ToString(TaskTable.DateFormat) : null);
     }
 }
 
