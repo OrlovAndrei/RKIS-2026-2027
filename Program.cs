@@ -6,7 +6,7 @@ namespace TodoListApp
     {
         static void Main(string[] args)
         {
-            string[] todos = new string[10];
+            string[] todos = new string[2];
 
             Console.WriteLine("Практическую работу выполнили: Нефедьев и Калиновский");
 Console.WriteLine();
@@ -88,8 +88,14 @@ while (true)
 
             if (emptyIndex == -1)
             {
-                Console.WriteLine("Список задач заполнен.");
-                break;
+                string[] expandedTodos = new string[todos.Length * 2];
+                for (int i = 0; i < todos.Length; i++)
+                {
+                    expandedTodos[i] = todos[i];
+                }
+
+                todos = expandedTodos;
+                emptyIndex = todos.Length / 2;
             }
 
             todos[emptyIndex] = task;
