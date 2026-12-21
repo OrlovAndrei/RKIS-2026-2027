@@ -29,7 +29,10 @@ namespace TodoListApp
 
             UserProfile userProfile = ReadUserProfile();
             PrintUserAddedMessage(userProfile);
-            RunCommandLoop(new string[InitialTodoCapacity], userProfile);
+            string[] todos = new string[InitialTodoCapacity];
+            bool[] statuses = new bool[InitialTodoCapacity];
+            DateTime[] dates = new DateTime[InitialTodoCapacity];
+            RunCommandLoop(todos, statuses, dates, userProfile);
         }
 
         private static UserProfile ReadUserProfile()
@@ -54,7 +57,11 @@ namespace TodoListApp
             Console.WriteLine($"Добавлен пользователь {userProfile.FirstName} {userProfile.LastName}, возраст {age}");
         }
 
-        private static void RunCommandLoop(string[] todos, UserProfile userProfile)
+        private static void RunCommandLoop(
+            string[] todos,
+            bool[] statuses,
+            DateTime[] dates,
+            UserProfile userProfile)
         {
             while (true)
             {
@@ -71,7 +78,7 @@ namespace TodoListApp
                     continue;
                 }
 
-                if (!ProcessCommand(commandParts, ref todos, userProfile))
+                if (!ProcessCommand(commandParts, ref todos, ref statuses, ref dates, userProfile))
                 {
                     return;
                 }
@@ -86,7 +93,12 @@ namespace TodoListApp
                 StringSplitOptions.RemoveEmptyEntries);
         }
 
-        private static bool ProcessCommand(string[] commandParts, ref string[] todos, UserProfile userProfile)
+        private static bool ProcessCommand(
+            string[] commandParts,
+            ref string[] todos,
+            ref bool[] statuses,
+            ref DateTime[] dates,
+            UserProfile userProfile)
         {
             string commandName = commandParts[CommandNamePartIndex].ToLowerInvariant();
 
@@ -99,7 +111,7 @@ namespace TodoListApp
                     ShowProfile(userProfile);
                     return true;
                 case AddCommand:
-                    AddTodo(ref todos, commandParts);
+                    AddTodo(ref todos, ref statuses, ref dates, commandParts);
                     return true;
                 case ViewCommand:
                     ShowTodos(todos);
@@ -127,7 +139,11 @@ namespace TodoListApp
             Console.WriteLine($"{userProfile.FirstName} {userProfile.LastName}, {userProfile.BirthYear}");
         }
 
-        private static void AddTodo(ref string[] todos, string[] commandParts)
+        private static void AddTodo(
+            ref string[] todos,
+            ref bool[] statuses,
+            ref DateTime[] dates,
+            string[] commandParts)
         {
             if (!TryExtractTask(commandParts, out string task))
             {
@@ -145,11 +161,13 @@ namespace TodoListApp
             if (emptyIndex == NotFoundIndex)
             {
                 int previousCapacity = todos.Length;
-                todos = ExpandTodoArray(todos);
+                ExpandTodoArrays(ref todos, ref statuses, ref dates);
                 emptyIndex = previousCapacity;
             }
 
             todos[emptyIndex] = task;
+            statuses[emptyIndex] = false;
+            dates[emptyIndex] = DateTime.Now;
             Console.WriteLine("Задача добавлена.");
         }
 
@@ -188,15 +206,23 @@ namespace TodoListApp
             return NotFoundIndex;
         }
 
-        private static string[] ExpandTodoArray(string[] todos)
+        private static void ExpandTodoArrays(ref string[] todos, ref bool[] statuses, ref DateTime[] dates)
         {
-            string[] expandedTodos = new string[todos.Length * TodoCapacityGrowthFactor];
+            int expandedCapacity = todos.Length * TodoCapacityGrowthFactor;
+            string[] expandedTodos = new string[expandedCapacity];
+            bool[] expandedStatuses = new bool[expandedCapacity];
+            DateTime[] expandedDates = new DateTime[expandedCapacity];
+
             for (int index = 0; index < todos.Length; index++)
             {
                 expandedTodos[index] = todos[index];
+                expandedStatuses[index] = statuses[index];
+                expandedDates[index] = dates[index];
             }
 
-            return expandedTodos;
+            todos = expandedTodos;
+            statuses = expandedStatuses;
+            dates = expandedDates;
         }
 
         private static void ShowTodos(string[] todos)
