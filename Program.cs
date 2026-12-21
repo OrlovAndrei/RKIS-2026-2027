@@ -4,105 +4,204 @@ namespace TodoListApp
 {
     class Program
     {
-        static void Main(string[] args)
+        private const int InitialTodoCapacity = 2;
+        private const int TodoCapacityGrowthFactor = 2;
+        private const int MaximumCommandParts = 2;
+        private const int CommandNamePartIndex = 0;
+        private const int TaskArgumentPartIndex = 1;
+        private const int QuoteLength = 1;
+        private const int MinimumQuotedTaskLength = QuoteLength * 2;
+        private const int NotFoundIndex = -1;
+        private const int FirstTaskNumber = 1;
+        private const char CommandSeparator = ' ';
+        private const char QuoteCharacter = '"';
+        private const string MissingBirthYearDefault = "0";
+        private const string HelpCommand = "help";
+        private const string ProfileCommand = "profile";
+        private const string AddCommand = "add";
+        private const string ViewCommand = "view";
+        private const string ExitCommand = "exit";
+
+        static void Main()
         {
-            string[] todos = new string[2];
-
             Console.WriteLine("Практическую работу выполнили: Нефедьев и Калиновский");
-Console.WriteLine();
+            Console.WriteLine();
 
-Console.Write("Введите имя: ");
-string firstName = Console.ReadLine();
+            UserProfile userProfile = ReadUserProfile();
+            PrintUserAddedMessage(userProfile);
+            RunCommandLoop(new string[InitialTodoCapacity], userProfile);
+        }
 
-Console.Write("Введите фамилию: ");
-string lastName = Console.ReadLine();
+        private static UserProfile ReadUserProfile()
+        {
+            string firstName = ReadInput("Введите имя: ");
+            string lastName = ReadInput("Введите фамилию: ");
+            string birthYearInput = ReadInput("Введите год рождения: ");
+            int birthYear = int.Parse(birthYearInput ?? MissingBirthYearDefault);
 
-Console.Write("Введите год рождения: ");
-string birthYearInput = Console.ReadLine();
+            return new UserProfile(firstName, lastName, birthYear);
+        }
 
-int birthYear = int.Parse(birthYearInput ?? "0");
-int currentYear = DateTime.Now.Year;
-int age = currentYear - birthYear;
+        private static string ReadInput(string prompt)
+        {
+            Console.Write(prompt);
+            return Console.ReadLine();
+        }
 
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст {age}");
+        private static void PrintUserAddedMessage(UserProfile userProfile)
+        {
+            int age = DateTime.Now.Year - userProfile.BirthYear;
+            Console.WriteLine($"Добавлен пользователь {userProfile.FirstName} {userProfile.LastName}, возраст {age}");
+        }
 
-while (true)
-{
-    Console.Write("Введите команду (exit для выхода): ");
-    string command = Console.ReadLine();
+        private static void RunCommandLoop(string[] todos, UserProfile userProfile)
+        {
+            while (true)
+            {
+                Console.Write("Введите команду (exit для выхода): ");
+                string input = Console.ReadLine();
+                if (input == null)
+                {
+                    return;
+                }
 
-    if (command == null)
-    {
-        break;
-    }
+                string[] commandParts = SplitCommand(input);
+                if (commandParts.Length == 0)
+                {
+                    continue;
+                }
 
-    string[] commandParts = command.Trim().Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
-    if (commandParts.Length == 0)
-    {
-        continue;
-    }
+                if (!ProcessCommand(commandParts, ref todos, userProfile))
+                {
+                    return;
+                }
+            }
+        }
 
-    switch (commandParts[0].ToLowerInvariant())
-    {
-        case "help":
+        private static string[] SplitCommand(string input)
+        {
+            return input.Trim().Split(
+                new[] { CommandSeparator },
+                MaximumCommandParts,
+                StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        private static bool ProcessCommand(string[] commandParts, ref string[] todos, UserProfile userProfile)
+        {
+            string commandName = commandParts[CommandNamePartIndex].ToLowerInvariant();
+
+            switch (commandName)
+            {
+                case HelpCommand:
+                    ShowHelp();
+                    return true;
+                case ProfileCommand:
+                    ShowProfile(userProfile);
+                    return true;
+                case AddCommand:
+                    AddTodo(ref todos, commandParts);
+                    return true;
+                case ViewCommand:
+                    ShowTodos(todos);
+                    return true;
+                case ExitCommand:
+                    return HandleExitCommand();
+                default:
+                    Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
+                    return true;
+            }
+        }
+
+        private static void ShowHelp()
+        {
             Console.WriteLine("Доступные команды:");
             Console.WriteLine("help — показать список команд");
             Console.WriteLine("profile — показать данные пользователя");
             Console.WriteLine("add \"текст задачи\" — добавить задачу");
             Console.WriteLine("view — показать все задачи");
             Console.WriteLine("exit — завершить программу");
-            break;
-        case "profile":
-            Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-            break;
-        case "add":
-            if (commandParts.Length < 2)
+        }
+
+        private static void ShowProfile(UserProfile userProfile)
+        {
+            Console.WriteLine($"{userProfile.FirstName} {userProfile.LastName}, {userProfile.BirthYear}");
+        }
+
+        private static void AddTodo(ref string[] todos, string[] commandParts)
+        {
+            if (!TryExtractTask(commandParts, out string task))
             {
                 Console.WriteLine("Формат команды: add \"текст задачи\"");
-                break;
+                return;
             }
 
-            string taskArgument = commandParts[1].Trim();
-            if (taskArgument.Length < 2 || taskArgument[0] != '"' || taskArgument[taskArgument.Length - 1] != '"')
-            {
-                Console.WriteLine("Формат команды: add \"текст задачи\"");
-                break;
-            }
-
-            string task = taskArgument.Substring(1, taskArgument.Length - 2);
             if (string.IsNullOrWhiteSpace(task))
             {
                 Console.WriteLine("Текст задачи не должен быть пустым.");
-                break;
+                return;
             }
 
-            int emptyIndex = -1;
-            for (int i = 0; i < todos.Length; i++)
+            int emptyIndex = FindEmptyTodoIndex(todos);
+            if (emptyIndex == NotFoundIndex)
             {
-                if (string.IsNullOrEmpty(todos[i]))
-                {
-                    emptyIndex = i;
-                    break;
-                }
-            }
-
-            if (emptyIndex == -1)
-            {
-                string[] expandedTodos = new string[todos.Length * 2];
-                for (int i = 0; i < todos.Length; i++)
-                {
-                    expandedTodos[i] = todos[i];
-                }
-
-                todos = expandedTodos;
-                emptyIndex = todos.Length / 2;
+                int previousCapacity = todos.Length;
+                todos = ExpandTodoArray(todos);
+                emptyIndex = previousCapacity;
             }
 
             todos[emptyIndex] = task;
             Console.WriteLine("Задача добавлена.");
-            break;
-        case "view":
-            int taskNumber = 1;
+        }
+
+        private static bool TryExtractTask(string[] commandParts, out string task)
+        {
+            task = string.Empty;
+            if (commandParts.Length <= TaskArgumentPartIndex)
+            {
+                return false;
+            }
+
+            string taskArgument = commandParts[TaskArgumentPartIndex].Trim();
+            if (taskArgument.Length < MinimumQuotedTaskLength
+                || taskArgument[0] != QuoteCharacter
+                || taskArgument[taskArgument.Length - QuoteLength] != QuoteCharacter)
+            {
+                return false;
+            }
+
+            task = taskArgument.Substring(
+                QuoteLength,
+                taskArgument.Length - MinimumQuotedTaskLength);
+            return true;
+        }
+
+        private static int FindEmptyTodoIndex(string[] todos)
+        {
+            for (int index = 0; index < todos.Length; index++)
+            {
+                if (string.IsNullOrEmpty(todos[index]))
+                {
+                    return index;
+                }
+            }
+
+            return NotFoundIndex;
+        }
+
+        private static string[] ExpandTodoArray(string[] todos)
+        {
+            string[] expandedTodos = new string[todos.Length * TodoCapacityGrowthFactor];
+            for (int index = 0; index < todos.Length; index++)
+            {
+                expandedTodos[index] = todos[index];
+            }
+
+            return expandedTodos;
+        }
+
+        private static void ShowTodos(string[] todos)
+        {
+            int taskNumber = FirstTaskNumber;
             foreach (string todo in todos)
             {
                 if (!string.IsNullOrEmpty(todo))
@@ -111,18 +210,29 @@ while (true)
                 }
             }
 
-            if (taskNumber == 1)
+            if (taskNumber == FirstTaskNumber)
             {
                 Console.WriteLine("Задач пока нет.");
             }
-            break;
-        case "exit":
-            return;
-        default:
-            Console.WriteLine("Неизвестная команда. Введите help для списка команд.");
-            break;
-    }
-}
+        }
+
+        private static bool HandleExitCommand()
+        {
+            return false;
+        }
+
+        private sealed class UserProfile
+        {
+            public string FirstName { get; private set; }
+            public string LastName { get; private set; }
+            public int BirthYear { get; private set; }
+
+            public UserProfile(string firstName, string lastName, int birthYear)
+            {
+                FirstName = firstName;
+                LastName = lastName;
+                BirthYear = birthYear;
+            }
         }
     }
 }
