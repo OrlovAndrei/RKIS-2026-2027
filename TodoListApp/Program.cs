@@ -1,7 +1,7 @@
 using TodoListApp;
 using TodoListApp.Commands;
 
-Console.WriteLine("Работу выполнили Капинус Илья Алексеевич и Халлыев Тимур Константинович.");
+Console.WriteLine("Работу выполнил Бабиец Александр.");
 
 FileManager.EnsureDataDirectory(FileManager.DataDirectoryPath);
 
@@ -32,6 +32,8 @@ else
 
     profile = new Profile(firstName, lastName, birthYear.Value);
     FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
+    int age = DateTime.Now.Year - profile.BirthYear;
+    Console.WriteLine($"Добавлен пользователь {profile.FirstName} {profile.LastName}, возраст - {age}");
 }
 
 TodoList todoList = FileManager.LoadTodos(FileManager.TodoFilePath);
