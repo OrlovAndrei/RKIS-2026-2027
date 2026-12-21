@@ -25,6 +25,19 @@ int currentYear = DateTime.Now.Year;
 int age = currentYear - birthYear;
 
 Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст {age}");
+
+while (true)
+{
+    Console.Write("Введите команду (exit для выхода): ");
+    string command = Console.ReadLine();
+
+    if (command == null || string.Equals(command.Trim(), "exit", StringComparison.OrdinalIgnoreCase))
+    {
+        break;
+    }
+
+    Console.WriteLine("Неизвестная команда.");
+}
         }
     }
 }
