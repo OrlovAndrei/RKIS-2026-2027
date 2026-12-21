@@ -4,47 +4,54 @@ Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine("Литовченко Глеб, группа 2122");
 
-Console.Write("Имя: ");
-string firstName = Console.ReadLine()?.Trim() ?? "";
-Console.Write("Фамилия: ");
-string lastName = Console.ReadLine()?.Trim() ?? "";
-if (firstName.Length == 0 || lastName.Length == 0)
+try
 {
-    Console.WriteLine("Нужно ввести имя и фамилию.");
-    return;
+    string dataDirectory = Path.Combine(Environment.CurrentDirectory, "TodoListAppData");
+    FileManager.EnsureDataDirectory(dataDirectory);
+    string lockPath = Path.Combine(dataDirectory, ".lock");
+    using var dataLock = File.Open(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    string profilePath = Path.Combine(dataDirectory, "profile.txt");
+    string todoPath = Path.Combine(dataDirectory, "todo.csv");
+
+    TodoList todos = FileManager.LoadTodos(todoPath);
+    Profile? profile = FileManager.LoadProfile(profilePath);
+    if (profile is null)
+    {
+        profile = Profile.ReadFromConsole();
+        if (profile is null)
+        {
+            return;
+        }
+
+        FileManager.SaveProfile(profile, profilePath);
+        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
+    }
+
+    todos.ConnectStorage(todoPath);
+    while (true)
+    {
+        Console.Write("> ");
+        string? input = Console.ReadLine();
+        if (input is null)
+        {
+            break;
+        }
+
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            continue;
+        }
+
+        ICommand command = CommandParser.Parse(input, todos, profile, profilePath);
+        command.Execute();
+        if (command is ExitCommand)
+        {
+            break;
+        }
+    }
 }
-
-int currentYear = DateTime.Now.Year;
-Console.Write("Год рождения: ");
-if (!int.TryParse(Console.ReadLine(), out int birthYear) || birthYear < 1 || birthYear > currentYear)
+catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
 {
-    Console.WriteLine("Введите корректный год рождения.");
-    return;
-}
-
-var profile = new Profile(firstName, lastName, birthYear);
-Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-
-var todos = new TodoList();
-
-while (true)
-{
-    Console.Write("> ");
-    string? input = Console.ReadLine();
-    if (input is null)
-    {
-        break;
-    }
-
-    if (string.IsNullOrWhiteSpace(input))
-    {
-        continue;
-    }
-
-    ICommand command = CommandParser.Parse(input, todos, profile);
-    command.Execute();
-    if (command is ExitCommand)
-    {
-        break;
-    }
+    Console.Error.WriteLine($"Ошибка работы с данными: {error.Message}");
+    Environment.ExitCode = 1;
 }

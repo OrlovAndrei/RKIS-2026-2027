@@ -78,15 +78,8 @@ internal sealed class DoneCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item is null)
-        {
-            Console.WriteLine("Задача с таким индексом не найдена.");
-            return;
-        }
-
-        item.MarkDone();
-        Console.WriteLine("Задача отмечена сделанной.");
+        string message = TodoList.MarkDone(Index) ? "Задача отмечена сделанной." : "Задача с таким индексом не найдена.";
+        Console.WriteLine(message);
     }
 }
 
@@ -110,14 +103,7 @@ internal sealed class UpdateCommand : ICommand
 
     public void Execute()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item is null)
-        {
-            Console.WriteLine("Задача с таким индексом не найдена.");
-            return;
-        }
-
-        item.UpdateText(Text);
-        Console.WriteLine("Задача обновлена.");
+        string message = TodoList.Update(Index, Text) ? "Задача обновлена." : "Задача с таким индексом не найдена.";
+        Console.WriteLine(message);
     }
 }

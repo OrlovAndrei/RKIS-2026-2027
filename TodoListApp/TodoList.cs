@@ -2,8 +2,18 @@ internal sealed class TodoList
 {
     private const int InitialCapacity = 2;
     private TodoItem?[] items = new TodoItem?[InitialCapacity];
+    private string? storagePath;
 
     public int Count { get; private set; }
+
+    public void ConnectStorage(string filePath)
+    {
+        storagePath = filePath;
+        if (!File.Exists(filePath))
+        {
+            Save();
+        }
+    }
 
     public void Add(TodoItem item)
     {
@@ -14,6 +24,7 @@ internal sealed class TodoList
 
         items[Count] = item;
         Count++;
+        Save();
     }
 
     public bool Delete(int index)
@@ -26,6 +37,33 @@ internal sealed class TodoList
         Array.Copy(items, index + 1, items, index, Count - index - 1);
         Count--;
         items[Count] = null;
+        Save();
+        return true;
+    }
+
+    public bool MarkDone(int index)
+    {
+        TodoItem? item = GetItem(index);
+        if (item is null)
+        {
+            return false;
+        }
+
+        item.MarkDone();
+        Save();
+        return true;
+    }
+
+    public bool Update(int index, string text)
+    {
+        TodoItem? item = GetItem(index);
+        if (item is null)
+        {
+            return false;
+        }
+
+        item.UpdateText(text);
+        Save();
         return true;
     }
 
@@ -52,4 +90,12 @@ internal sealed class TodoList
     }
 
     private void IncreaseArray() => Array.Resize(ref items, items.Length * 2);
+
+    private void Save()
+    {
+        if (storagePath is not null)
+        {
+            FileManager.SaveTodos(this, storagePath);
+        }
+    }
 }

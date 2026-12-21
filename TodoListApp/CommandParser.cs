@@ -1,6 +1,6 @@
 internal static class CommandParser
 {
-    public static ICommand Parse(string inputString, TodoList todoList, Profile profile)
+    public static ICommand Parse(string inputString, TodoList todoList, Profile profile, string profilePath)
     {
         var (name, argument) = SplitCommand(inputString);
         switch (name.ToLowerInvariant())
@@ -8,7 +8,10 @@ internal static class CommandParser
             case "help":
                 return new HelpCommand();
             case "profile":
-                return new ProfileCommand { Profile = profile };
+                bool editProfile = argument.Equals("edit", StringComparison.OrdinalIgnoreCase);
+                return argument.Length == 0 || editProfile
+                    ? new ProfileCommand { Profile = profile, FilePath = profilePath, Edit = editProfile }
+                    : new MessageCommand("Формат команды: profile или profile edit");
             case "exit":
                 return new ExitCommand();
             case "add":
