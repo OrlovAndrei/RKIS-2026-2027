@@ -6,6 +6,8 @@ namespace TodoListApp
     {
         static void Main(string[] args)
         {
+            string[] todos = new string[10];
+
             Console.WriteLine("Практическую работу выполнили: Нефедьев и Калиновский");
 Console.WriteLine();
 
