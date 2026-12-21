@@ -1,7 +1,5 @@
 using System.Text;
 
-const int InitialCapacity = 2;
-
 Console.InputEncoding = Encoding.UTF8;
 Console.OutputEncoding = Encoding.UTF8;
 Console.WriteLine("Литовченко Глеб, группа 2122");
@@ -24,12 +22,10 @@ if (!int.TryParse(Console.ReadLine(), out int birthYear) || birthYear < 1 || bir
     return;
 }
 
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {currentYear - birthYear}");
+var profile = new Profile(firstName, lastName, birthYear);
+Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
 
-string?[] todos = new string?[InitialCapacity];
-bool[] statuses = new bool[InitialCapacity];
-DateTime[] dates = new DateTime[InitialCapacity];
-int taskCount = 0;
+var todos = new TodoList();
 
 while (true)
 {
@@ -105,7 +101,7 @@ static void PrintHelp()
 
 void ShowProfile()
 {
-    Console.WriteLine($"{firstName} {lastName}, {birthYear}");
+    Console.WriteLine(profile.GetInfo());
 }
 
 void AddTask(string argument)
@@ -118,11 +114,7 @@ void AddTask(string argument)
         return;
     }
 
-    EnsureCapacity();
-    todos[taskCount] = task;
-    statuses[taskCount] = false;
-    dates[taskCount] = DateTime.Now;
-    taskCount++;
+    todos.Add(new TodoItem(task));
     Console.WriteLine("Задача добавлена.");
 }
 
@@ -188,93 +180,57 @@ void ShowTasks(string argument)
         }
     }
 
-    if (taskCount == 0)
-    {
-        Console.WriteLine("Список задач пуст.");
-        return;
-    }
-
-    TaskTable.PrintRow("Задача", showIndex ? "Индекс" : null, showStatus ? "Статус" : null, showDate ? "Дата изменения" : null);
-    for (int index = 0; index < taskCount; index++)
-    {
-        TaskTable.PrintRow(
-            TaskTable.Preview(todos[index] ?? ""),
-            showIndex ? index.ToString() : null,
-            showStatus ? (statuses[index] ? "выполнена" : "не выполнена") : null,
-            showDate ? dates[index].ToString(TaskTable.DateFormat) : null);
-    }
-}
-
-void EnsureCapacity()
-{
-    if (taskCount < todos.Length)
-    {
-        return;
-    }
-
-    int newCapacity = todos.Length * 2;
-    Array.Resize(ref todos, newCapacity);
-    Array.Resize(ref statuses, newCapacity);
-    Array.Resize(ref dates, newCapacity);
+    todos.View(showIndex, showStatus, showDate);
 }
 
 void ReadTask(string argument)
 {
-    if (!TryGetIndex(argument, out int index))
+    TodoItem? item = FindTask(argument);
+    if (item is not null)
     {
-        return;
+        Console.WriteLine(item.GetFullInfo());
     }
-
-    Console.WriteLine(todos[index]);
-    Console.WriteLine(statuses[index] ? "Статус: выполнена" : "Статус: не выполнена");
-    Console.WriteLine($"Дата изменения: {dates[index].ToString(TaskTable.DateFormat)}");
 }
 
-bool TryGetIndex(string argument, out int index)
+TodoItem? FindTask(string argument)
 {
-    if (int.TryParse(argument, out index) && index >= 0 && index < taskCount)
+    if (int.TryParse(argument, out int index) && todos.GetItem(index) is TodoItem item)
     {
-        return true;
+        return item;
     }
 
     Console.WriteLine("Задача с таким индексом не найдена.");
-    return false;
+    return null;
 }
 
 void MarkDone(string argument)
 {
-    if (!TryGetIndex(argument, out int index))
+    TodoItem? item = FindTask(argument);
+    if (item is null)
     {
         return;
     }
 
-    statuses[index] = true;
-    dates[index] = DateTime.Now;
+    item.MarkDone();
     Console.WriteLine("Задача отмечена сделанной.");
 }
 
 void DeleteTask(string argument)
 {
-    if (!TryGetIndex(argument, out int index))
+    if (int.TryParse(argument, out int index) && todos.Delete(index))
     {
+        Console.WriteLine("Задача удалена.");
         return;
     }
 
-    int trailingCount = taskCount - index - 1;
-    Array.Copy(todos, index + 1, todos, index, trailingCount);
-    Array.Copy(statuses, index + 1, statuses, index, trailingCount);
-    Array.Copy(dates, index + 1, dates, index, trailingCount);
-    taskCount--;
-    todos[taskCount] = null;
-    statuses[taskCount] = false;
-    dates[taskCount] = default;
-    Console.WriteLine("Задача удалена.");
+    Console.WriteLine("Задача с таким индексом не найдена.");
 }
 
 void UpdateTask(string argument)
 {
     var (indexText, rest) = SplitCommand(argument);
-    if (!TryGetIndex(indexText, out int index))
+    TodoItem? item = FindTask(indexText);
+    if (item is null)
     {
         return;
     }
@@ -286,7 +242,6 @@ void UpdateTask(string argument)
         return;
     }
 
-    todos[index] = newText;
-    dates[index] = DateTime.Now;
+    item.UpdateText(newText);
     Console.WriteLine("Задача обновлена.");
 }
