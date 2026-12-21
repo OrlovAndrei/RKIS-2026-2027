@@ -1,9 +1,14 @@
 internal sealed class TodoItem
 {
-    public TodoItem(string text)
+    public TodoItem(string text) : this(text, false, DateTime.Now)
+    {
+    }
+
+    public TodoItem(string text, bool isDone, DateTime lastUpdate)
     {
         Text = text;
-        LastUpdate = DateTime.Now;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
     }
 
     public string Text { get; private set; }
