@@ -41,7 +41,7 @@ internal static class FileManager
         var csv = new StringBuilder().AppendLine(TodoHeader);
         for (int index = 0; index < todos.Count; index++)
         {
-            TodoItem item = todos.GetItem(index)!;
+            TodoItem item = todos[index];
             string isDone = item.IsDone ? "true" : "false";
             csv.AppendLine(FormattableString.Invariant($"{index};{EscapeCsv(item.Text)};{isDone};{item.LastUpdate:O}"));
         }

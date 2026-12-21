@@ -1,10 +1,13 @@
-internal sealed class TodoList
+using System.Collections;
+
+internal sealed class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private TodoItem?[] items = new TodoItem?[InitialCapacity];
+    private readonly List<TodoItem> items = [];
     private string? storagePath;
 
-    public int Count { get; private set; }
+    public int Count => items.Count;
+
+    public TodoItem this[int index] => items[index];
 
     public void ConnectStorage(string filePath)
     {
@@ -17,13 +20,7 @@ internal sealed class TodoList
 
     public void Add(TodoItem item)
     {
-        if (Count == items.Length)
-        {
-            IncreaseArray();
-        }
-
-        items[Count] = item;
-        Count++;
+        items.Add(item);
         Save();
     }
 
@@ -34,9 +31,7 @@ internal sealed class TodoList
             return false;
         }
 
-        Array.Copy(items, index + 1, items, index, Count - index - 1);
-        Count--;
-        items[Count] = null;
+        items.RemoveAt(index);
         Save();
         return true;
     }
@@ -67,7 +62,7 @@ internal sealed class TodoList
         return true;
     }
 
-    public TodoItem? GetItem(int index) => index >= 0 && index < Count ? items[index] : null;
+    public TodoItem? GetItem(int index) => index >= 0 && index < Count ? this[index] : null;
 
     public void View(bool showIndex, bool showDone, bool showDate)
     {
@@ -78,18 +73,27 @@ internal sealed class TodoList
         }
 
         TaskTable.PrintRow("Задача", showIndex ? "Индекс" : null, showDone ? "Статус" : null, showDate ? "Дата изменения" : null);
-        for (int index = 0; index < Count; index++)
+        int index = 0;
+        foreach (TodoItem item in this)
         {
-            TodoItem item = items[index]!;
             TaskTable.PrintRow(
                 TaskTable.Preview(item.Text),
                 showIndex ? index.ToString() : null,
                 showDone ? (item.IsDone ? "выполнена" : "не выполнена") : null,
                 showDate ? item.LastUpdate.ToString(TaskTable.DateFormat) : null);
+            index++;
         }
     }
 
-    private void IncreaseArray() => Array.Resize(ref items, items.Length * 2);
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        foreach (TodoItem item in items)
+        {
+            yield return item;
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     private void Save()
     {
