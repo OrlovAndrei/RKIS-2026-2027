@@ -9,6 +9,13 @@ public sealed class TodoItem
         LastUpdate = DateTime.Now;
     }
 
+    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+        : this(text)
+    {
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
+    }
+
     public string Text { get; private set; }
 
     public bool IsDone { get; private set; }

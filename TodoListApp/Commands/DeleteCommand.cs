@@ -17,6 +17,7 @@ public sealed class DeleteCommand : ICommand
     public void Execute()
     {
         _todoList.Delete(_index);
+        FileManager.SaveTodos(_todoList, FileManager.TodoFilePath);
         Console.WriteLine("Задача удалена.");
     }
 }

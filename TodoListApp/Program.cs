@@ -3,12 +3,16 @@ using TodoListApp.Commands;
 
 Console.WriteLine("TodoListApp — консольный список задач");
 
-Profile? profile = ReadProfile();
+FileManager.EnsureDataDirectory(FileManager.DataDirectoryPath);
+EnsureEmptyFile(FileManager.ProfileFilePath);
+EnsureEmptyFile(FileManager.TodoFilePath);
+
+Profile? profile = ReadOrCreateProfile();
 if (profile is null)
     return;
 
 Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}.");
-TodoList todoList = new();
+TodoList todoList = FileManager.LoadTodos(FileManager.TodoFilePath);
 
 while (true)
 {
@@ -36,6 +40,24 @@ static Profile? ReadProfile()
 
     int? birthYear = ReadBirthYear();
     return birthYear is null ? null : new Profile(firstName, lastName, birthYear.Value);
+}
+
+static Profile? ReadOrCreateProfile()
+{
+    if (new FileInfo(FileManager.ProfileFilePath).Length > 0)
+        return FileManager.LoadProfile(FileManager.ProfileFilePath);
+
+    Profile? profile = ReadProfile();
+    if (profile is not null)
+        FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
+
+    return profile;
+}
+
+static void EnsureEmptyFile(string filePath)
+{
+    if (!File.Exists(filePath))
+        File.WriteAllText(filePath, string.Empty);
 }
 
 static string? ReadRequiredValue(string prompt)

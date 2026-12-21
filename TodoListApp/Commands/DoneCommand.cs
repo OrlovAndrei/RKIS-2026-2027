@@ -17,6 +17,7 @@ public sealed class DoneCommand : ICommand
     public void Execute()
     {
         _todoList.GetItem(_index).MarkDone();
+        FileManager.SaveTodos(_todoList, FileManager.TodoFilePath);
         Console.WriteLine("Задача отмечена выполненной.");
     }
 }

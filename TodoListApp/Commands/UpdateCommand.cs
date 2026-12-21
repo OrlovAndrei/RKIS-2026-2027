@@ -20,6 +20,7 @@ public sealed class UpdateCommand : ICommand
     public void Execute()
     {
         _todoList.GetItem(_index).UpdateText(_text);
+        FileManager.SaveTodos(_todoList, FileManager.TodoFilePath);
         Console.WriteLine("Задача обновлена.");
     }
 }

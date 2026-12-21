@@ -27,6 +27,7 @@ public sealed class AddCommand : ICommand
             return;
 
         _todoList.Add(new TodoItem(text));
+        FileManager.SaveTodos(_todoList, FileManager.TodoFilePath);
         Console.WriteLine("Задача добавлена.");
     }
 
