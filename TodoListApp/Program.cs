@@ -57,6 +57,9 @@ while (true)
         case "view":
             ShowTasks(argument);
             break;
+        case "read":
+            ReadTask(argument);
+            break;
         case "done":
             MarkDone(argument);
             break;
@@ -93,6 +96,7 @@ static void PrintHelp()
     Console.WriteLine("profile — показать профиль");
     Console.WriteLine("add \"текст\" | add --multiline (-m) — добавить задачу");
     Console.WriteLine("view [-isda] — показать задачи с индексом, статусом, датой или всеми полями");
+    Console.WriteLine("read <индекс> — показать полную задачу");
     Console.WriteLine("done <индекс> — отметить задачу сделанной");
     Console.WriteLine("delete <индекс> — удалить задачу");
     Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
@@ -212,6 +216,18 @@ void EnsureCapacity()
     Array.Resize(ref todos, newCapacity);
     Array.Resize(ref statuses, newCapacity);
     Array.Resize(ref dates, newCapacity);
+}
+
+void ReadTask(string argument)
+{
+    if (!TryGetIndex(argument, out int index))
+    {
+        return;
+    }
+
+    Console.WriteLine(todos[index]);
+    Console.WriteLine(statuses[index] ? "Статус: выполнена" : "Статус: не выполнена");
+    Console.WriteLine($"Дата изменения: {dates[index].ToString(TaskTable.DateFormat)}");
 }
 
 bool TryGetIndex(string argument, out int index)
