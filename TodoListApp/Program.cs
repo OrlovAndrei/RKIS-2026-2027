@@ -58,6 +58,15 @@ while (true)
         case "view":
             ShowTasks();
             break;
+        case "done":
+            MarkDone(argument);
+            break;
+        case "delete":
+            DeleteTask(argument);
+            break;
+        case "update":
+            UpdateTask(argument);
+            break;
         case "":
             break;
         default:
@@ -85,6 +94,9 @@ static void PrintHelp()
     Console.WriteLine("profile — показать профиль");
     Console.WriteLine("add \"текст\" — добавить задачу");
     Console.WriteLine("view — показать задачи");
+    Console.WriteLine("done <индекс> — отметить задачу сделанной");
+    Console.WriteLine("delete <индекс> — удалить задачу");
+    Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
     Console.WriteLine("exit — выйти");
 }
 
@@ -136,4 +148,65 @@ void EnsureCapacity()
     Array.Resize(ref todos, newCapacity);
     Array.Resize(ref statuses, newCapacity);
     Array.Resize(ref dates, newCapacity);
+}
+
+bool TryGetIndex(string argument, out int index)
+{
+    if (int.TryParse(argument, out index) && index >= 0 && index < taskCount)
+    {
+        return true;
+    }
+
+    Console.WriteLine("Задача с таким индексом не найдена.");
+    return false;
+}
+
+void MarkDone(string argument)
+{
+    if (!TryGetIndex(argument, out int index))
+    {
+        return;
+    }
+
+    statuses[index] = true;
+    dates[index] = DateTime.Now;
+    Console.WriteLine("Задача отмечена сделанной.");
+}
+
+void DeleteTask(string argument)
+{
+    if (!TryGetIndex(argument, out int index))
+    {
+        return;
+    }
+
+    int trailingCount = taskCount - index - 1;
+    Array.Copy(todos, index + 1, todos, index, trailingCount);
+    Array.Copy(statuses, index + 1, statuses, index, trailingCount);
+    Array.Copy(dates, index + 1, dates, index, trailingCount);
+    taskCount--;
+    todos[taskCount] = null;
+    statuses[taskCount] = false;
+    dates[taskCount] = default;
+    Console.WriteLine("Задача удалена.");
+}
+
+void UpdateTask(string argument)
+{
+    var (indexText, rest) = SplitCommand(argument);
+    if (!TryGetIndex(indexText, out int index))
+    {
+        return;
+    }
+
+    string? newText = QuotedText(rest);
+    if (newText is null)
+    {
+        Console.WriteLine("Формат команды: update <индекс> \"текст\"");
+        return;
+    }
+
+    todos[index] = newText;
+    dates[index] = DateTime.Now;
+    Console.WriteLine("Задача обновлена.");
 }
