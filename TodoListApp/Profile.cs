@@ -1,7 +1,7 @@
 using System;
 
 // Данные пользователя
-class Profile
+public class Profile
 {
     private string firstName;
     private string lastName;

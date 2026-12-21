@@ -1,7 +1,7 @@
 using System;
 
 // Одна задача: хранит данные и сама умеет их менять и описывать
-class TodoItem
+public class TodoItem
 {
     // Максимальная длина текста задачи в кратком выводе
     private const int MaxShortTextLength = 30;
