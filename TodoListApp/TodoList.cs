@@ -36,7 +36,7 @@ internal sealed class TodoList : IEnumerable<TodoItem>
         return true;
     }
 
-    public bool MarkDone(int index)
+    public bool SetStatus(int index, TodoStatus status)
     {
         TodoItem? item = GetItem(index);
         if (item is null)
@@ -44,7 +44,7 @@ internal sealed class TodoList : IEnumerable<TodoItem>
             return false;
         }
 
-        item.MarkDone();
+        item.SetStatus(status);
         Save();
         return true;
     }
@@ -64,7 +64,7 @@ internal sealed class TodoList : IEnumerable<TodoItem>
 
     public TodoItem? GetItem(int index) => index >= 0 && index < Count ? this[index] : null;
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public void View(bool showIndex, bool showStatus, bool showDate)
     {
         if (Count == 0)
         {
@@ -72,14 +72,14 @@ internal sealed class TodoList : IEnumerable<TodoItem>
             return;
         }
 
-        TaskTable.PrintRow("Задача", showIndex ? "Индекс" : null, showDone ? "Статус" : null, showDate ? "Дата изменения" : null);
+        TaskTable.PrintRow("Задача", showIndex ? "Индекс" : null, showStatus ? "Статус" : null, showDate ? "Дата изменения" : null);
         int index = 0;
         foreach (TodoItem item in this)
         {
             TaskTable.PrintRow(
                 TaskTable.Preview(item.Text),
                 showIndex ? index.ToString() : null,
-                showDone ? (item.IsDone ? "выполнена" : "не выполнена") : null,
+                showStatus ? item.StatusName : null,
                 showDate ? item.LastUpdate.ToString(TaskTable.DateFormat) : null);
             index++;
         }

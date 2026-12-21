@@ -1,23 +1,23 @@
 internal sealed class TodoItem
 {
-    public TodoItem(string text) : this(text, false, DateTime.Now)
+    public TodoItem(string text) : this(text, TodoStatus.NotStarted, DateTime.Now)
     {
     }
 
-    public TodoItem(string text, bool isDone, DateTime lastUpdate)
+    public TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         Text = text;
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
     public string Text { get; private set; }
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
     public DateTime LastUpdate { get; private set; }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 
@@ -27,12 +27,20 @@ internal sealed class TodoItem
         LastUpdate = DateTime.Now;
     }
 
-    public string GetShortInfo() => $"{TaskTable.Preview(Text)} — {StatusText()}, {LastUpdate.ToString(TaskTable.DateFormat)}";
+    public string GetShortInfo() => $"{TaskTable.Preview(Text)} — {StatusName}, {LastUpdate.ToString(TaskTable.DateFormat)}";
 
     public string GetFullInfo()
     {
-        return $"{Text}{Environment.NewLine}Статус: {StatusText()}{Environment.NewLine}Дата изменения: {LastUpdate.ToString(TaskTable.DateFormat)}";
+        return $"{Text}{Environment.NewLine}Статус: {StatusName}{Environment.NewLine}Дата изменения: {LastUpdate.ToString(TaskTable.DateFormat)}";
     }
 
-    private string StatusText() => IsDone ? "выполнена" : "не выполнена";
+    public string StatusName => Status switch
+    {
+        TodoStatus.NotStarted => "не начата",
+        TodoStatus.InProgress => "в процессе",
+        TodoStatus.Completed => "выполнена",
+        TodoStatus.Postponed => "отложена",
+        TodoStatus.Failed => "провалена",
+        _ => throw new InvalidOperationException("Неизвестный статус задачи.")
+    };
 }

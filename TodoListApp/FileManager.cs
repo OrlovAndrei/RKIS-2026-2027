@@ -4,7 +4,8 @@ using Microsoft.VisualBasic.FileIO;
 
 internal static class FileManager
 {
-    private const string TodoHeader = "Index;Text;IsDone;LastUpdate";
+    private const string TodoHeader = "Index;Text;Status;LastUpdate";
+    private const string PreviousTodoHeader = "Index;Text;IsDone;LastUpdate";
 
     public static void EnsureDataDirectory(string dirPath)
     {
@@ -42,8 +43,8 @@ internal static class FileManager
         for (int index = 0; index < todos.Count; index++)
         {
             TodoItem item = todos[index];
-            string isDone = item.IsDone ? "true" : "false";
-            csv.AppendLine(FormattableString.Invariant($"{index};{EscapeCsv(item.Text)};{isDone};{item.LastUpdate:O}"));
+            string status = item.Status.ToString();
+            csv.AppendLine(FormattableString.Invariant($"{index};{EscapeCsv(item.Text)};{status};{item.LastUpdate:O}"));
         }
 
         SaveText(filePath, csv.ToString());
@@ -63,7 +64,9 @@ internal static class FileManager
             HasFieldsEnclosedInQuotes = true
         };
         parser.SetDelimiters(";");
-        if (parser.ReadLine() != TodoHeader)
+        string? header = parser.ReadLine();
+        bool legacyFormat = header == PreviousTodoHeader;
+        if (header != TodoHeader && !legacyFormat)
         {
             throw new FormatException("В todo.csv отсутствует заголовок с именами столбцов.");
         }
@@ -83,16 +86,39 @@ internal static class FileManager
 
             if (fields is not { Length: 4 }
                 || !int.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out int index) || index != todos.Count
-                || !bool.TryParse(fields[2], out bool isDone)
+                || !TryReadStatus(fields[2], legacyFormat, out TodoStatus status)
                 || !DateTime.TryParse(fields[3], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime lastUpdate))
             {
                 throw new FormatException($"Строка {lineNumber} в todo.csv повреждена.");
             }
 
-            todos.Add(new TodoItem(UnescapeText(fields[1]), isDone, lastUpdate));
+            todos.Add(new TodoItem(UnescapeText(fields[1]), status, lastUpdate));
         }
 
         return todos;
+    }
+
+    private static bool TryReadStatus(string value, bool legacyFormat, out TodoStatus status)
+    {
+        status = TodoStatus.NotStarted;
+        if (legacyFormat)
+        {
+            if (!bool.TryParse(value, out bool isDone))
+            {
+                return false;
+            }
+
+            status = isDone ? TodoStatus.Completed : TodoStatus.NotStarted;
+            return true;
+        }
+
+        if (!Enum.GetNames<TodoStatus>().Contains(value, StringComparer.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        status = Enum.Parse<TodoStatus>(value, ignoreCase: true);
+        return true;
     }
 
     private static string EscapeCsv(string text)

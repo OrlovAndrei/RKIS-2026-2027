@@ -71,14 +71,15 @@ internal sealed class ReadCommand : ICommand
     }
 }
 
-internal sealed class DoneCommand : ICommand
+internal sealed class StatusCommand : ICommand
 {
     public required TodoList TodoList { get; init; }
     public int Index { get; init; }
+    public TodoStatus Status { get; init; }
 
     public void Execute()
     {
-        string message = TodoList.MarkDone(Index) ? "Задача отмечена сделанной." : "Задача с таким индексом не найдена.";
+        string message = TodoList.SetStatus(Index, Status) ? "Статус задачи обновлён." : "Задача с таким индексом не найдена.";
         Console.WriteLine(message);
     }
 }

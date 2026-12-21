@@ -7,7 +7,7 @@ internal sealed class HelpCommand : ICommand
         Console.WriteLine("add \"текст\" | add --multiline (-m) — добавить задачу");
         Console.WriteLine("view [-isda] — показать задачи с индексом, статусом, датой или всеми полями");
         Console.WriteLine("read <индекс> — показать полную задачу");
-        Console.WriteLine("done <индекс> — отметить задачу сделанной");
+        Console.WriteLine("status <индекс> <статус> — notstarted, inprogress, completed, postponed, failed");
         Console.WriteLine("delete <индекс> — удалить задачу");
         Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
         Console.WriteLine("exit — выйти");

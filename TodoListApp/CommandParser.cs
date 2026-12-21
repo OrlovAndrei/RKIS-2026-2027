@@ -20,20 +20,18 @@ internal static class CommandParser
                 return ParseView(argument, todoList);
             case "update":
                 return ParseUpdate(argument, todoList);
+            case "status":
+                return ParseStatus(argument, todoList);
             case "read":
-            case "done":
             case "delete":
                 if (!TryParseIndex(argument, out int index))
                 {
                     return new MessageCommand($"Формат команды: {name} <индекс>");
                 }
 
-                return name.ToLowerInvariant() switch
-                {
-                    "read" => new ReadCommand { TodoList = todoList, Index = index },
-                    "done" => new DoneCommand { TodoList = todoList, Index = index },
-                    _ => new DeleteCommand { TodoList = todoList, Index = index }
-                };
+                return name.Equals("read", StringComparison.OrdinalIgnoreCase)
+                    ? new ReadCommand { TodoList = todoList, Index = index }
+                    : new DeleteCommand { TodoList = todoList, Index = index };
             default:
                 return new MessageCommand("Неизвестная команда. Введите help.");
         }
@@ -103,6 +101,23 @@ internal static class CommandParser
         }
 
         return new UpdateCommand { TodoList = todoList, Index = index, Text = text };
+    }
+
+    private static ICommand ParseStatus(string argument, TodoList todoList)
+    {
+        var (indexText, statusText) = SplitCommand(argument);
+        if (!TryParseIndex(indexText, out int index))
+        {
+            return new MessageCommand("Формат команды: status <индекс> <статус>");
+        }
+
+        if (!Enum.GetNames<TodoStatus>().Contains(statusText, StringComparer.OrdinalIgnoreCase))
+        {
+            return new MessageCommand("Доступные статусы: notstarted, inprogress, completed, postponed, failed.");
+        }
+
+        var status = Enum.Parse<TodoStatus>(statusText, ignoreCase: true);
+        return new StatusCommand { TodoList = todoList, Index = index, Status = status };
     }
 
     private static (string First, string Remainder) SplitCommand(string input)
