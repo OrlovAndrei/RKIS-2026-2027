@@ -1,3 +1,5 @@
+using System.Text;
+
 Console.WriteLine("TodoListApp — консольный список задач");
 
 string? firstName = ReadRequiredValue("Введите имя: ");
@@ -40,13 +42,22 @@ while (true)
             Console.WriteLine($"{firstName} {lastName}, {birthYear.Value}");
             break;
         case "add":
-            if (TryReadQuotedText(input, out string newText))
+            if (IsMultilineAdd(input))
+                AddMultilineTodo(ref todos, ref statuses, ref dates, ref todoCount);
+            else if (TryReadQuotedText(input, out string newText))
                 AddTodo(ref todos, ref statuses, ref dates, ref todoCount, newText);
             else
                 Console.WriteLine("Формат команды: add \"текст задачи\"");
             break;
         case "view":
-            ViewTodos(todos, statuses, dates, todoCount);
+            if (TryParseViewFlags(input, out bool showIndex, out bool showStatus, out bool showDate))
+                ViewTodos(todos, statuses, dates, todoCount, showIndex, showStatus, showDate);
+            else
+                Console.WriteLine("Неизвестный флаг команды view.");
+            break;
+        case "read":
+            if (TryGetIndex(input, todoCount, out int readIndex))
+                ReadTodo(todos, statuses, dates, readIndex);
             break;
         case "done":
             if (TryGetIndex(input, todoCount, out int doneIndex))
@@ -141,7 +152,130 @@ static void EnsureCapacity(
     dates = largerDates;
 }
 
-static void ViewTodos(string?[] todos, bool[] statuses, DateTime[] dates, int todoCount)
+static bool IsMultilineAdd(string input)
+{
+    string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    return parts.Length == 2 &&
+        parts[0].Equals("add", StringComparison.OrdinalIgnoreCase) &&
+        parts[1] is "--multiline" or "--multi-line" or "-m";
+}
+
+static void AddMultilineTodo(
+    ref string?[] todos,
+    ref bool[] statuses,
+    ref DateTime[] dates,
+    ref int todoCount)
+{
+    Console.WriteLine("Введите строки задачи. Для завершения введите !end.");
+    StringBuilder text = new();
+
+    while (true)
+    {
+        Console.Write("> ");
+        string? line = Console.ReadLine();
+        if (line is null)
+            return;
+
+        if (line == "!end")
+            break;
+
+        if (text.Length > 0)
+            text.Append('\n');
+
+        text.Append(line);
+    }
+
+    if (string.IsNullOrWhiteSpace(text.ToString()))
+    {
+        Console.WriteLine("Пустую задачу добавить нельзя.");
+        return;
+    }
+
+    AddTodo(ref todos, ref statuses, ref dates, ref todoCount, text.ToString());
+}
+
+static bool TryParseViewFlags(
+    string input,
+    out bool showIndex,
+    out bool showStatus,
+    out bool showDate)
+{
+    showIndex = false;
+    showStatus = false;
+    showDate = false;
+
+    string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    for (int i = 1; i < parts.Length; i++)
+    {
+        string flag = parts[i];
+        if (flag == "--all" || flag == "-a")
+        {
+            showIndex = true;
+            showStatus = true;
+            showDate = true;
+            continue;
+        }
+
+        if (flag == "--index" || flag == "-i")
+        {
+            showIndex = true;
+            continue;
+        }
+
+        if (flag == "--status" || flag == "-s")
+        {
+            showStatus = true;
+            continue;
+        }
+
+        if (flag == "--update-date" || flag == "-d")
+        {
+            showDate = true;
+            continue;
+        }
+
+        if (flag.Length > 1 && flag[0] == '-')
+        {
+            for (int j = 1; j < flag.Length; j++)
+            {
+                switch (flag[j])
+                {
+                    case 'i':
+                        showIndex = true;
+                        break;
+                    case 's':
+                        showStatus = true;
+                        break;
+                    case 'd':
+                        showDate = true;
+                        break;
+                    case 'a':
+                        showIndex = true;
+                        showStatus = true;
+                        showDate = true;
+                        break;
+                    default:
+                        return false;
+                }
+            }
+
+            continue;
+        }
+
+        return false;
+    }
+
+    return true;
+}
+
+static void ViewTodos(
+    string?[] todos,
+    bool[] statuses,
+    DateTime[] dates,
+    int todoCount,
+    bool showIndex,
+    bool showStatus,
+    bool showDate)
 {
     if (todoCount == 0)
     {
@@ -149,11 +283,80 @@ static void ViewTodos(string?[] todos, bool[] statuses, DateTime[] dates, int to
         return;
     }
 
+    List<string> headers = new();
+    if (showIndex)
+        headers.Add("Индекс");
+    headers.Add("Текст задачи");
+    if (showStatus)
+        headers.Add("Статус");
+    if (showDate)
+        headers.Add("Дата изменения");
+
+    List<string[]> rows = new();
     for (int i = 0; i < todoCount; i++)
     {
-        string status = statuses[i] ? "сделано" : "не сделано";
-        Console.WriteLine($"{i} {todos[i]} {status} {dates[i]:dd.MM.yyyy HH:mm}");
+        List<string> row = new();
+        if (showIndex)
+            row.Add(i.ToString());
+        row.Add(GetTextPreview(todos[i]!));
+        if (showStatus)
+            row.Add(statuses[i] ? "сделано" : "не сделано");
+        if (showDate)
+            row.Add(dates[i].ToString("dd.MM.yyyy HH:mm"));
+        rows.Add(row.ToArray());
     }
+
+    int[] widths = new int[headers.Count];
+    for (int i = 0; i < headers.Count; i++)
+        widths[i] = headers[i].Length;
+
+    foreach (string[] row in rows)
+    {
+        for (int i = 0; i < row.Length; i++)
+            widths[i] = Math.Max(widths[i], row[i].Length);
+    }
+
+    Console.WriteLine(BuildTableBorder(widths));
+    Console.WriteLine(BuildTableRow(headers, widths));
+    Console.WriteLine(BuildTableBorder(widths));
+    foreach (string[] row in rows)
+        Console.WriteLine(BuildTableRow(row, widths));
+    Console.WriteLine(BuildTableBorder(widths));
+}
+
+static void ReadTodo(string?[] todos, bool[] statuses, DateTime[] dates, int index)
+{
+    string status = statuses[index] ? "сделано" : "не сделано";
+    Console.WriteLine($"Текст: {todos[index]}");
+    Console.WriteLine($"Статус: {status}");
+    Console.WriteLine($"Дата изменения: {dates[index]:dd.MM.yyyy HH:mm}");
+}
+
+static string GetTextPreview(string text)
+{
+    const int previewLength = 30;
+    string singleLineText = text.Replace('\r', ' ').Replace('\n', ' ');
+    return singleLineText.Length <= previewLength
+        ? singleLineText
+        : singleLineText[..previewLength] + "...";
+}
+
+static string BuildTableBorder(int[] widths)
+{
+    StringBuilder border = new();
+    foreach (int width in widths)
+        border.Append('+').Append('-', width + 2);
+
+    return border.Append('+').ToString();
+}
+
+static string BuildTableRow(IReadOnlyList<string> cells, int[] widths)
+{
+    StringBuilder row = new();
+    for (int i = 0; i < cells.Count; i++)
+        row.Append("| ").Append(cells[i].PadRight(widths[i])).Append(' ');
+
+    return row.Append('|').ToString();
 }
 
 static void MarkDone(bool[] statuses, DateTime[] dates, int index)
@@ -247,8 +450,10 @@ static void ShowHelp()
 {
     Console.WriteLine("help                 — список команд");
     Console.WriteLine("profile              — показать профиль");
-    Console.WriteLine("add \"текст задачи\"   — добавить задачу");
-    Console.WriteLine("view                 — показать задачи");
+    Console.WriteLine("add \"текст\"          — добавить задачу");
+    Console.WriteLine("add --multiline      — добавить многострочную задачу (конец: !end)");
+    Console.WriteLine("view [-i] [-s] [-d]  — показать задачи с выбранными столбцами");
+    Console.WriteLine("read <индекс>        — показать задачу полностью");
     Console.WriteLine("done <индекс>        — отметить задачу выполненной");
     Console.WriteLine("delete <индекс>      — удалить задачу");
     Console.WriteLine("update <индекс> \"текст\" — изменить задачу");
