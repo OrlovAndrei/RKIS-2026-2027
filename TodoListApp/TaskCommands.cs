@@ -7,14 +7,12 @@ public class ReadCommand : ICommand
 
     public void Execute()
     {
-        // TodoList.GetItem бросает исключение при неверном индексе, поэтому проверяем диапазон заранее
-        if (Index < 1 || Index > TodoList.Count)
+        TodoItem? item = TodoList.GetItem(Index - 1);
+        if (item == null)
         {
             Console.WriteLine("Задачи с таким номером нет");
             return;
         }
-
-        TodoItem item = TodoList.GetItem(Index - 1);
         Console.WriteLine("Задача №" + Index);
         Console.WriteLine(item.GetFullInfo());
     }
@@ -27,13 +25,14 @@ public class DoneCommand : ICommand
 
     public void Execute()
     {
-        if (Index < 1 || Index > TodoList.Count)
+        TodoItem? item = TodoList.GetItem(Index - 1);
+        if (item == null)
         {
             Console.WriteLine("Задачи с таким номером нет");
             return;
         }
-
-        TodoList.GetItem(Index - 1).MarkDone();
+        item.MarkDone();
+        TodoSaver.SaveTasks(TodoList);
         Console.WriteLine("Задача выполнена");
     }
 }
@@ -45,39 +44,51 @@ public class DeleteCommand : ICommand
 
     public void Execute()
     {
-        // TodoList.Delete возвращает void (и бросает исключение при неверном индексе), а не bool
-        if (Index < 1 || Index > TodoList.Count)
+        if (TodoList.Delete(Index - 1))
+        {
+            TodoSaver.SaveTasks(TodoList);
+            Console.WriteLine("Задача удалена");
+        }
+        else
         {
             Console.WriteLine("Задачи с таким номером нет");
-            return;
         }
-
-        TodoList.Delete(Index - 1);
-        Console.WriteLine("Задача удалена");
     }
 }
-
-public class UpdateCommand : ICommand
+public class EditCommand : ICommand
 {
     public TodoList TodoList { get; set; } = null!;
     public int Index { get; set; }
-    public string Text { get; set; } = "";
+    public string Text { get; set; } = null!;
 
     public void Execute()
     {
-        if (Index < 1 || Index > TodoList.Count)
+        TodoItem? item = TodoList.GetItem(Index - 1);
+        if (item == null)
         {
             Console.WriteLine("Задачи с таким номером нет");
             return;
         }
-
-        if (string.IsNullOrWhiteSpace(Text))
-        {
-            Console.WriteLine("Текст задачи не может быть пустым");
-            return;
-        }
-
-        TodoList.GetItem(Index - 1).UpdateText(Text);
+        item.UpdateText(Text);
+        TodoSaver.SaveTasks(TodoList);
         Console.WriteLine("Задача изменена");
+    }
+}
+internal static class TodoSaver
+{
+    public static void SaveTasks(TodoList todoList)
+    {
+        try
+        {
+            FileManager.SaveTodos(todoList, FileManager.TodoFilePath);
+        }
+        catch (System.IO.IOException ex)
+        {
+            Console.WriteLine("Ошибка сохранения: " + ex.Message);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.WriteLine("Нет доступа к файлу: " + ex.Message);
+        }
     }
 }
