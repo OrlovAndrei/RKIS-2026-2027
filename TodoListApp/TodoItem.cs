@@ -16,10 +16,15 @@ internal class TodoItem
     public string StatusText => IsDone ? "сделано" : "не сделано";
     public string DateText => LastUpdate.ToString(DateFormat);
 
-    public TodoItem(string text)
+    public TodoItem(string text) : this(text, false, DateTime.Now)
+    {
+    }
+
+    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
     {
         Text = text;
-        LastUpdate = DateTime.Now;
+        IsDone = isDone;
+        LastUpdate = lastUpdate;
     }
 
     public void MarkDone()
