@@ -86,5 +86,23 @@ README.md        — описание проекта
 
  ## Авторы
 
+
+## Практическая работа №9
+
+### Описание новых возможностей программы
+
+В `TodoList` массив `TodoItem[]` заменён на приватный список `List<TodoItem>`.
+Удалён метод ручного увеличения массива `IncreaseArray`: список расширяется автоматически.
+Реализован индексатор `this[int index]` для доступа к задаче по индексу.
+`TodoList` реализует `IEnumerable<TodoItem>`; метод `GetEnumerator()` использует `yield return`, поэтому задачи можно перебирать через `foreach`.
+Добавлено перечисление `TodoStatus`: `NotStarted`, `InProgress`, `Completed`, `Postponed`, `Failed`.
+Класс `TodoItem` хранит `Status` вместо булевого `IsDone` и показывает русское название статуса.
+Добавлена команда `status <номер> <статус>`, реализованная классом `StatusCommand`.
+`CommandParser` преобразует строковый статус в `TodoStatus` и проверяет правильность ввода.
+Обновлён вывод `view` и справка `help`.
+В `FileManager` CSV теперь имеет колонки `Index;Text;Status;LastUpdate`, статусы записываются с помощью `Status.ToString()` и читаются через `Enum.Parse<TodoStatus>()`.
+Реализовано чтение старого CSV из ЛР8 (`IsDone = true/false`) с преобразованием `true → Completed`, `false → NotStarted`, чтобы сохранить уже созданные задачи.
+Старая команда `done` удалена.
+
 Береснев Роман 2122
 Кузнецов Александр 2122
