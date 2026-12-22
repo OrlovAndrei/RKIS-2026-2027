@@ -4,21 +4,48 @@ namespace TodoListApp;
 
 internal class Program
 {
-    private static void Main()
+    private static int Main()
     {
         Console.InputEncoding = Encoding.UTF8;
         Console.OutputEncoding = Encoding.UTF8;
         Console.WriteLine("TodoListApp — Илья Зуев и Литовченко, группа 2122");
 
-        Profile? profile = ReadProfile();
-        if (profile == null)
+        try
         {
-            return;
-        }
+            FileManager.EnsureDataDirectory(FileManager.DataDirectory);
+            TodoList todos = FileManager.LoadTodos(FileManager.TodoFilePath);
 
-        Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
-        Console.WriteLine("Введите help для списка команд.");
-        RunCommands(new TodoList(), profile);
+            Profile? profile = FileManager.LoadProfile(FileManager.ProfileFilePath);
+            if (profile == null)
+            {
+                profile = ReadProfile();
+                if (profile == null)
+                {
+                    return 0;
+                }
+
+                FileManager.SaveProfile(profile, FileManager.ProfileFilePath);
+                Console.WriteLine($"Добавлен пользователь {profile.GetInfo()}");
+            }
+            else
+            {
+                Console.WriteLine($"Загружен профиль: {profile.GetInfo()}");
+            }
+
+            if (!File.Exists(FileManager.TodoFilePath))
+            {
+                FileManager.SaveTodos(todos, FileManager.TodoFilePath);
+            }
+
+            Console.WriteLine("Введите help для списка команд.");
+            RunCommands(todos, profile);
+            return 0;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
+        {
+            Console.Error.WriteLine($"Ошибка работы с данными: {error.Message}");
+            return 1;
+        }
     }
 
     private static Profile? ReadProfile()

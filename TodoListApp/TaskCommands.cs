@@ -11,6 +11,7 @@ internal abstract class TodoChangeCommand : ICommand
         string? message = Change();
         if (message != null)
         {
+            FileManager.SaveTodos(TodoList, FileManager.TodoFilePath);
             Console.WriteLine(message);
         }
     }
