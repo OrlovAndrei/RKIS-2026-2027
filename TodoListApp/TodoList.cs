@@ -1,49 +1,50 @@
+using System.Collections;
 using System.Globalization;
 
 namespace TodoListApp;
 
-internal class TodoList
+internal class TodoList : IEnumerable<TodoItem>
 {
-    private const int InitialCapacity = 2;
-    private const int GrowthFactor = 2;
     private const int IndexWidth = 6;
     private const int StatusWidth = 12;
 
-    private TodoItem?[] items = new TodoItem?[InitialCapacity];
+    private readonly List<TodoItem> items = new();
 
-    public int Count { get; private set; }
+    public int Count => items.Count;
+    public TodoItem? this[int index] => index >= 0 && index < Count ? items[index] : null;
 
     public void Add(TodoItem item)
     {
-        if (Count == items.Length)
-        {
-            IncreaseArray();
-        }
-
-        items[Count] = item;
-        Count++;
+        items.Add(item);
     }
 
     public bool Delete(int index)
     {
-        if (GetItem(index) == null)
+        if (this[index] == null)
         {
             return false;
         }
 
-        for (int i = index; i < Count - 1; i++)
-        {
-            items[i] = items[i + 1];
-        }
-
-        Count--;
-        items[Count] = null;
+        items.RemoveAt(index);
         return true;
     }
 
     public TodoItem? GetItem(int index)
     {
-        return index >= 0 && index < Count ? items[index] : null;
+        return this[index];
+    }
+
+    public IEnumerator<TodoItem> GetEnumerator()
+    {
+        foreach (TodoItem item in items)
+        {
+            yield return item;
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
     }
 
     public void View(bool showIndex, bool showDone, bool showDate)
@@ -57,23 +58,13 @@ internal class TodoList
         PrintTaskRow("Задача", showIndex ? "Индекс" : null,
             showDone ? "Статус" : null, showDate ? "Изменена" : null);
 
-        for (int i = 0; i < Count; i++)
+        int index = 0;
+        foreach (TodoItem item in this)
         {
-            TodoItem item = items[i]!;
-            PrintTaskRow(item.GetPreview(), showIndex ? i.ToString() : null,
+            PrintTaskRow(item.GetPreview(), showIndex ? index.ToString() : null,
                 showDone ? item.StatusText : null, showDate ? item.DateText : null);
+            index++;
         }
-    }
-
-    private void IncreaseArray()
-    {
-        var bigger = new TodoItem?[items.Length * GrowthFactor];
-        for (int i = 0; i < Count; i++)
-        {
-            bigger[i] = items[i];
-        }
-
-        items = bigger;
     }
 
     private static void PrintTaskRow(string text, string? index, string? status, string? date)

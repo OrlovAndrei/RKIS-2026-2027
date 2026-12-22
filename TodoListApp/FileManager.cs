@@ -58,13 +58,14 @@ internal static class FileManager
     {
         var lines = new string[todos.Count + 1];
         lines[0] = TodoHeader;
-        for (int i = 0; i < todos.Count; i++)
+        int index = 0;
+        foreach (TodoItem item in todos)
         {
-            TodoItem item = todos.GetItem(i)!;
             string text = EscapeText(item.Text);
             string status = item.IsDone ? "true" : "false";
             string date = item.LastUpdate.ToString("O", CultureInfo.InvariantCulture);
-            lines[i + 1] = $"{i};\"{text}\";{status};{date}";
+            lines[index + 1] = $"{index};\"{text}\";{status};{date}";
+            index++;
         }
 
         WriteLines(filePath, lines);
