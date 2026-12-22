@@ -5,7 +5,8 @@ namespace TodoListApp;
 
 internal static class FileManager
 {
-    private const string TodoHeader = "Index;Text;IsDone;LastUpdate";
+    private const string TodoHeader = "Index;Text;Status;LastUpdate";
+    private const string LegacyTodoHeader = "Index;Text;IsDone;LastUpdate";
     private static readonly string[] DateFormats = { "O", "yyyy-MM-dd'T'HH:mm:ss" };
 
     public static string DataDirectory => "data";
@@ -62,7 +63,7 @@ internal static class FileManager
         foreach (TodoItem item in todos)
         {
             string text = EscapeText(item.Text);
-            string status = item.IsDone ? "true" : "false";
+            string status = item.Status.ToString();
             string date = item.LastUpdate.ToString("O", CultureInfo.InvariantCulture);
             lines[index + 1] = $"{index};\"{text}\";{status};{date}";
             index++;
@@ -83,7 +84,7 @@ internal static class FileManager
         foreach (string line in File.ReadLines(filePath, Encoding.UTF8))
         {
             lineNumber++;
-            if (string.IsNullOrWhiteSpace(line) || lineNumber == 1 && line == TodoHeader)
+            if (string.IsNullOrWhiteSpace(line) || lineNumber == 1 && (line == TodoHeader || line == LegacyTodoHeader))
             {
                 continue;
             }
@@ -102,7 +103,6 @@ internal static class FileManager
         if (textStart < 1 || statusStart < textStart + 3
             || line[textStart + 1] != '"' || line[statusStart - 1] != '"'
             || !int.TryParse(line[..textStart], out int savedIndex) || savedIndex != index
-            || !bool.TryParse(line[(statusStart + 1)..dateStart], out bool isDone)
             || !DateTime.TryParseExact(line[(dateStart + 1)..], DateFormats,
                 CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime lastUpdate))
         {
@@ -110,7 +110,23 @@ internal static class FileManager
         }
 
         string text = UnescapeText(line[(textStart + 2)..(statusStart - 1)]);
-        return new TodoItem(text, isDone, lastUpdate);
+        TodoStatus status = ParseStatus(line[(statusStart + 1)..dateStart], lineNumber);
+        return new TodoItem(text, status, lastUpdate);
+    }
+
+    private static TodoStatus ParseStatus(string value, int lineNumber)
+    {
+        if (bool.TryParse(value, out bool wasDone))
+        {
+            return wasDone ? TodoStatus.Completed : TodoStatus.NotStarted;
+        }
+
+        if (Enum.IsDefined(typeof(TodoStatus), value))
+        {
+            return Enum.Parse<TodoStatus>(value);
+        }
+
+        throw new FormatException($"Неизвестный статус в строке {lineNumber} файла todo.csv.");
     }
 
     private static string EscapeText(string text)

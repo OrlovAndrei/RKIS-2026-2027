@@ -11,25 +11,33 @@ internal class TodoItem
     internal static int PreviewWidth => PreviewLength + Ellipsis.Length;
 
     public string Text { get; private set; }
-    public bool IsDone { get; private set; }
+    public TodoStatus Status { get; private set; }
     public DateTime LastUpdate { get; private set; }
-    public string StatusText => IsDone ? "сделано" : "не сделано";
+    public string StatusText => Status switch
+    {
+        TodoStatus.NotStarted => "не начато",
+        TodoStatus.InProgress => "в процессе",
+        TodoStatus.Completed => "выполнено",
+        TodoStatus.Postponed => "отложено",
+        TodoStatus.Failed => "провалено",
+        _ => Status.ToString()
+    };
     public string DateText => LastUpdate.ToString(DateFormat);
 
-    public TodoItem(string text) : this(text, false, DateTime.Now)
+    public TodoItem(string text) : this(text, TodoStatus.NotStarted, DateTime.Now)
     {
     }
 
-    internal TodoItem(string text, bool isDone, DateTime lastUpdate)
+    internal TodoItem(string text, TodoStatus status, DateTime lastUpdate)
     {
         Text = text;
-        IsDone = isDone;
+        Status = status;
         LastUpdate = lastUpdate;
     }
 
-    public void MarkDone()
+    public void SetStatus(TodoStatus status)
     {
-        IsDone = true;
+        Status = status;
         LastUpdate = DateTime.Now;
     }
 

@@ -95,21 +95,20 @@ internal class ReadCommand : ICommand
     }
 }
 
-internal class DoneCommand : TodoChangeCommand
+internal class StatusCommand : TodoChangeCommand
 {
     public int Index { get; init; }
+    public TodoStatus Status { get; init; }
 
     protected override string? Change()
     {
-        TodoItem? item = TodoList.GetItem(Index);
-        if (item == null)
+        if (!TodoList.SetStatus(Index, Status))
         {
             Console.WriteLine("Нет задачи с таким индексом.");
             return null;
         }
 
-        item.MarkDone();
-        return "Задача выполнена.";
+        return "Статус задачи изменён.";
     }
 }
 

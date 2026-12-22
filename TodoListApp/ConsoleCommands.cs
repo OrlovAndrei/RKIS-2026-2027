@@ -14,7 +14,8 @@ internal class HelpCommand : ICommand
         Console.WriteLine("  -d, --update-date   дата изменения");
         Console.WriteLine("  -a, --all           все колонки");
         Console.WriteLine("  Флаги можно объединять: view -is");
-        Console.WriteLine("done <индекс> — отметить задачу выполненной");
+        Console.WriteLine("status <индекс> <статус> — изменить статус задачи");
+        Console.WriteLine("  NotStarted, InProgress, Completed, Postponed, Failed");
         Console.WriteLine("delete <индекс> — удалить задачу");
         Console.WriteLine("update <индекс> \"новый текст\" — изменить задачу");
         Console.WriteLine("read <индекс> — показать полную задачу");

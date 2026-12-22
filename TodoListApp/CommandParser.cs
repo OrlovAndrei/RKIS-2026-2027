@@ -19,13 +19,8 @@ internal static class CommandParser
                 return ParseAdd(arguments, todoList);
             case "view":
                 return ParseView(arguments, todoList);
-            case "done":
-                if (TryParseIndex(arguments, out int doneIndex))
-                {
-                    return new DoneCommand { TodoList = todoList, Index = doneIndex };
-                }
-
-                return null;
+            case "status":
+                return ParseStatus(arguments, todoList);
             case "delete":
                 if (TryParseIndex(arguments, out int deleteIndex))
                 {
@@ -82,6 +77,25 @@ internal static class CommandParser
             ShowStatus = status,
             ShowDate = date
         };
+    }
+
+    private static StatusCommand? ParseStatus(string arguments, TodoList todoList)
+    {
+        var (indexArgument, statusArgument) = GetCommand(arguments);
+        if (!TryParseIndex(indexArgument, out int index))
+        {
+            return null;
+        }
+
+        if (!Enum.TryParse(statusArgument, ignoreCase: true, out TodoStatus status)
+            || !string.Equals(statusArgument, status.ToString(), StringComparison.OrdinalIgnoreCase)
+            || !Enum.IsDefined(status))
+        {
+            Console.WriteLine("Укажите статус: NotStarted, InProgress, Completed, Postponed или Failed.");
+            return null;
+        }
+
+        return new StatusCommand { TodoList = todoList, Index = index, Status = status };
     }
 
     private static UpdateCommand? ParseUpdate(string arguments, TodoList todoList)

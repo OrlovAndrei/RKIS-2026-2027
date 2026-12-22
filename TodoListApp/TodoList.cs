@@ -29,6 +29,18 @@ internal class TodoList : IEnumerable<TodoItem>
         return true;
     }
 
+    public bool SetStatus(int index, TodoStatus status)
+    {
+        TodoItem? item = this[index];
+        if (item == null)
+        {
+            return false;
+        }
+
+        item.SetStatus(status);
+        return true;
+    }
+
     public TodoItem? GetItem(int index)
     {
         return this[index];
@@ -47,7 +59,7 @@ internal class TodoList : IEnumerable<TodoItem>
         return GetEnumerator();
     }
 
-    public void View(bool showIndex, bool showDone, bool showDate)
+    public void View(bool showIndex, bool showStatus, bool showDate)
     {
         if (Count == 0)
         {
@@ -56,13 +68,13 @@ internal class TodoList : IEnumerable<TodoItem>
         }
 
         PrintTaskRow("Задача", showIndex ? "Индекс" : null,
-            showDone ? "Статус" : null, showDate ? "Изменена" : null);
+            showStatus ? "Статус" : null, showDate ? "Изменена" : null);
 
         int index = 0;
         foreach (TodoItem item in this)
         {
             PrintTaskRow(item.GetPreview(), showIndex ? index.ToString() : null,
-                showDone ? item.StatusText : null, showDate ? item.DateText : null);
+                showStatus ? item.StatusText : null, showDate ? item.DateText : null);
             index++;
         }
     }
